@@ -13,6 +13,8 @@ npm run dev
 
 Open daarna http://localhost:5173. Andere commando's: `npm run build` (typecheck en productiebuild) en `npm run typecheck`.
 
+**Online (GitHub Pages):** `npm run publiceer` bouwt de mock-up en zet de build op de branch `gh-pages`. De site staat dan op https://joostprinsvv.github.io/VV-university/. Zet daarvoor eenmalig in de repo-instellingen bij Pages de bron op "Deploy from a branch", branch `gh-pages`, map `/ (root)`. De site is openbaar.
+
 - **Stack:** React 18 met TypeScript (Vite), Fluent UI React v9 met een V&V-thema, React Router.
 - **Demodatum:** de mock-up rekent met een vaste datum, 7 december 2026 (`src/lib/datum.ts`). Zo kloppen termijnen als "verloopt over 14 dagen" altijd.
 - **Data:** wijzigingen blijven bewaard in de browser (localStorage). Met **Demo resetten** in de kopbalk zet je alles terug.
