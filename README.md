@@ -1,3 +1,147 @@
-# VV-university
+# V&V University: klikbare mock-up
 
-Repository voor VV-university van Visser & Visser.
+Front-end-mock-up van het leer- en ontwikkelplatform van Visser & Visser (werktitel V&V University). Alle schermen uit het schermoverzicht zijn klikbaar, met dummydata en een rolwisselaar. Er is geen back-end en er zijn geen echte koppelingen.
+
+De mock-up volgt het ontwerpdocument "Architectuur en ontwerp V&V University-platform". Dat document en de samenvatting van de brainstorm staan lokaal in `docs/` en zitten niet in git.
+
+## Starten
+
+```
+npm install
+npm run dev
+```
+
+Open daarna http://localhost:5173. Andere commando's: `npm run build` (typecheck en productiebuild) en `npm run typecheck`.
+
+- **Stack:** React 18 met TypeScript (Vite), Fluent UI React v9 met een V&V-thema, React Router.
+- **Demodatum:** de mock-up rekent met een vaste datum, 7 december 2026 (`src/lib/datum.ts`). Zo kloppen termijnen als "verloopt over 14 dagen" altijd.
+- **Data:** wijzigingen blijven bewaard in de browser (localStorage). Met **Demo resetten** in de kopbalk zet je alles terug.
+
+## Rolwisselaar
+
+De rolwisselaar in de kopbalk wisselt van rol én van persona. Het menu past zich aan.
+
+| Rol | Persona | Startscherm |
+| --- | --- | --- |
+| Medewerker | Sanne de Vries | S01 Start |
+| Mentor | Mark Jansen (2 mentees) | S14 Teamoverzicht |
+| Leidinggevende | Mark Jansen (8 teamleden) | S14 Teamoverzicht |
+| Disciplineverantwoordelijke | Lisa Bakker (Accountancy) | B01 Dashboard |
+| HR / L&O | Fatima El Amrani | B01 Dashboard |
+| Secretariaat | Noor Hendriks | B03 Events en sessies |
+| Externe docent | Ellen Smit | E01 Sessieportaal |
+| Nieuwe medewerker | Tom de Groot | E02 Pre-onboarding |
+
+## De drie demoflows
+
+1. **Sanne (Medewerker):** Mijn ontwikkeling → open het doel "Bevindingen helder presenteren aan de klant" → vul de SMART-omschrijving in, koppel "Communicatie en presenteren" en stuur ter akkoord → Ontdekken → open de training en schrijf je in voor de sessie van vandaag → Check in → scan de QR-code (simulatie) → vul de evaluatie in → de voortgang op het doel staat op 1 van 1.
+2. **Mark (Leidinggevende):** Teamoverzicht toont twee teamleden die te laat zijn (Daan Mulder, Ruben Kok) → Wijs toe bij Daan → kies een item en wijs toe → Plan gesprek bij Daan → het signaal "Startgesprek niet gepland" verdwijnt. Op het scherm van Sanne (S15) geeft Mark akkoord op het doel uit flow 1.
+3. **Fatima (HR / L&O):** Toewijzingsregels → Maak een regel → het voorbeeld toont direct hoeveel personen eronder vallen → Activeer de regel. Daarna Studies en facturen → Geef vrij met override bij een aangehouden factuur → vul een reden in → de override staat in de audit trail.
+
+## Schermen, routes en eisen
+
+Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpdocument.
+
+| ID | Scherm | Route | Component | Eisen |
+| --- | --- | --- | --- | --- |
+| S01 | Start | `/start` | `S01Start.tsx` | LO-16, LO-19, PC-08, TW-02 |
+| S02 | Mijn ontwikkeling | `/ontwikkeling` | `S02Ontwikkeling.tsx` | PC-01 t/m PC-06 |
+| S03 | Doel bewerken | `/ontwikkeling/doel/:id` (`nieuw` voor een nieuw doel) | `S03DoelBewerken.tsx` | PC-02, PC-03, PC-09, LO-02, LO-18 |
+| S04 | Feedback | `/ontwikkeling/feedback` | `S04Feedback.tsx` | PC-05, RR-01 |
+| S05 | Gesprekken | `/ontwikkeling/gesprekken` | `S05Gesprekken.tsx` | PC-04, PC-06, PC-07, SM-10 |
+| S06 | Catalogus | `/ontdekken` | `S06Catalogus.tsx` | LO-01 t/m LO-06 |
+| S07 | Itemdetail | `/ontdekken/item/:id` | `S07Itemdetail.tsx` | LO-01, LO-06, LO-08, LO-09, LO-18 |
+| S08 | Leerlijn | `/ontdekken/leerlijn/:id` | `S08Leerlijn.tsx` | LO-03, TW-07 |
+| S09 | Agenda | `/agenda` | `S09Agenda.tsx` | LO-08, LO-09, LO-10, LO-14 |
+| S10 | Check-in en evaluatie | `/check-in`, `/check-in/:sessieId` | `S10CheckIn.tsx` | LO-11, LO-12, LO-17, LO-18 |
+| S11 | Leerdossier en PE | `/leerdossier` | `S11Leerdossier.tsx` | LO-16, LO-17, PC-09, NF-10 |
+| S12 | Mijn studies | `/studies` | `S12Studies.tsx` | SM-06, SM-08, SM-12 |
+| S13 | Studie registreren | `/studies/nieuw` | `S13StudieRegistreren.tsx` | SM-01, SM-02, SM-03 |
+| S14 | Teamoverzicht | `/team` | `S14Teamoverzicht.tsx` | PC-08, SM-09, RR-01, TW-03 |
+| S15 | Teamlid | `/team/:persoonId` | `S15Teamlid.tsx` | PC-03, PC-08, SM-09, RR-01 |
+| S16 | Toewijzen | `/toewijzen` | `S16Toewijzen.tsx` | TW-01, TW-02, TW-03 |
+| B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
+| B02 | Catalogusbeheer | `/beheer/catalogus` | `B02Catalogusbeheer.tsx` | LO-01 t/m LO-07 |
+| B03 | Events en sessies | `/beheer/events` | `B03Events.tsx` | LO-08 t/m LO-15 |
+| B04 | Toewijzingsregels | `/beheer/toewijzingsregels` | `B04Toewijzingsregels.tsx` | TW-01 t/m TW-04, TW-07, TW-08 |
+| B05 | Rollen en groepen | `/beheer/rollen-en-groepen` | `B05RollenGroepen.tsx` | RR-03, RR-05, RR-06, TW-04 |
+| B06 | Onboarding | `/beheer/onboarding` | `B06Onboarding.tsx` | TW-05, TW-06, TW-07 |
+| B07 | Studies en facturen | `/beheer/studies` | `B07StudiesFacturen.tsx` | SM-07, SM-11 t/m SM-14 |
+| B08 | Rapportages | `/beheer/rapportages` | `B08Rapportages.tsx` | RP-01 t/m RP-06, RP-08, RR-02 |
+| B09 | Interesselijsten | `/beheer/interesselijsten` | `B09Interesselijsten.tsx` | LO-05 |
+| B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, RR-06, NF-09 |
+| E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
+| E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
+
+De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
+
+## Mappenstructuur
+
+```
+design/vv/            V&V-tokens, lettertype en huisstijlregels (uit het design system)
+docs/                 ontwerp.md en samenvatting.md (lokaal, niet in git)
+src/
+  app/                AppShell (kopbalk, menu, rolwisselaar), routes, navigatie per rol
+  theme/              Fluent-thema op V&V-tokens, global.css
+  data/               types.ts (datamodel) en de dummydata per domein
+  state/              store (context en localStorage), acties (mutaties), selectors (afleidingen)
+  lib/                datum- en bedragfuncties, vaste demodatum
+  components/         gedeelde bouwstenen (Pagina, Kaart, Status, Voortgang, Tabel)
+  screens/            één bestand per scherm, met de scherm-ID in de naam
+```
+
+**Hergebruik voor optie 2 (Azure-webapp):** schermen lezen alleen via `state/selectors.ts` en schrijven alleen via `state/acties.ts`. Die twee bestanden zijn de plek waar later de API-aanroepen komen; de schermen hoeven daarvoor niet te veranderen. `data/types.ts` volgt de entiteit- en veldnamen uit het ontwerpdocument.
+
+## Huisstijl
+
+De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen uit `design/vv/tokens.css`. Zie `design/vv/README.md` voor de regels.
+
+- **Design system boven briefing:** de briefing vraagt afgeronde vormen en rood als accent voor acties. Het design system schrijft rechte hoeken voor (rond alleen voor knoppen en pilaarvormen), geen schaduwen en rood alleen als signaal. De mock-up volgt het design system.
+- **Logo:** de kopbalk toont platte tekst. Het logo uit het design system komt zonder kleuren uit de export en kon daardoor niet exact worden geplaatst.
+- **Oranje:** het design system kent geen oranje. "Binnenkort verlopen" gebruikt de waarschuwingskleur van Fluent UI. Elke status heeft ook een tekstlabel.
+- **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels.
+
+## Wat is gesimuleerd
+
+- **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
+- **AI-functies:** gelabeld als "AI-suggestie" (aanbod bij een doel in S03, pdf-extractie in B07). Er draait geen model.
+- **QR-check-in, bestandsuploads en het afronden van online content:** een knop bootst de terugkoppeling na.
+- **Rapportages (B01, B08):** losse geaggregeerde dummycijfers op organisatieniveau, niet berekend uit de persona's.
+- **Indiensttreding (B06):** een knop simuleert het AFAS-signaal: het zakelijke account wordt aan hetzelfde dossier gekoppeld en de onboarding wordt toegewezen.
+
+## Niet gebouwd
+
+- **Rollen:** vestigingsleider, directie, externe deelnemer, functioneel en technisch beheerder hebben geen eigen ingang in de rolwisselaar (ze staan niet in de briefing). B05 en B10 hangen daarom onder HR / L&O.
+- **Automatisch gedrag:** herinneringen en escalaties (TW-03), herevaluatie van regels bij AFAS-mutaties (RR-04, TW-08), doorschuiven van de wachtlijst en automatisch opnieuw toewijzen na verlopen geldigheid (LO-19) zijn alleen beschreven, niet uitgevoerd.
+- **Losse eisen:** kennistoets bij verplichte modules (LO-20), goedkeuringsstap per item (LO-22, alleen als melding), studie als leeractiviteit in het leerdossier en het opleidings-cv (SM-04, SM-05), berekening van terugbetaling bij uitdienst (SM-03), effectrapport (RP-07).
+- **Niet-functioneel:** Engels (NF-04) is een placeholder; toegankelijkheid (NF-05) is niet getoetst; er zijn geen geautomatiseerde tests.
+
+## Aanvullingen op het datamodel
+
+Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument staan. Neem ze mee bij de volgende versie van het datamodel.
+
+| Entiteit | Toegevoegd | Waarom |
+| --- | --- | --- |
+| Leerdoel | `itemIds`, `benodigdAantal`, `opmerkingLeidinggevende` | Koppeling met catalogusitems, telbaar afrondingscriterium, terugsturen met opmerking |
+| Catalogusitem | `discipline`, `alleenGroepId`, `evaluatieVerplicht`, `goedkeuringNodig`, `afrondingAantal` | Scope per discipline, groepsgebonden aanbod, LO-12, LO-22, LO-03 |
+| Leerrecord | `titel` | Externe certificaten hebben geen catalogusitem |
+| Gesprek | `voorbereiding` | Voorbereidingsformulier (PC-04) |
+| Toewijzing | `bericht` | Bericht bij toewijzen (TW-02) |
+| Studie | `kostenPerJaar` | SM-01 |
+| Instellingen | nieuwe entiteit | Termijnen en drempels uit B10 |
+
+## Open vragen uit het bouwen
+
+1. **Start van de cyclus:** op de demodatum (december 2026) werkt Sanne al aan doelen voor cyclus 2027, en een training in december telt mee voor een doel van 2027. Wanneer start een cyclusjaar en welke activiteiten tellen mee?
+2. **Voortgang op een doel:** de automatische telling en de eigen inschatting staan nu naast elkaar. Hoe wegen ze samen tot één voortgang?
+3. **Akkoord op doelen:** de mentor ziet een doel maar alleen de leidinggevende geeft akkoord. Klopt dat, ook als mentor en leidinggevende dezelfde persoon zijn?
+4. **Deelnamebewijs:** het leerrecord ontstaat pas na aanwezigheid plus evaluatie (LO-17). Wat gebeurt er bij items waar de evaluatie niet verplicht is?
+5. **Wachtlijst:** schuift de eerste op de wachtlijst automatisch door bij een afmelding, of beslist de organisator?
+6. **Aangehouden factuur:** na een upload van de voortgang zet de mock-up de factuur terug op "ontvangen". Moet HR dan nog apart vrijgeven, of mag dat automatisch?
+7. **Override:** welke minimale motivering is nodig, en moet een tweede persoon een override bevestigen?
+8. **Reflectie voor iedereen (PC-10):** het reflectieveld staat nu bij elk doel; het verslag is alleen voor PE-plichtigen. Is dat de gewenste tussenvorm?
+9. **Mentor en leidinggevende als één persoon:** Mark is beide voor Sanne. Welke weergave en rechten gelden dan?
+10. **Kleine groepen (RR-02):** hoe werkt de ondergrens van vijf personen voor een vestigingsleider of disciplineverantwoordelijke met een klein team?
+11. **Scope disciplineverantwoordelijke:** mag Lisa ook organisatiebreed aanbod toewijzen binnen haar discipline, zoals nu?
+12. **Huisstijl:** bevestig de keuze voor het design system boven de briefing, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
+13. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

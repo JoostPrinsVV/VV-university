@@ -1,3 +1,11 @@
+# Interne documenten: niet in git zolang de repo openbaar is
+docs/
+
+# Build en dependencies
+node_modules/
+dist/
+*.tsbuildinfo
+
 # OS
 .DS_Store
 Thumbs.db

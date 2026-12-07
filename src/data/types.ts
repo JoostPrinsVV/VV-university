@@ -1,0 +1,399 @@
+// Datamodel volgens docs/ontwerp.md, sectie "Domein- en datamodel".
+// Entiteit- en veldnamen zijn gelijk aan het ontwerpdocument.
+
+export type Id = string;
+
+/** Velden die ieder record heeft. */
+export interface Stempel {
+  id: Id;
+  aangemaaktOp: string;
+  gewijzigdOp: string;
+  gewijzigdDoor: Id;
+}
+
+export type Rol =
+  | 'medewerker'
+  | 'nieuweMedewerker'
+  | 'mentor'
+  | 'leidinggevende'
+  | 'vestigingsleider'
+  | 'disciplineverantwoordelijke'
+  | 'hrLo'
+  | 'secretariaat'
+  | 'externeDocent'
+  | 'externeDeelnemer'
+  | 'functioneelBeheerder'
+  | 'technischBeheerder'
+  | 'directie';
+
+export interface Persoon extends Stempel {
+  personeelsnummer: string | null;
+  naam: string;
+  eMail: string;
+  functieId: Id | null;
+  team: string;
+  vestiging: string;
+  werkgever: string;
+  discipline: string;
+  leidinggevendeId: Id | null;
+  indienstdatum: string | null;
+  uitdienstdatum: string | null;
+  pePlichtig: boolean;
+  taal: 'nl' | 'en';
+}
+
+export interface Identiteit extends Stempel {
+  persoonId: Id;
+  type: 'privé' | 'zakelijk' | 'extern';
+  eMail: string;
+  entraObjectId: string | null;
+  geldigTot: string | null;
+}
+
+export interface Functie extends Stempel {
+  naam: string;
+  discipline: string;
+  loopbaanniveau: string;
+  competentieIds: Id[];
+}
+
+export interface Competentie extends Stempel {
+  naam: string;
+  omschrijving: string;
+  gedragsindicatoren: string[];
+}
+
+export type ScopeType = 'eigen' | 'mentees' | 'team' | 'vestiging' | 'discipline' | 'alle';
+
+export interface Rolbezetting extends Stempel {
+  persoonId: Id;
+  rol: Rol;
+  scopeType: ScopeType;
+  scopeId: string | null;
+  van: string;
+  tot: string | null;
+}
+
+export type CriteriumVeld =
+  | 'functie'
+  | 'loopbaanniveau'
+  | 'discipline'
+  | 'team'
+  | 'werkgever'
+  | 'vestiging'
+  | 'eMaildomein'
+  | 'rol'
+  | 'pePlichtig'
+  | 'groep'
+  | 'nieuw';
+
+export interface Criterium {
+  veld: CriteriumVeld;
+  waarde: string;
+}
+
+export interface Doelgroepcriteria {
+  combinatie: 'en' | 'of';
+  criteria: Criterium[];
+}
+
+export interface Groep extends Stempel {
+  naam: string;
+  type: 'afgeleid' | 'handmatig';
+  criteria: Criterium[];
+  leden: Id[];
+}
+
+export type Cyclusfase = 'start' | 'doelen' | 'feedback' | 'voortgang' | 'eind' | 'afgerond';
+
+export interface Cyclus extends Stempel {
+  persoonId: Id;
+  jaar: number;
+  fase: Cyclusfase;
+  mentorId: Id | null;
+  leidinggevendeId: Id | null;
+}
+
+export type Leerdoelstatus = 'concept' | 'ter akkoord' | 'akkoord' | 'afgerond' | 'niet behaald';
+
+export interface Leerdoel extends Stempel {
+  cyclusId: Id;
+  competentieId: Id;
+  titel: string;
+  smartOmschrijving: string;
+  status: Leerdoelstatus;
+  /** Handmatige inschatting van de medewerker, 0 tot 100. */
+  voortgang: number;
+  afrondingscriterium: string;
+  /** Aantal gekoppelde activiteiten dat nodig is volgens het afrondingscriterium. */
+  benodigdAantal: number;
+  reflectie: string;
+  isPeDoel: boolean;
+  /** n:m met Catalogusitem. */
+  itemIds: Id[];
+  opmerkingLeidinggevende: string;
+}
+
+export interface Feedbackverzoek extends Stempel {
+  cyclusId: Id;
+  aanvragerId: Id;
+  gevraagdAanId: Id;
+  vragen: string[];
+  antwoorden: string[];
+  status: 'open' | 'beantwoord';
+  deadline: string;
+}
+
+export type Gesprekstype = 'start' | 'voortgang' | 'eind' | 'studievoortgang';
+
+export interface Gesprek extends Stempel {
+  cyclusId: Id;
+  type: Gesprekstype;
+  datum: string | null;
+  deelnemers: Id[];
+  voorbereiding: string;
+  verslag: string;
+  afasReferentie: string | null;
+}
+
+export type Itemtype = 'training' | 'event' | 'e-learning' | 'video' | 'document' | 'kennisbank' | 'bundel' | 'leerlijn';
+
+export interface Itemmetadata {
+  doel: string;
+  doelgroep: string;
+  omschrijving: string;
+  duurUren: number;
+  taal: 'nl' | 'en';
+  locatie: string;
+  docent: string;
+  prijs: number;
+  kostenplaats: string;
+  minDeelnemers: number;
+  maxDeelnemers: number;
+}
+
+export interface Catalogusitem extends Stempel {
+  type: Itemtype;
+  titel: string;
+  metadata: Itemmetadata;
+  discipline: string;
+  competentieIds: Id[];
+  peRelevant: boolean;
+  verplicht: boolean;
+  geldigheidMaanden: number | null;
+  bron: 'Intern' | 'Studytube' | 'SharePoint';
+  bronUrl: string;
+  eigenaarId: Id;
+  reviewdatum: string;
+  status: 'concept' | 'gepubliceerd' | 'gearchiveerd';
+  /** Alleen zichtbaar voor leden van deze groep (bijvoorbeeld Key users Audit). */
+  alleenGroepId: Id | null;
+  evaluatieVerplicht: boolean;
+  goedkeuringNodig: boolean;
+  /** Alleen voor leerlijnen: aantal stappen dat nodig is om af te ronden. */
+  afrondingAantal: number | null;
+}
+
+export interface Leerlijnstap extends Stempel {
+  leerlijnId: Id;
+  itemId: Id;
+  volgorde: number;
+  verplicht: boolean;
+}
+
+export interface Interesse extends Stempel {
+  itemId: Id;
+  persoonId: Id;
+  datum: string;
+}
+
+export type Sessiestatus =
+  | 'concept'
+  | 'gepland'
+  | 'inschrijving open'
+  | 'vol'
+  | 'uitgevoerd'
+  | 'geëvalueerd'
+  | 'gesloten'
+  | 'geannuleerd';
+
+export interface Sessie extends Stempel {
+  itemId: Id;
+  titel: string;
+  start: string;
+  eind: string;
+  locatie: string;
+  teamsLink: string | null;
+  docentIds: Id[];
+  capaciteit: number;
+  status: Sessiestatus;
+  logistiek: { lunch: boolean; ruimte: string; middelen: string };
+}
+
+export type Inschrijfstatus = 'interesse' | 'ingeschreven' | 'wachtlijst' | 'aanwezig' | 'afwezig' | 'afgemeld' | 'afgerond';
+
+export interface Inschrijving extends Stempel {
+  sessieId: Id;
+  persoonId: Id;
+  status: Inschrijfstatus;
+  afmeldreden: string | null;
+  aanwezig: boolean | null;
+  ingechecktOp: string | null;
+}
+
+export interface Evaluatie extends Stempel {
+  sessieId: Id;
+  persoonId: Id;
+  scores: { inhoud: number; docent: number; toepasbaarheid: number };
+  opmerkingen: string;
+  datum: string;
+}
+
+export type Toewijzingsbron = 'regel' | 'organisatie' | 'discipline' | 'mentor' | 'leidinggevende';
+
+export interface Toewijzing extends Stempel {
+  itemId: Id;
+  persoonId: Id;
+  bron: Toewijzingsbron;
+  toegewezenDoorId: Id | null;
+  verplicht: boolean;
+  deadline: string | null;
+  status: 'open' | 'gestart' | 'afgerond' | 'gesloten';
+  herhaalOp: string | null;
+  bericht: string;
+}
+
+export type Regeltrigger =
+  | 'contract getekend'
+  | 'indiensttreding'
+  | 'item afgerond'
+  | 'jaarlijks op 1 januari'
+  | 'functiewijziging'
+  | 'geldigheid verlopen'
+  | 'uitdienst';
+
+export interface Toewijzingsregel extends Stempel {
+  naam: string;
+  doelgroepcriteria: Doelgroepcriteria;
+  /** Groepen die buiten de regel vallen. */
+  uitsluitingen: Id[];
+  itemId: Id;
+  verplicht: boolean;
+  termijnDagen: number | null;
+  herhalingMaanden: number | null;
+  trigger: Regeltrigger;
+  actief: boolean;
+}
+
+export interface Leerrecord extends Stempel {
+  persoonId: Id;
+  bronType: 'item' | 'studie' | 'extern';
+  bronId: Id | null;
+  titel: string;
+  datum: string;
+  duur: number;
+  peRelevant: boolean;
+  leerdoelId: Id | null;
+  bewijsDocument: string | null;
+}
+
+export type Studiestatus =
+  | 'aangevraagd'
+  | 'goedgekeurd'
+  | 'overeenkomst getekend'
+  | 'actief'
+  | 'afgerond'
+  | 'gepauzeerd'
+  | 'gestopt';
+
+export interface Studie extends Stempel {
+  persoonId: Id;
+  instelling: string;
+  opleiding: string;
+  niveau: string;
+  start: string;
+  verwachtEind: string;
+  contractpartij: 'werkgever' | 'medewerker';
+  verplichtVoorFunctie: boolean;
+  studiekostenbeding: boolean;
+  kostenPerJaar: number;
+  status: Studiestatus;
+  laatsteUpdate: string | null;
+}
+
+export interface Studievak extends Stempel {
+  studieId: Id;
+  naam: string;
+  studiepunten: number;
+  periode: string;
+  status: 'gepland' | 'bezig' | 'behaald' | 'niet behaald';
+  /** 1 = eerste kans, 2 = herkansing 1, enzovoort. */
+  poging: number;
+  resultaat: string | null;
+}
+
+export interface Studiedocument extends Stempel {
+  studieId: Id;
+  type: 'overeenkomst' | 'curriculum' | 'voortgang' | 'diploma';
+  bestand: string;
+  datum: string;
+  gevalideerdDoor: Id | null;
+}
+
+export interface Factuur extends Stempel {
+  studieId: Id;
+  bedrag: number;
+  periode: string;
+  status: 'ontvangen' | 'aangehouden' | 'vrijgegeven' | 'betaald';
+  override: boolean;
+  overrideReden: string | null;
+}
+
+export interface Auditlog {
+  id: Id;
+  actorId: Id;
+  actie: string;
+  entiteit: string;
+  entiteitId: Id;
+  oudeWaarde: string | null;
+  nieuweWaarde: string | null;
+  tijdstip: string;
+}
+
+/** Alle dummydata samen: de "database" van de mock-up. */
+export interface Db {
+  personen: Persoon[];
+  identiteiten: Identiteit[];
+  functies: Functie[];
+  competenties: Competentie[];
+  rolbezettingen: Rolbezetting[];
+  groepen: Groep[];
+  cycli: Cyclus[];
+  leerdoelen: Leerdoel[];
+  feedbackverzoeken: Feedbackverzoek[];
+  gesprekken: Gesprek[];
+  catalogus: Catalogusitem[];
+  leerlijnstappen: Leerlijnstap[];
+  interesses: Interesse[];
+  sessies: Sessie[];
+  inschrijvingen: Inschrijving[];
+  evaluaties: Evaluatie[];
+  toewijzingen: Toewijzing[];
+  toewijzingsregels: Toewijzingsregel[];
+  leerrecords: Leerrecord[];
+  studies: Studie[];
+  studievakken: Studievak[];
+  studiedocumenten: Studiedocument[];
+  facturen: Factuur[];
+  auditlog: Auditlog[];
+  instellingen: Instellingen;
+}
+
+/** Termijnen en drempels uit B10; voorstellen uit het ontwerp. */
+export interface Instellingen {
+  interesseDrempel: number;
+  studieActueelMaanden: number;
+  herinneringDagen: number[];
+  aantalFeedbackgevers: number;
+  minimaleGroepsgrootte: number;
+}

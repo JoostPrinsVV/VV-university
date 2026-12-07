@@ -1,0 +1,101 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, MessageBar, MessageBarBody } from '@fluentui/react-components';
+import { Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
+import { fmtDatum } from '../../lib/datum';
+import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, FASEN, naamVan } from '../../state/selectors';
+import { useApp } from '../../state/store';
+
+export function S02Ontwikkeling() {
+  const { db, ik } = useApp();
+  const navigate = useNavigate();
+  const cyclus = actieveCyclus(db, ik.id);
+
+  if (!cyclus) {
+    return (
+      <Pagina id="S02" titel="Mijn ontwikkeling" eisen="PC-01 t/m PC-06">
+        <Leeg>Voor jou is nog geen cyclus gestart. HR zet de cyclus per jaar klaar.</Leeg>
+      </Pagina>
+    );
+  }
+
+  const doelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus.id);
+  const faseIndex = FASEN.findIndex((f) => f.id === cyclus.fase);
+  const gesprekken = db.gesprekken.filter((g) => g.cyclusId === cyclus.id);
+  const vorige = db.cycli.find((c) => c.persoonId === ik.id && c.jaar === cyclus.jaar - 1);
+  const openFeedback = db.feedbackverzoeken.filter((f) => f.aanvragerId === ik.id && f.status === 'open').length;
+
+  return (
+    <Pagina
+      id="S02"
+      titel="Waar wil jij dit jaar in groeien?"
+      intro={`Je cyclus ${cyclus.jaar}: van startgesprek en doelen naar feedback, voortgang en evaluatie. De formele beoordeling blijft in AFAS.`}
+      eisen="PC-01, PC-02, PC-03, PC-04, PC-05, PC-06"
+      acties={
+        <>
+          <Button appearance="outline" onClick={() => navigate('/ontwikkeling/feedback')}>Vraag feedback</Button>
+          <Button appearance="outline" onClick={() => navigate('/ontwikkeling/gesprekken')}>Bereid je gesprek voor</Button>
+          <Button appearance="primary" onClick={() => navigate('/ontwikkeling/doel/nieuw')}>Voeg een doel toe</Button>
+        </>
+      }
+    >
+      <Kaart titel={`Cyclus ${cyclus.jaar}`} extra={<span className="klein gedempt">Mentor: {naamVan(db, cyclus.mentorId)} · Leidinggevende: {naamVan(db, cyclus.leidinggevendeId)}</span>}>
+        <ol className="tijdlijn">
+          {FASEN.map((f, i) => (
+            <li key={f.id} className={i < faseIndex ? 'klaar' : i === faseIndex ? 'nu' : ''}>
+              <strong>{f.label}</strong>
+              <span className="gedempt">{f.periode}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="rij klein">
+          {gesprekken.map((g) => (
+            <span key={g.id} className="gedempt">
+              {g.type === 'start' ? 'Startgesprek' : g.type === 'voortgang' ? 'Voortgangsgesprek' : 'Evaluatiegesprek'}: {fmtDatum(g.datum)}
+            </span>
+          ))}
+          {openFeedback > 0 && <Status toon="info">{openFeedback} feedbackverzoek open</Status>}
+        </div>
+      </Kaart>
+
+      {doelen.length > 2 && (
+        <MessageBar layout="multiline" intent="warning">
+          <MessageBarBody>Je hebt {doelen.length} doelen. Kies er bij voorkeur één of twee, zodat je er echt aan toekomt.</MessageBarBody>
+        </MessageBar>
+      )}
+
+      <div className="stapel">
+        <h2 className="subheading">Je leerdoelen</h2>
+        {doelen.length === 0 && <Leeg>Je hebt nog geen doelen. Kies een competentie uit je functie en maak je doel concreet.</Leeg>}
+        <div className="raster raster--2">
+          {doelen.map((d) => {
+            const v = doelVoortgang(db, d);
+            return (
+              <Link to={`/ontwikkeling/doel/${d.id}`} className="kaart kaart--klik" key={d.id}>
+                <div className="rij rij--tussen">
+                  <Label>{competentieNaam(db, d.competentieId)}</Label>
+                  <Status toon={doelToon(d.status)}>{d.status}</Status>
+                </div>
+                <span className="subheading">{d.titel}</span>
+                <span className="klein gedempt">{d.smartOmschrijving || 'Nog niet uitgewerkt. Maak je doel concreet en stuur het ter akkoord.'}</span>
+                <Voortgang pct={v.pct} label={d.afrondingscriterium} detail={`${v.gedaan} van ${v.nodig}`} />
+                <span className="klein gedempt">
+                  {d.itemIds.length} gekoppelde {d.itemIds.length === 1 ? 'activiteit' : 'activiteiten'}{d.isPeDoel ? ' · PE-doel' : ''}
+                </span>
+                {d.opmerkingLeidinggevende && <span className="klein">Opmerking leidinggevende: {d.opmerkingLeidinggevende}</span>}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {vorige && (
+        <Kaart titel={`Vorige cyclus ${vorige.jaar}`} variant="subtiel">
+          <p>
+            Je cyclus {vorige.jaar} zit in de fase eindfeedback en evaluatie. Je feedback en je evaluatiegesprek vind je bij{' '}
+            <Link to="/ontwikkeling/feedback">Feedback</Link> en <Link to="/ontwikkeling/gesprekken">Gesprekken</Link>.
+          </p>
+        </Kaart>
+      )}
+    </Pagina>
+  );
+}

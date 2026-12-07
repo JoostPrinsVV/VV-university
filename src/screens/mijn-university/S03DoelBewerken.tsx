@@ -1,0 +1,211 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select, Slider, Textarea } from '@fluentui/react-components';
+import { AiLabel, Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
+import type { Leerdoel } from '../../data';
+import { fmtDatum, NU } from '../../lib/datum';
+import { bewaarDoel, nieuwId } from '../../state/acties';
+import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, heeftAfgerond, itemVan, matchendeItems } from '../../state/selectors';
+import { useApp } from '../../state/store';
+
+export function S03DoelBewerken() {
+  const { id } = useParams();
+  const { db, ik, muteer, meld } = useApp();
+  const navigate = useNavigate();
+  const cyclus = actieveCyclus(db, ik.id);
+  const functie = db.functies.find((f) => f.id === ik.functieId);
+  const bestaand = db.leerdoelen.find((d) => d.id === id);
+
+  const [doel, setDoel] = useState<Leerdoel>(
+    () =>
+      bestaand ?? {
+        id: nieuwId('ld'),
+        aangemaaktOp: NU,
+        gewijzigdOp: NU,
+        gewijzigdDoor: ik.id,
+        cyclusId: cyclus?.id ?? '',
+        competentieId: functie?.competentieIds[0] ?? '',
+        titel: '',
+        smartOmschrijving: '',
+        status: 'concept',
+        voortgang: 0,
+        afrondingscriterium: 'Eén van de gekoppelde activiteiten afgerond',
+        benodigdAantal: 1,
+        reflectie: '',
+        isPeDoel: false,
+        itemIds: [],
+        opmerkingLeidinggevende: '',
+      },
+  );
+
+  if (!cyclus || !functie) {
+    return (
+      <Pagina id="S03" titel="Kies een doel voor dit jaar" eisen="PC-02">
+        <Leeg>Voor jou is nog geen cyclus gestart. HR zet de cyclus per jaar klaar.</Leeg>
+      </Pagina>
+    );
+  }
+
+  const zet = (velden: Partial<Leerdoel>) => setDoel((d) => ({ ...d, ...velden }));
+  const aantalDoelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus.id && d.id !== doel.id).length;
+  const voortgang = doelVoortgang(db, doel);
+  const bewijs = db.leerrecords.filter((r) => r.leerdoelId === doel.id);
+  const suggesties = matchendeItems(db, doel.competentieId, ik).filter((c) => !doel.itemIds.includes(c.id));
+  // Voorbeeld van een latere AI-suggestie: aanbod dat niet op competentie matcht maar wel bij het doel past.
+  const aiSuggestie = db.catalogus.find((c) => c.id === 'c-boost' && !doel.itemIds.includes(c.id) && doel.competentieId === 'k-communicatie');
+  const compleet = doel.titel.trim() && doel.smartOmschrijving.trim();
+  const vergrendeld = doel.status === 'ter akkoord';
+
+  const zetAantal = (n: number) =>
+    zet({ benodigdAantal: n, afrondingscriterium: `${n === 1 ? 'Eén' : n} van de gekoppelde activiteiten afgerond` });
+
+  const opslaan = (status: Leerdoel['status']) => {
+    muteer((d) => bewaarDoel(d, { ...doel, status }, ik.id));
+    meld(status === 'ter akkoord' ? 'Je doel is ter akkoord gestuurd naar je leidinggevende.' : 'Je doel is opgeslagen.');
+    navigate('/ontwikkeling');
+  };
+
+  return (
+    <Pagina
+      id="S03"
+      titel={bestaand ? 'Maak je doel concreet' : 'Kies een doel voor dit jaar'}
+      intro="Kies een competentie uit je functie, beschrijf je doel SMART en koppel de activiteiten die je erbij gaat volgen."
+      eisen="PC-02, PC-03, PC-09, LO-02, LO-18"
+      acties={<Status toon={doelToon(doel.status)}>{doel.status}</Status>}
+    >
+      {!bestaand && aantalDoelen >= 2 && (
+        <MessageBar layout="multiline" intent="warning">
+          <MessageBarBody>Je hebt al {aantalDoelen} doelen in deze cyclus. Eén of twee doelen werkt het best.</MessageBarBody>
+        </MessageBar>
+      )}
+      {vergrendeld && (
+        <MessageBar layout="multiline" intent="info">
+          <MessageBarBody>Dit doel ligt ter akkoord bij je leidinggevende. Je kunt het weer aanpassen als het is beoordeeld.</MessageBarBody>
+        </MessageBar>
+      )}
+      {doel.opmerkingLeidinggevende && (
+        <MessageBar layout="multiline" intent="info">
+          <MessageBarBody>Opmerking van je leidinggevende: {doel.opmerkingLeidinggevende}</MessageBarBody>
+        </MessageBar>
+      )}
+
+      <div className="raster raster--zij">
+        <Kaart titel="Je doel">
+          <Field label="Competentie" hint="Uit de competenties van je functie. Kies er bij voorkeur één of twee per jaar.">
+            <Select value={doel.competentieId} disabled={vergrendeld} onChange={(_, d) => zet({ competentieId: d.value })}>
+              {functie.competentieIds.map((k) => (
+                <option key={k} value={k}>{competentieNaam(db, k)}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Titel van je doel" required>
+            <Input value={doel.titel} disabled={vergrendeld} onChange={(_, d) => zet({ titel: d.value })} />
+          </Field>
+          <Field label="SMART-omschrijving" required hint="Wat ga je doen, wanneer is het klaar en hoe weet je dat het gelukt is?">
+            <Textarea rows={4} value={doel.smartOmschrijving} disabled={vergrendeld} onChange={(_, d) => zet({ smartOmschrijving: d.value })} />
+          </Field>
+          <Field label="Afrondingscriterium" hint={doel.afrondingscriterium}>
+            <Select value={String(doel.benodigdAantal)} disabled={vergrendeld} onChange={(_, d) => zetAantal(Number(d.value))}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>{n} {n === 1 ? 'activiteit' : 'activiteiten'} afronden</option>
+              ))}
+            </Select>
+          </Field>
+          {ik.pePlichtig && (
+            <Checkbox label="Dit is ook een PE-doel" checked={doel.isPeDoel} onChange={(_, d) => zet({ isPeDoel: d.checked === true })} />
+          )}
+          <Field label={`Je eigen inschatting van je voortgang: ${doel.voortgang}%`}>
+            <Slider min={0} max={100} step={10} value={doel.voortgang} onChange={(_, d) => zet({ voortgang: d.value })} />
+          </Field>
+          <Field label="Notities en reflectie" hint="Wat heb je geleerd en wat neem je mee? Alleen zichtbaar voor jou, je mentor en je leidinggevende (RR-01).">
+            <Textarea rows={3} value={doel.reflectie} onChange={(_, d) => zet({ reflectie: d.value })} />
+          </Field>
+          <div className="rij">
+            <Button appearance="primary" disabled={!compleet || vergrendeld} onClick={() => opslaan('ter akkoord')}>
+              {doel.status === 'akkoord' ? 'Stuur opnieuw ter akkoord' : 'Stuur ter akkoord'}
+            </Button>
+            <Button appearance="outline" disabled={!doel.titel.trim()} onClick={() => opslaan(doel.status)}>Sla op</Button>
+            <Button appearance="subtle" onClick={() => navigate('/ontwikkeling')}>Annuleer</Button>
+          </div>
+        </Kaart>
+
+        <div className="stapel">
+          <Kaart titel="Voortgang">
+            <Voortgang pct={voortgang.pct} label={doel.afrondingscriterium} detail={`${voortgang.gedaan} van ${voortgang.nodig}`} />
+            <span className="klein gedempt">Elke afgeronde gekoppelde activiteit telt automatisch mee.</span>
+          </Kaart>
+
+          <Kaart titel="Gekoppelde activiteiten">
+            {doel.itemIds.length === 0 && <Leeg>Nog niets gekoppeld. Kies hieronder uit het passende aanbod.</Leeg>}
+            <ul className="regels">
+              {doel.itemIds.map((itemId) => {
+                const item = itemVan(db, itemId);
+                if (!item) return null;
+                const klaar = heeftAfgerond(db, ik.id, itemId) || bewijs.some((r) => r.bronId === itemId);
+                return (
+                  <li key={itemId}>
+                    <div className="stapel stapel--krap">
+                      <Link to={`/ontdekken/item/${itemId}`} className="vet">{item.titel}</Link>
+                      <Status toon={klaar ? 'goed' : 'neutraal'}>{klaar ? 'Afgerond' : 'Nog te volgen'}</Status>
+                    </div>
+                    <Button size="small" appearance="subtle" disabled={vergrendeld} onClick={() => zet({ itemIds: doel.itemIds.filter((x) => x !== itemId) })}>
+                      Ontkoppel
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Kaart>
+
+          <Kaart titel={`Passend aanbod bij ${competentieNaam(db, doel.competentieId)}`} variant="subtiel">
+            {suggesties.length === 0 && !aiSuggestie && <Leeg>Al het passende aanbod is al gekoppeld.</Leeg>}
+            <ul className="regels">
+              {suggesties.map((item) => (
+                <li key={item.id}>
+                  <div className="stapel stapel--krap">
+                    <span className="vet">{item.titel}</span>
+                    <span className="rij klein">
+                      <Label>{item.type}</Label>
+                      <span className="gedempt">Competentie-match</span>
+                    </span>
+                  </div>
+                  <Button size="small" appearance="outline" disabled={vergrendeld} onClick={() => zet({ itemIds: [...doel.itemIds, item.id] })}>Koppel</Button>
+                </li>
+              ))}
+              {aiSuggestie && !suggesties.some((x) => x.id === aiSuggestie.id) && (
+                <li>
+                  <div className="stapel stapel--krap">
+                    <span className="vet">{aiSuggestie.titel}</span>
+                    <span className="rij klein">
+                      <AiLabel />
+                      <span className="gedempt">De sessie &ldquo;Klantgesprekken die blijven hangen&rdquo; sluit aan op je doel</span>
+                    </span>
+                  </div>
+                  <Button size="small" appearance="outline" disabled={vergrendeld} onClick={() => zet({ itemIds: [...doel.itemIds, aiSuggestie.id] })}>Koppel</Button>
+                </li>
+              )}
+            </ul>
+            {suggesties.length > 0 && (
+              <div className="rij klein">
+                <AiLabel />
+                <span className="gedempt">Later vult AI dit aan met suggesties op basis van je doelomschrijving. Jij beslist wat je koppelt.</span>
+              </div>
+            )}
+          </Kaart>
+
+          <Kaart titel="Bewijs">
+            {bewijs.length === 0 && <Leeg>Nog geen afgeronde activiteiten bij dit doel.</Leeg>}
+            <ul className="regels">
+              {bewijs.map((r) => (
+                <li key={r.id}>
+                  <span>{r.titel}</span>
+                  <span className="klein gedempt">{fmtDatum(r.datum)} · {r.bewijsDocument}</span>
+                </li>
+              ))}
+            </ul>
+          </Kaart>
+        </div>
+      </div>
+    </Pagina>
+  );
+}

@@ -1,0 +1,131 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select } from '@fluentui/react-components';
+import { Kaart, Kpi, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import type { Gesprekstype, Persoon } from '../../data';
+import { fmtDatum } from '../../lib/datum';
+import { planGesprek } from '../../state/acties';
+import { actieveCyclus, compliance, faseLabel, functieNaam, itemVan, signalenVoor, teamVan } from '../../state/selectors';
+import { useApp } from '../../state/store';
+import { GESPREKSNAAM } from '../mijn-university/S05Gesprekken';
+
+export function S14Teamoverzicht() {
+  const { db, ik, rol, muteer, meld } = useApp();
+  const navigate = useNavigate();
+  const alsMentor = rol === 'mentor';
+  const team = teamVan(db, ik.id, alsMentor ? 'mentor' : 'leidinggevende');
+  const [gesprekVoor, setGesprekVoor] = useState<Persoon | null>(null);
+  const [type, setType] = useState<Gesprekstype>('start');
+  const [datum, setDatum] = useState('2026-12-16');
+
+  const rijen = team.map((p) => {
+    const cyclus = actieveCyclus(db, p.id);
+    const doelen = cyclus ? db.leerdoelen.filter((d) => d.cyclusId === cyclus.id) : [];
+    return { p, cyclus, doelen, comp: compliance(db, p.id), signalen: signalenVoor(db, p.id) };
+  });
+  const teLaat = rijen.filter((r) => r.comp.toon === 'te-laat');
+  const akkoordOpen = rijen.filter((r) => r.doelen.some((d) => d.status === 'ter akkoord'));
+  const zonderGesprek = rijen.filter((r) => r.signalen.includes('Startgesprek niet gepland'));
+
+  const plan = () => {
+    if (!gesprekVoor) return;
+    const cyclus = actieveCyclus(db, gesprekVoor.id);
+    if (!cyclus) return;
+    const deelnemers = [...new Set([gesprekVoor.id, ik.id, cyclus.mentorId].filter((x): x is string => !!x))];
+    muteer((d) => planGesprek(d, cyclus.id, type, datum, deelnemers, ik.id));
+    meld(`${GESPREKSNAAM[type]} met ${gesprekVoor.naam} gepland op ${fmtDatum(datum)}. De Outlook-uitnodiging is verstuurd (simulatie).`);
+    setGesprekVoor(null);
+  };
+
+  return (
+    <Pagina
+      id="S14"
+      titel={alsMentor ? 'Hoe staan je mentees ervoor?' : 'Hoe staat je team ervoor?'}
+      intro={`${alsMentor ? 'Je mentees' : `Team ${ik.team}`}: cyclusfase, doelen, verplichte items en studiesignalen per persoon. De inhoud van feedback en doelen zie je alleen bij je eigen ${alsMentor ? 'mentees' : 'teamleden'} (RR-01).`}
+      eisen="PC-08, SM-09, RR-01, TW-03"
+      acties={<Button appearance="primary" onClick={() => navigate('/toewijzen')}>Wijs een item toe</Button>}
+    >
+      <div className="raster raster--4">
+        <Kpi waarde={team.length} label={alsMentor ? 'Mentees' : 'Teamleden'} />
+        <Kpi waarde={teLaat.length} label="Te laat op verplichte items" toon={teLaat.length ? 'te-laat' : 'goed'} />
+        <Kpi waarde={akkoordOpen.length} label="Doelen wachten op akkoord" toon={akkoordOpen.length ? 'info' : 'goed'} />
+        <Kpi waarde={zonderGesprek.length} label="Startgesprek niet gepland" toon={zonderGesprek.length ? 'let-op' : 'goed'} />
+      </div>
+
+      <Kaart titel={alsMentor ? 'Je mentees' : 'Je team'}>
+        {team.length === 0 && <Leeg>Er vallen geen personen onder deze rol.</Leeg>}
+        <Tabel koppen={['Naam', 'Cyclus', 'Doelen', 'Verplichte items', 'Signalen', 'Acties']}>
+          {rijen.map(({ p, cyclus, doelen, comp, signalen }) => (
+            <tr key={p.id}>
+              <td>
+                <Link to={`/team/${p.id}`} className="vet">{p.naam}</Link>
+                <div className="klein gedempt">{functieNaam(db, p)}</div>
+              </td>
+              <td>{cyclus ? `${cyclus.jaar}: ${faseLabel(cyclus.fase)}` : 'Geen cyclus'}</td>
+              <td>
+                {doelen.length === 0 ? <Status toon="neutraal">Geen doelen</Status> : (
+                  <div className="stapel stapel--krap">
+                    {doelen.map((d) => (
+                      <Status key={d.id} toon={d.status === 'akkoord' ? 'goed' : d.status === 'ter akkoord' ? 'info' : 'neutraal'}>{d.status}</Status>
+                    ))}
+                  </div>
+                )}
+              </td>
+              <td>
+                <Status toon={comp.toon}>{comp.label}</Status>
+                {comp.teLaat.map((t) => (
+                  <div className="klein gedempt" key={t.id}>{itemVan(db, t.itemId)?.titel}, deadline {fmtDatum(t.deadline)}</div>
+                ))}
+              </td>
+              <td>
+                {signalen.length === 0 ? <span className="klein gedempt">Geen</span> : (
+                  <ul className="lijst klein">
+                    {signalen.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                )}
+              </td>
+              <td>
+                <div className="stapel stapel--krap">
+                  <Button size="small" appearance="outline" onClick={() => navigate(`/toewijzen?persoon=${p.id}`)}>Wijs toe</Button>
+                  <Button size="small" appearance="outline" onClick={() => { setGesprekVoor(p); setType(signalen.includes('Startgesprek niet gepland') ? 'start' : 'voortgang'); }}>Plan gesprek</Button>
+                  {comp.teLaat.length > 0 && (
+                    <Button size="small" appearance="subtle" onClick={() => meld(`Herinnering verstuurd naar ${p.naam} via Teams en e-mail (simulatie).`)}>Stuur herinnering</Button>
+                  )}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </Tabel>
+      </Kaart>
+
+      <Dialog open={!!gesprekVoor} onOpenChange={(_, d) => !d.open && setGesprekVoor(null)}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>Plan een gesprek met {gesprekVoor?.naam}</DialogTitle>
+            <DialogContent>
+              <div className="stapel">
+                <Field label="Soort gesprek">
+                  <Select value={type} onChange={(_, d) => setType(d.value as Gesprekstype)}>
+                    {(Object.keys(GESPREKSNAAM) as Gesprekstype[]).map((t) => (
+                      <option key={t} value={t}>{GESPREKSNAAM[t]}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="Datum">
+                  <Input type="date" value={datum} onChange={(_, d) => setDatum(d.value)} />
+                </Field>
+                <p className="klein gedempt">De uitnodiging gaat via Outlook, met het voorbereidingsformulier als bijlage. Het verslag leg je daarna vast in het platform.</p>
+              </div>
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="subtle" onClick={() => setGesprekVoor(null)}>Annuleer</Button>
+              <Button appearance="primary" disabled={!datum} onClick={plan}>Plan in Outlook</Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+    </Pagina>
+  );
+}
