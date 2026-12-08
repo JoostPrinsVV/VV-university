@@ -7,6 +7,7 @@ import type { Catalogusitem, Itemtype } from '../../data';
 import { fmtDatum, NU, VANDAAG } from '../../lib/datum';
 import { bewaarItem, nieuwId } from '../../state/acties';
 import { competentieNaam, itemVan, naamVan, type Toon } from '../../state/selectors';
+import { beheerScope, bewerkbaarInScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 const TYPES: Itemtype[] = ['training', 'event', 'e-learning', 'video', 'document', 'kennisbank', 'bundel', 'leerlijn'];
@@ -14,22 +15,23 @@ const statusToon = (s: Catalogusitem['status']): Toon => (s === 'gepubliceerd' ?
 
 export function B02Catalogusbeheer() {
   const { db, ik, rol, muteer, meld } = useApp();
-  const hr = rol === 'hrLo';
+  const scope = beheerScope(rol, ik);
+  const hr = scope.alles;
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const [bewerk, setBewerk] = useState<Catalogusitem | null>(null);
   const [leerlijnId, setLeerlijnId] = useState<string | null>(null);
   const [nieuweStap, setNieuweStap] = useState('');
 
-  // Disciplineverantwoordelijken beheren het aanbod van hun eigen discipline.
-  const magBewerken = (c: Catalogusitem) => hr || c.discipline === ik.discipline;
-  const items = db.catalogus.filter((c) => (!type || c.type === type) && (!status || c.status === status) && (hr || c.discipline === ik.discipline || c.discipline === 'Organisatie'));
+  // Disciplineverantwoordelijken en vestigingsleiders beheren hun eigen aanbod.
+  const magBewerken = (c: Catalogusitem) => bewerkbaarInScope(scope, c.discipline);
+  const items = db.catalogus.filter((c) => (!type || c.type === type) && (!status || c.status === status) && zichtbaarInScope(scope, c.discipline));
 
   const nieuw = (): Catalogusitem => ({
     id: nieuwId('c'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: ik.id, type: 'training', titel: '',
-    metadata: { doel: '', doelgroep: 'Alle medewerkers', omschrijving: '', duurUren: 2, taal: 'nl', locatie: 'Dordrecht', docent: '', prijs: 0, kostenplaats: hr ? 'L&O centraal' : `L&O ${ik.discipline}`, minDeelnemers: 6, maxDeelnemers: 12 },
-    discipline: hr ? 'Organisatie' : ik.discipline, competentieIds: [], peRelevant: false, verplicht: false, geldigheidMaanden: null, bron: 'Intern', bronUrl: '',
-    eigenaarId: ik.id, reviewdatum: '2027-12-01', status: 'concept', alleenGroepId: null, evaluatieVerplicht: true, goedkeuringNodig: false, afrondingAantal: null,
+    metadata: { doel: '', doelgroep: 'Alle medewerkers', omschrijving: '', duurUren: 2, taal: 'nl', locatie: 'Dordrecht', docent: '', prijs: 0, kostenplaats: hr ? 'L&O centraal' : `L&O ${scope.aanbod}`, minDeelnemers: 6, maxDeelnemers: 12 },
+    discipline: hr ? 'Organisatie' : scope.aanbod, competentieIds: [], peRelevant: false, verplicht: false, geldigheidMaanden: null, bron: 'Intern', bronUrl: '',
+    eigenaarId: ik.id, reviewdatum: '2027-12-01', status: 'concept', alleenGroepId: null, evaluatieVerplicht: true, goedkeuringNodig: false, afrondingAantal: null, toets: null,
   });
 
   const zet = (velden: Partial<Catalogusitem>) => setBewerk((b) => (b ? { ...b, ...velden } : b));

@@ -43,7 +43,8 @@ export function S02Ontwikkeling() {
           {FASEN.map((f, i) => (
             <li key={f.id} className={i < faseIndex ? 'klaar' : i === faseIndex ? 'nu' : ''}>
               <strong>{f.label}</strong>
-              <span className="gedempt">{f.periode}</span>
+              {/* Termijnen die HR voor dit cyclusjaar heeft ingesteld (PC-01). */}
+              <span className="gedempt">{cyclus.jaar === db.instellingen.cyclusJaar ? `uiterlijk ${fmtDatum(db.instellingen.cyclusTermijnen[f.id])}` : f.periode}</span>
             </li>
           ))}
         </ol>

@@ -86,3 +86,22 @@ export const integraties = [
   { id: 'TO-07', systeem: 'Onderwijsinstellingen', richting: 'In', status: 'info', laatste: '2026-12-04T10:20:00', melding: '1 PDF wacht op controle door HR' },
   { id: 'TO-08', systeem: 'Azure OpenAI', richting: 'Intern', status: 'neutraal', laatste: '', melding: 'Niet gekoppeld in de mock-up' },
 ] as const;
+
+/** Effect van leren (RP-07): doelrealisatie en evaluatie, geaggregeerd. */
+export const effect = {
+  doelenAfgerondPct: 68,
+  doelenMetActiviteitPct: 84,
+  evaluatieGemiddeld: 4.2,
+  perLeerlijn: [
+    { leerlijn: 'Startende assistent Audit', deelnemers: 64, met: 78, zonder: 61 },
+    { leerlijn: 'Onboarding V&V', deelnemers: 212, met: 74, zonder: 63 },
+    { leerlijn: 'Leidinggeven bij V&V', deelnemers: 48, met: 81, zonder: 66 },
+  ],
+  topItems: [
+    { item: 'Controleaanpak in de praktijk', score: 4.6, deelnemers: 96 },
+    { item: 'Communicatie en presenteren', score: 4.5, deelnemers: 142 },
+    { item: 'Data-analyse in de controle', score: 4.3, deelnemers: 187 },
+    { item: 'Feedback geven en ontvangen', score: 4.1, deelnemers: 233 },
+    { item: 'Wwft-basis', score: 3.6, deelnemers: 1602 },
+  ],
+};

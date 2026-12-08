@@ -1,14 +1,35 @@
 import { Button, Field, Input } from '@fluentui/react-components';
 import { Kaart, Pagina, Status, Tabel } from '../../components/ui';
+import type { Cyclusfase } from '../../data';
 import { integraties } from '../../data/rapportage';
 import { fmtDatum, fmtTijd } from '../../lib/datum';
 import { bewaarInstellingen } from '../../state/acties';
-import { naamVan } from '../../state/selectors';
+import { dagelijkseVerwerking } from '../../state/automatisering';
+import { FASEN, naamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
 export function B10Instellingen() {
   const { db, ik, muteer, meld } = useApp();
   const inst = db.instellingen;
+
+  const zetTermijn = (fase: Cyclusfase, datum: string) => {
+    if (datum) muteer((d) => bewaarInstellingen(d, { cyclusTermijnen: { ...d.instellingen.cyclusTermijnen, [fase]: datum } }, ik.id));
+  };
+
+  /** De dagelijkse run, hier met de hand gestart. Eerst tellen op een kopie, dan echt uitvoeren. */
+  const draaiVerwerking = () => {
+    const r = dagelijkseVerwerking(structuredClone(db));
+    muteer((d) => {
+      dagelijkseVerwerking(d);
+    });
+    const totaal = r.opnieuwToegewezen + r.herinneringen + r.escalaties + r.studiesignalen + r.overig;
+    meld(
+      totaal
+        ? `Verwerkt: ${r.opnieuwToegewezen} opnieuw toegewezen, ${r.herinneringen} herinneringen, ${r.escalaties} escalaties, ${r.studiesignalen} studiesignalen.`
+        : 'Verwerkt: er zijn geen nieuwe herinneringen of escalaties sinds de vorige run.',
+      totaal ? 'success' : 'info',
+    );
+  };
   const zet = (veld: 'interesseDrempel' | 'studieActueelMaanden' | 'aantalFeedbackgevers' | 'minimaleGroepsgrootte', waarde: string) => {
     const getal = Number(waarde);
     if (getal > 0) muteer((d) => bewaarInstellingen(d, { [veld]: getal }, ik.id));
@@ -19,8 +40,27 @@ export function B10Instellingen() {
       id="B10"
       titel="Lopen de koppelingen, en kloppen de termijnen?"
       intro="Status van de integraties, het synchronisatielog en de termijnen en drempels die functioneel beheer zelf instelt."
-      eisen="TO-01, TO-02, TO-03, TO-04, TO-05, TO-06, TO-07, TO-08, RR-06, NF-09"
+      eisen="TO-01, TO-02, TO-03, TO-04, TO-05, TO-06, TO-07, TO-08, PC-01, TW-03, LO-19, RR-06, NF-09"
     >
+      <Kaart titel="Dagelijkse verwerking" extra={<Button appearance="primary" onClick={draaiVerwerking}>Start de verwerking nu</Button>}>
+        <p className="gedempt">
+          Elke nacht controleert het platform de deadlines en geldigheid. Verlopen verplichte items worden opnieuw toegewezen,
+          herinneringen gaan {inst.herinneringDagen.join(' en ')} dagen vóór de deadline, en na de deadline volgt escalatie naar de leidinggevende en HR.
+          In de mock-up start je de run hier met de hand.
+        </p>
+      </Kaart>
+
+      <Kaart titel={`Performancecyclus ${inst.cyclusJaar}`} variant="subtiel">
+        <p className="gedempt">Stel per fase de uiterste datum in. Medewerkers zien deze termijnen in hun tijdlijn; het proces is voor iedereen gelijk.</p>
+        <div className="raster raster--3">
+          {FASEN.map((f) => (
+            <Field key={f.id} label={f.label}>
+              <Input type="date" value={inst.cyclusTermijnen[f.id]} onChange={(_, d) => zetTermijn(f.id, d.value)} />
+            </Field>
+          ))}
+        </div>
+      </Kaart>
+
       <Kaart inklapbaar titel="Koppelingen">
         <Tabel koppen={['ID', 'Systeem', 'Richting', 'Status', 'Laatste synchronisatie', 'Melding', '']}>
           {integraties.map((k) => (

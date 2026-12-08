@@ -17,7 +17,7 @@ Open daarna http://localhost:5173. Andere commando's: `npm run build` (typecheck
 
 - **Stack:** React 18 met TypeScript (Vite), Fluent UI React v9 met een V&V-thema, React Router.
 - **Demodatum:** de mock-up rekent met een vaste datum, 7 december 2026 (`src/lib/datum.ts`). Zo kloppen termijnen als "verloopt over 14 dagen" altijd.
-- **Data:** wijzigingen blijven bewaard in de browser (localStorage). Met **Demo resetten** in de kopbalk zet je alles terug.
+- **Data:** wijzigingen blijven bewaard in de browser (localStorage). Met **Reset demo** in de kopbalk zet je alles terug.
 
 ## Rolwisselaar
 
@@ -28,9 +28,12 @@ De rolwisselaar in de kopbalk wisselt van rol én van persona. Het menu past zic
 | Medewerker | Sanne de Vries | S01 Start |
 | Mentor | Mark Jansen (2 mentees) | S14 Teamoverzicht |
 | Leidinggevende | Mark Jansen (8 teamleden) | S14 Teamoverzicht |
+| Vestigingsleider | Jesse van Leeuwen (Leiden) | B01 Dashboard |
 | Disciplineverantwoordelijke | Lisa Bakker (Accountancy) | B01 Dashboard |
 | HR / L&O | Fatima El Amrani | B01 Dashboard |
+| Functioneel beheerder | Fatima El Amrani | B04 Toewijzingsregels |
 | Secretariaat | Noor Hendriks | B03 Events en sessies |
+| Directie | Karin van den Berg | B01 Dashboard |
 | Externe docent | Ellen Smit | E01 Sessieportaal |
 | Nieuwe medewerker | Tom de Groot | E02 Pre-onboarding |
 
@@ -52,14 +55,14 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | S04 | Feedback | `/ontwikkeling/feedback` | `S04Feedback.tsx` | PC-05, RR-01 |
 | S05 | Gesprekken | `/ontwikkeling/gesprekken` | `S05Gesprekken.tsx` | PC-04, PC-06, PC-07, SM-10 |
 | S06 | Catalogus | `/ontdekken` | `S06Catalogus.tsx` | LO-01 t/m LO-06 |
-| S07 | Itemdetail | `/ontdekken/item/:id` | `S07Itemdetail.tsx` | LO-01, LO-06, LO-08, LO-09, LO-18 |
+| S07 | Itemdetail | `/ontdekken/item/:id` | `S07Itemdetail.tsx` | LO-01, LO-06, LO-08, LO-09, LO-18, LO-20, LO-22 |
 | S08 | Leerlijn | `/ontdekken/leerlijn/:id` | `S08Leerlijn.tsx` | LO-03, TW-07 |
 | S09 | Agenda | `/agenda` | `S09Agenda.tsx` | LO-08, LO-09, LO-10, LO-14 |
 | S10 | Check-in en evaluatie | `/check-in`, `/check-in/:sessieId` | `S10CheckIn.tsx` | LO-11, LO-12, LO-17, LO-18 |
-| S11 | Leerdossier en PE | `/leerdossier` | `S11Leerdossier.tsx` | LO-16, LO-17, PC-09, NF-10 |
+| S11 | Leerdossier en PE | `/leerdossier` | `S11Leerdossier.tsx` | LO-16, LO-17, PC-09, SM-04, SM-05, NF-10 |
 | S12 | Mijn studies | `/studies` | `S12Studies.tsx` | SM-06, SM-08, SM-12 |
 | S13 | Studie registreren | `/studies/nieuw` | `S13StudieRegistreren.tsx` | SM-01, SM-02, SM-03 |
-| S14 | Teamoverzicht | `/team` | `S14Teamoverzicht.tsx` | PC-08, SM-09, RR-01, TW-03 |
+| S14 | Teamoverzicht | `/team` | `S14Teamoverzicht.tsx` | PC-08, SM-09, RR-01, TW-03, LO-22 |
 | S15 | Teamlid | `/team/:persoonId` | `S15Teamlid.tsx` | PC-03, PC-08, SM-09, RR-01 |
 | S16 | Toewijzen | `/toewijzen` | `S16Toewijzen.tsx` | TW-01, TW-02, TW-03 |
 | B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
@@ -69,9 +72,9 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | B05 | Rollen en groepen | `/beheer/rollen-en-groepen` | `B05RollenGroepen.tsx` | RR-03, RR-05, RR-06, TW-04 |
 | B06 | Onboarding | `/beheer/onboarding` | `B06Onboarding.tsx` | TW-05, TW-06, TW-07 |
 | B07 | Studies en facturen | `/beheer/studies` | `B07StudiesFacturen.tsx` | SM-07, SM-11 t/m SM-14 |
-| B08 | Rapportages | `/beheer/rapportages` | `B08Rapportages.tsx` | RP-01 t/m RP-06, RP-08, RR-02 |
+| B08 | Rapportages | `/beheer/rapportages` | `B08Rapportages.tsx` | RP-01 t/m RP-08, RR-02 |
 | B09 | Interesselijsten | `/beheer/interesselijsten` | `B09Interesselijsten.tsx` | LO-05 |
-| B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, RR-06, NF-09 |
+| B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, PC-01, TW-03, LO-19, RR-06, NF-09 |
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
 
@@ -107,6 +110,17 @@ De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen 
 - **Oranje:** het design system kent geen oranje. "Binnenkort verlopen" gebruikt de waarschuwingskleur van Fluent UI. Elke status heeft ook een tekstlabel.
 - **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels en eenvoudige lijnvormen.
 
+## Automatisch gedrag
+
+Dit draait in de browser, op de demodata. In productie wordt het een achtergrondtaak. De code staat in `src/state/automatisering.ts`.
+
+- **Regels wijzen toe:** bij het activeren van een regel krijgt iedereen die nu onder de regel valt het item, tenzij je dat uitvinkt. Per regel is er ook "Voer nu uit". Wie het item al heeft of nog geldig heeft afgerond, wordt overgeslagen.
+- **Gebeurtenissen starten regels:** een indiensttreding (B06) start de regels met die trigger. De afronding van een item of leerlijn start de regel die erop volgt (triggerketen), bijvoorbeeld Onboarding V&V en daarna de discipline-onboarding.
+- **Dagelijkse verwerking (B10):** verplichte items waarvan de geldigheid binnen 30 dagen verloopt, worden opnieuw toegewezen. Herinneringen gaan 14 en 3 dagen voor de deadline; na de deadline volgt escalatie naar de leidinggevende en HR. Opnieuw draaien geeft geen dubbele meldingen.
+- **Meldingen:** de knop Meldingen in de kopbalk toont herinneringen, escalaties, toewijzingen, akkoorden, feedbackverzoeken en studiesignalen van de gekozen persona.
+- **Wachtlijst:** bij een afmelding schuift de eerste op de wachtlijst door en krijgt een melding; docent en secretariaat horen van de afmelding.
+- **Leerlijn:** een leerlijn is afgerond zodra het afrondingscriterium is gehaald.
+
 ## Wat is gesimuleerd
 
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
@@ -117,9 +131,10 @@ De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen 
 
 ## Niet gebouwd
 
-- **Rollen:** vestigingsleider, directie, externe deelnemer, functioneel en technisch beheerder hebben geen eigen ingang in de rolwisselaar (ze staan niet in de briefing). B05 en B10 hangen daarom onder HR / L&O.
-- **Automatisch gedrag:** herinneringen en escalaties (TW-03), herevaluatie van regels bij AFAS-mutaties (RR-04, TW-08), doorschuiven van de wachtlijst en automatisch opnieuw toewijzen na verlopen geldigheid (LO-19) zijn alleen beschreven, niet uitgevoerd.
-- **Losse eisen:** kennistoets bij verplichte modules (LO-20), goedkeuringsstap per item (LO-22, alleen als melding), studie als leeractiviteit in het leerdossier en het opleidings-cv (SM-04, SM-05), berekening van terugbetaling bij uitdienst (SM-03), effectrapport (RP-07).
+- **Rollen:** externe deelnemer en technisch beheerder hebben geen eigen ingang in de rolwisselaar.
+- **Automatisch gedrag:** herevaluatie bij een functie-, team- of vestigingswijziging uit AFAS (RR-04) en het sluiten van toewijzingen bij uitdienst. Meldingen gaan niet echt via Teams of e-mail.
+- **Losse eisen:** berekening van terugbetaling bij uitdienst (SM-03, de voorwaarden staan nog niet vast), het echte ondertekenen van de studieovereenkomst (SM-02) en de kostenimpact van een afmelding (LO-14).
+- **Rapportages:** de cijfers in B01 en B08, ook het effectrapport, zijn dummycijfers en worden niet uit de data berekend.
 - **Niet-functioneel:** Engels (NF-04) is een placeholder; toegankelijkheid (NF-05) is niet getoetst; er zijn geen geautomatiseerde tests.
 
 ## Aanvullingen op het datamodel
@@ -134,7 +149,11 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Gesprek | `voorbereiding` | Voorbereidingsformulier (PC-04) |
 | Toewijzing | `bericht` | Bericht bij toewijzen (TW-02) |
 | Studie | `kostenPerJaar` | SM-01 |
-| Instellingen | nieuwe entiteit | Termijnen en drempels uit B10 |
+| Instellingen | nieuwe entiteit, met `cyclusJaar` en `cyclusTermijnen` | Termijnen en drempels uit B10; cyclus per jaar (PC-01) |
+| Catalogusitem | `toets` (vragen en slagingsnorm) | Kennistoets (LO-20) |
+| Toewijzingsregel | `naItemId` | Triggerketen: welk item de regel start (TW-07) |
+| Aanvraag | nieuwe entiteit | Akkoord van de leidinggevende per item (LO-22) |
+| Notificatie | nieuwe entiteit | Herinneringen, escalaties en signalen (TW-03, PC-08, SM-09) |
 
 ## Open vragen uit het bouwen
 

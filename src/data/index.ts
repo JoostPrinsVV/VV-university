@@ -1,5 +1,5 @@
 import { competenties, functies, groepen, identiteiten, personen, rolbezettingen } from './basis';
-import { catalogus, evaluaties, inschrijvingen, interesses, leerlijnstappen, leerrecords, sessies, toewijzingen, toewijzingsregels } from './leren';
+import { aanvragen, catalogus, evaluaties, inschrijvingen, interesses, leerlijnstappen, leerrecords, sessies, toewijzingen, toewijzingsregels } from './leren';
 import { cycli, feedbackverzoeken, gesprekken, leerdoelen } from './ontwikkeling';
 import { facturen, studiedocumenten, studies, studievakken } from './studies';
 import type { Db } from './types';
@@ -30,6 +30,8 @@ export function startDb(): Db {
     studievakken,
     studiedocumenten,
     facturen,
+    aanvragen,
+    notificaties: [],
     auditlog: [
       { id: 'al-1', actorId: 'p-fatima', actie: 'Factuur vrijgegeven', entiteit: 'Factuur', entiteitId: 'fa-3', oudeWaarde: 'ontvangen', nieuweWaarde: 'vrijgegeven', tijdstip: '2026-11-28T10:14:00' },
       { id: 'al-2', actorId: 'p-iris', actie: 'Aanwezigheid gecorrigeerd', entiteit: 'Inschrijving', entiteitId: 'in-21', oudeWaarde: 'aanwezig', nieuweWaarde: 'afwezig', tijdstip: '2026-11-18T16:20:00' },
@@ -41,6 +43,15 @@ export function startDb(): Db {
       herinneringDagen: [14, 3],
       aantalFeedbackgevers: 3,
       minimaleGroepsgrootte: 5,
+      cyclusJaar: 2027,
+      cyclusTermijnen: {
+        start: '2026-12-31',
+        doelen: '2027-01-31',
+        feedback: '2027-09-30',
+        voortgang: '2027-06-30',
+        eind: '2027-12-15',
+        afgerond: '2027-12-31',
+      },
     },
   } satisfies Db);
 }

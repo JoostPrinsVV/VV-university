@@ -8,6 +8,7 @@ import type { Sessie } from '../../data';
 import { dagenTot, fmtDatum, fmtMoment, NU } from '../../lib/datum';
 import { bewaarSessie, nieuwId, voegExternToe, zetAanwezigheid } from '../../state/acties';
 import { bezetting, inschrijfToon, itemVan, naamVan, sessieToon, wachtlijst } from '../../state/selectors';
+import { beheerScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 export function B03Events() {
@@ -15,6 +16,7 @@ export function B03Events() {
   const [params] = useSearchParams();
   const planItem = params.get('plan');
   const secretariaat = rol === 'secretariaat';
+  const scope = beheerScope(rol, ik);
   const [gekozenId, setGekozenId] = useState<string | null>(null);
   const [extern, setExtern] = useState(false);
   const [externNaam, setExternNaam] = useState('');
@@ -22,7 +24,7 @@ export function B03Events() {
   const [externRol, setExternRol] = useState('deelnemer');
   const [externTot, setExternTot] = useState('2027-01-31');
 
-  const planbaar = db.catalogus.filter((c) => (c.type === 'training' || c.type === 'event') && (rol !== 'disciplineverantwoordelijke' || c.discipline === ik.discipline || c.discipline === 'Organisatie'));
+  const planbaar = db.catalogus.filter((c) => (c.type === 'training' || c.type === 'event') && zichtbaarInScope(scope, c.discipline));
   const leeg = (itemId: string): Sessie => ({
     id: nieuwId('s'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: ik.id, itemId, titel: itemVan(db, itemId)?.titel ?? '',
     start: '2027-01-26T09:00:00', eind: '2027-01-26T13:00:00', locatie: 'Dordrecht, Wantij 2.01', teamsLink: null, docentIds: [], capaciteit: 12,

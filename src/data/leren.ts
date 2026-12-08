@@ -1,6 +1,6 @@
 import { personen, s } from './basis';
 import type {
-  Catalogusitem, Evaluatie, Inschrijving, Interesse, Itemmetadata, Itemtype, Leerlijnstap, Leerrecord,
+  Aanvraag, Catalogusitem, Evaluatie, Inschrijving, Interesse, Itemmetadata, Itemtype, Kennistoets, Leerlijnstap, Leerrecord,
   Sessie, Toewijzing, Toewijzingsregel,
 } from './types';
 
@@ -29,6 +29,7 @@ interface ItemInvoer {
   goedkeuring?: boolean;
   afrondingAantal?: number;
   max?: number;
+  toets?: Kennistoets;
 }
 
 const item = (i: ItemInvoer): Catalogusitem => {
@@ -64,12 +65,31 @@ const item = (i: ItemInvoer): Catalogusitem => {
     evaluatieVerplicht: i.evaluatieVerplicht ?? i.type === 'training',
     goedkeuringNodig: i.goedkeuring ?? false,
     afrondingAantal: i.afrondingAantal ?? null,
+    toets: i.toets ?? null,
   };
 };
 
+const toetsWwft: Kennistoets = {
+  normPct: 70,
+  vragen: [
+    { vraag: 'Een klant wil een grote contante betaling doen zonder duidelijke herkomst. Wat doe je?', opties: ['Je verwerkt de betaling en noteert het in het dossier', 'Je meldt het intern volgens de Wwft-procedure voordat je verder gaat', 'Je vraagt de klant om het bedrag op te splitsen'], juist: 1 },
+    { vraag: 'Wanneer voer je cliëntonderzoek uit?', opties: ['Alleen bij nieuwe klanten uit het buitenland', 'Voordat de dienstverlening start, en opnieuw bij gewijzigde omstandigheden', 'Eén keer per vijf jaar'], juist: 1 },
+    { vraag: 'Mag je de klant vertellen dat er een melding is gedaan?', opties: ['Ja, uit transparantie', 'Alleen als de klant ernaar vraagt', 'Nee, daarvoor geldt een verbod'], juist: 2 },
+  ],
+};
+
+const toetsSecurity: Kennistoets = {
+  normPct: 70,
+  vragen: [
+    { vraag: 'Je krijgt een e-mail van een onbekende afzender met een dringend betaalverzoek. Wat doe je?', opties: ['Je opent de bijlage om te zien wat het is', 'Je klikt nergens op en meldt de e-mail', 'Je stuurt de e-mail door aan je team'], juist: 1 },
+    { vraag: 'Waar bewaar je klantgegevens?', opties: ['In de daarvoor bedoelde systemen van kantoor', 'In je persoonlijke cloudopslag, zodat je er altijd bij kunt', 'Op een usb-stick in je tas'], juist: 0 },
+    { vraag: 'Je bent je laptop kwijt. Wanneer meld je dat?', opties: ['Aan het einde van de week', 'Direct, ook buiten kantoortijd', 'Pas als hij na een dag zoeken niet terug is'], juist: 1 },
+  ],
+};
+
 export const catalogus: Catalogusitem[] = [
-  item({ id: 'c-wwft', type: 'e-learning', titel: 'Wwft-basis 2027', omschrijving: 'Herken ongebruikelijke transacties en weet wat je moet doen bij cliëntonderzoek. Jaarlijks verplicht.', verplicht: true, geldigheid: 12, bron: 'Studytube', duurUren: 1.5, pe: true, competentieIds: ['k-vaktechniek', 'k-pkh'] }),
-  item({ id: 'c-security', type: 'e-learning', titel: 'Security awareness', omschrijving: 'Herken phishing, werk veilig met klantgegevens en meld incidenten op tijd.', verplicht: true, geldigheid: 12, bron: 'Studytube', duurUren: 1 }),
+  item({ id: 'c-wwft', type: 'e-learning', titel: 'Wwft-basis 2027', omschrijving: 'Herken ongebruikelijke transacties en weet wat je moet doen bij cliëntonderzoek. Jaarlijks verplicht.', verplicht: true, geldigheid: 12, bron: 'Studytube', duurUren: 1.5, pe: true, competentieIds: ['k-vaktechniek', 'k-pkh'], toets: toetsWwft }),
+  item({ id: 'c-security', type: 'e-learning', titel: 'Security awareness', omschrijving: 'Herken phishing, werk veilig met klantgegevens en meld incidenten op tijd.', verplicht: true, geldigheid: 12, bron: 'Studytube', duurUren: 1, toets: toetsSecurity }),
   item({ id: 'c-avg', type: 'e-learning', titel: 'AVG-basis', omschrijving: 'Ga zorgvuldig om met persoonsgegevens van klanten en collega’s.', verplicht: true, geldigheid: 12, bron: 'Studytube', duurUren: 1 }),
   item({ id: 'c-onafh', type: 'e-learning', titel: 'Onafhankelijkheid jaarbevestiging', omschrijving: 'Fris de onafhankelijkheidsregels op en bevestig jaarlijks dat je eraan voldoet.', verplicht: true, geldigheid: 12, duurUren: 0.5, pe: true, competentieIds: ['k-pkh'] }),
   item({ id: 'c-boost', type: 'event', titel: 'Boost & Learn 2027', omschrijving: 'Eén dag vol sessies over vaktechniek, AI en persoonlijke groei. Kies zelf welke sessies je volgt.', locatie: 'Dordrecht', duurUren: 6, pe: true, competentieIds: ['k-vaktechniek', 'k-data', 'k-klant'], evaluatieVerplicht: true, max: 200 }),
@@ -84,6 +104,7 @@ export const catalogus: Catalogusitem[] = [
   item({ id: 'c-controle', type: 'training', titel: 'Controleaanpak in de praktijk', omschrijving: 'Werk een controledossier van planning tot afronding uit aan de hand van een praktijkcasus.', discipline: 'Audit', locatie: 'Dordrecht', docent: 'Iris Vermeulen', duurUren: 6, pe: true, competentieIds: ['k-vaktechniek', 'k-pkh'], eigenaar: 'p-mark' }),
   item({ id: 'c-pkh', type: 'e-learning', titel: 'Professioneel-kritisch in de praktijk', omschrijving: 'Oefen met casussen waarin je door moet vragen.', discipline: 'Audit', bron: 'Studytube', duurUren: 1.5, pe: true, competentieIds: ['k-pkh'], eigenaar: 'p-mark' }),
   item({ id: 'c-coachen', type: 'training', titel: 'Coachend leidinggeven', omschrijving: 'Voer ontwikkelgesprekken die je teamleden verder helpen.', doelgroep: 'Leidinggevenden en mentoren', locatie: 'Dordrecht', duurUren: 8, prijs: 650, competentieIds: ['k-coachen'], goedkeuring: true }),
+  item({ id: 'c-extern-ifrs', type: 'training', titel: 'Externe opleiding IFRS-specialist', omschrijving: 'Driedaagse externe opleiding buiten het eigen aanbod. Vanwege de kosten is akkoord van je leidinggevende nodig.', discipline: 'Audit', doelgroep: 'Seniors en ervaren assistenten Audit', locatie: 'Utrecht (extern)', docent: 'Externe opleider', duurUren: 24, prijs: 1950, pe: true, competentieIds: ['k-vaktechniek'], goedkeuring: true, eigenaar: 'p-mark', max: 4 }),
   item({ id: 'c-klantvideo', type: 'video', titel: 'Het klantgesprek in tien minuten', omschrijving: 'Korte video met drie technieken om het gesprek bij de ondernemer te houden.', bron: 'SharePoint', duurUren: 0.25, competentieIds: ['k-klant', 'k-communicatie'] }),
   item({ id: 'c-bundel-ai', type: 'bundel', titel: 'Bundel Slim werken met AI', omschrijving: 'Vrije set video’s en artikelen over verantwoord gebruik van AI in je werk.', duurUren: 3, competentieIds: ['k-data'] }),
   item({ id: 'c-preonb', type: 'leerlijn', titel: 'Pre-onboarding', omschrijving: 'Maak vóór je eerste werkdag kennis met Visser & Visser.', doelgroep: 'Nieuwe medewerkers', duurUren: 1.5, afrondingAantal: 3 }),
@@ -152,7 +173,8 @@ export const sessies: Sessie[] = [
   sessie({ id: 's-pbi-1', itemId: 'c-powerbi', titel: 'Power BI voor key users', start: '2026-12-09T09:30:00', eind: '2026-12-09T12:30:00', locatie: 'Dordrecht, Wantij 1.04', capaciteit: 8, status: 'inschrijving open', docentIds: ['p-jesse'], lunch: true, ruimte: 'Wantij 1.04', middelen: 'Scherm, laptops' }),
   sessie({ id: 's-ai-1', itemId: 'c-aidenktank', titel: 'AI-denktank Leiden', start: '2026-12-10T15:00:00', eind: '2026-12-10T17:00:00', locatie: 'Leiden, zaal Vliet', capaciteit: 20, status: 'inschrijving open', docentIds: ['p-jesse'], ruimte: 'Zaal Vliet', teams: true }),
   sessie({ id: 's-controle-1', itemId: 'c-controle', titel: 'Controleaanpak in de praktijk', start: '2026-11-18T09:00:00', eind: '2026-11-18T16:00:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 12, status: 'geëvalueerd', docentIds: ['p-iris'], lunch: true, ruimte: 'Wantij 2.01' }),
-  sessie({ id: 's-coachen-1', itemId: 'c-coachen', titel: 'Coachend leidinggeven', start: '2027-01-21T09:00:00', eind: '2027-01-21T17:00:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 10, status: 'inschrijving open', lunch: true, ruimte: 'Wantij 2.01' }),
+  sessie({ id: 's-ifrs-1', itemId: 'c-extern-ifrs', titel: 'Externe opleiding IFRS-specialist', start: '2027-03-09T09:00:00', eind: '2027-03-11T17:00:00', locatie: 'Utrecht (extern)', capaciteit: 4, status: 'inschrijving open' }),
+  sessie({ id: 's-coachen-1', itemId: 'c-coachen', titel: 'Coachend leidinggeven', start: '2027-01-21T09:00:00', eind: '2027-01-21T17:00:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 4, status: 'vol', lunch: true, ruimte: 'Wantij 2.01' }),
   sessie({ id: 's-boost-1', itemId: 'c-boost', titel: 'Opening: leren dat telt', start: '2027-02-04T09:00:00', eind: '2027-02-04T10:00:00', locatie: 'Dordrecht, Atrium', capaciteit: 200, status: 'gepland', ruimte: 'Atrium' }),
   sessie({ id: 's-boost-2', itemId: 'c-boost', titel: 'AI in de controle', start: '2027-02-04T10:15:00', eind: '2027-02-04T11:45:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 40, status: 'gepland', docentIds: ['p-jesse'], ruimte: 'Wantij 2.01' }),
   sessie({ id: 's-boost-3', itemId: 'c-boost', titel: 'Klantgesprekken die blijven hangen', start: '2027-02-04T10:15:00', eind: '2027-02-04T11:45:00', locatie: 'Dordrecht, Wantij 1.04', capaciteit: 30, status: 'gepland', docentIds: ['p-ellen'], ruimte: 'Wantij 1.04' }),
@@ -179,7 +201,9 @@ export const inschrijvingen: Inschrijving[] = [
   ...['p-sanne', 'p-daan', 'p-emma', 'p-thijs', 'p-mila'].map((p) => inschrijving('s-controle-1', p, 'afgerond')),
   inschrijving('s-controle-1', 'p-lotte', 'afgemeld', 'Ziek'),
   inschrijving('s-controle-1', 'p-bram', 'afwezig'),
-  ...['p-mark', 'p-iris', 'p-lisa'].map((p) => inschrijving('s-coachen-1', p)),
+  // Volle sessie met een wachtlijst: bij een afmelding schuift de eerste door.
+  ...['p-mark', 'p-iris', 'p-lisa', 'p-jesse'].map((p) => inschrijving('s-coachen-1', p)),
+  inschrijving('s-coachen-1', 'p-youssef', 'wachtlijst'),
 ];
 
 const evaluatie = (id: string, persoonId: string, inhoud: number, docent: number, toepasbaarheid: number, opmerkingen: string): Evaluatie => ({
@@ -231,7 +255,7 @@ export const toewijzingen: Toewijzing[] = [
   toewijzing('c-feedback', 'p-thijs', 'open', '2027-01-15', { bron: 'mentor', toegewezenDoorId: 'p-mark', verplicht: false, bericht: 'Goede voorbereiding op je feedbackronde.' }),
 ];
 
-const regel = (r: Omit<Toewijzingsregel, keyof ReturnType<typeof s>> & { id: string }): Toewijzingsregel => ({ ...s(r.id), ...r });
+const regel = (r: Omit<Toewijzingsregel, keyof ReturnType<typeof s> | 'naItemId'> & { id: string; naItemId?: string }): Toewijzingsregel => ({ ...s(r.id), naItemId: null, ...r });
 const iedereen = { combinatie: 'en' as const, criteria: [] };
 
 export const toewijzingsregels: Toewijzingsregel[] = [
@@ -239,11 +263,15 @@ export const toewijzingsregels: Toewijzingsregel[] = [
   regel({ id: 'tr-2', naam: 'Onboarding V&V', trigger: 'indiensttreding', doelgroepcriteria: { combinatie: 'en', criteria: [{ veld: 'nieuw', waarde: 'ja' }] }, uitsluitingen: ['g-stagiairs'], itemId: 'c-onb', verplicht: true, termijnDagen: 30, herhalingMaanden: null, actief: true }),
   regel({ id: 'tr-3', naam: 'Security awareness, jaarlijks', trigger: 'indiensttreding', doelgroepcriteria: iedereen, uitsluitingen: [], itemId: 'c-security', verplicht: true, termijnDagen: 30, herhalingMaanden: 12, actief: true }),
   regel({ id: 'tr-4', naam: 'AVG-basis, jaarlijks', trigger: 'indiensttreding', doelgroepcriteria: iedereen, uitsluitingen: [], itemId: 'c-avg', verplicht: true, termijnDagen: 30, herhalingMaanden: 12, actief: true }),
-  regel({ id: 'tr-5', naam: 'Wwft-basis, jaarlijks', trigger: 'geldigheid verlopen', doelgroepcriteria: iedereen, uitsluitingen: [], itemId: 'c-wwft', verplicht: true, termijnDagen: 30, herhalingMaanden: 12, actief: true }),
-  regel({ id: 'tr-6', naam: 'Discipline-onboarding Audit', trigger: 'item afgerond', doelgroepcriteria: { combinatie: 'en', criteria: [{ veld: 'discipline', waarde: 'Audit' }, { veld: 'nieuw', waarde: 'ja' }] }, uitsluitingen: ['g-stagiairs'], itemId: 'c-onb-audit', verplicht: true, termijnDagen: 60, herhalingMaanden: null, actief: true }),
+  regel({ id: 'tr-5', naam: 'Wwft-basis, jaarlijks', trigger: 'indiensttreding', doelgroepcriteria: iedereen, uitsluitingen: [], itemId: 'c-wwft', verplicht: true, termijnDagen: 30, herhalingMaanden: 12, actief: true }),
+  regel({ id: 'tr-6', naam: 'Discipline-onboarding Audit', trigger: 'item afgerond', naItemId: 'c-onb', doelgroepcriteria: { combinatie: 'en', criteria: [{ veld: 'discipline', waarde: 'Audit' }, { veld: 'nieuw', waarde: 'ja' }] }, uitsluitingen: ['g-stagiairs'], itemId: 'c-onb-audit', verplicht: true, termijnDagen: 60, herhalingMaanden: null, actief: true }),
   regel({ id: 'tr-7', naam: 'Onafhankelijkheid jaarbevestiging', trigger: 'jaarlijks op 1 januari', doelgroepcriteria: iedereen, uitsluitingen: [], itemId: 'c-onafh', verplicht: true, termijnDagen: 30, herhalingMaanden: 12, actief: true }),
   regel({ id: 'tr-8', naam: 'Leerlijn bij functiewijziging naar assistent Audit', trigger: 'functiewijziging', doelgroepcriteria: { combinatie: 'en', criteria: [{ veld: 'functie', waarde: 'f-ass-audit' }] }, uitsluitingen: [], itemId: 'c-leerlijn-audit', verplicht: false, termijnDagen: 90, herhalingMaanden: null, actief: true }),
   regel({ id: 'tr-9', naam: 'Power BI voor key users Audit', trigger: 'indiensttreding', doelgroepcriteria: { combinatie: 'en', criteria: [{ veld: 'groep', waarde: 'g-keyusers' }] }, uitsluitingen: [], itemId: 'c-powerbi', verplicht: false, termijnDagen: 90, herhalingMaanden: null, actief: false }),
+];
+
+export const aanvragen: Aanvraag[] = [
+  { ...s('av-1'), itemId: 'c-extern-ifrs', persoonId: 'p-thijs', motivatie: 'Sluit aan op mijn doel om een controledossier zelfstandig op te bouwen; twee van mijn klanten rapporteren onder IFRS.', status: 'aangevraagd', beoordeeldDoorId: null, opmerking: '' },
 ];
 
 let lrTeller = 0;

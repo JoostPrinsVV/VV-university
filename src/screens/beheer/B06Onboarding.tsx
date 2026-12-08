@@ -1,7 +1,8 @@
 import { Button, Checkbox, Field, Input } from '@fluentui/react-components';
 import { Kaart, Label, Pagina, Status, Tabel, Voortgang } from '../../components/ui';
-import { fmtDatum, fmtTermijn, NU, plusDagen, VANDAAG } from '../../lib/datum';
+import { fmtDatum, fmtTermijn, NU, VANDAAG } from '../../lib/datum';
 import { nieuwId } from '../../state/acties';
+import { verwerkGebeurtenis } from '../../state/automatisering';
 import { heeftAfgerond, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -27,12 +28,8 @@ export function B06Onboarding() {
       if (prive) prive.geldigTot = VANDAAG;
       d.identiteiten.push({ id: nieuwId('i'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, type: 'zakelijk', eMail: p.eMail, entraObjectId: `entra-${persoonId}`, geldigTot: null });
       d.rolbezettingen = d.rolbezettingen.filter((r) => !(r.persoonId === persoonId && r.rol === 'nieuweMedewerker'));
-      for (const itemId of ['c-onb', 'c-security', 'c-avg', 'c-wwft']) {
-        d.toewijzingen.push({
-          id: nieuwId('tw'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', itemId, persoonId, bron: 'regel', toegewezenDoorId: null,
-          verplicht: true, deadline: plusDagen(VANDAAG, 30), status: 'open', herhaalOp: null, bericht: '',
-        });
-      }
+      // De gebeurtenis start alle actieve regels met de trigger "indiensttreding" (TW-08).
+      verwerkGebeurtenis(d, 'indiensttreding', persoonId);
       d.cycli.push({ id: nieuwId('cy'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, jaar: 2027, fase: 'start', mentorId: null, leidinggevendeId: p.leidinggevendeId });
     });
     meld('Indiensttreding verwerkt: zakelijk account gekoppeld aan hetzelfde dossier, onboarding en verplichte basis toegewezen.');

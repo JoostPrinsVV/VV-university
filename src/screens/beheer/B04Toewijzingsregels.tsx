@@ -4,6 +4,7 @@ import { Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
 import type { Criterium, CriteriumVeld, Db, Regeltrigger, Toewijzingsregel } from '../../data';
 import { NU } from '../../lib/datum';
 import { bewaarRegel, nieuwId, zetRegelActief } from '../../state/acties';
+import { huidigeDoelgroep, wijsRegelToe } from '../../state/automatisering';
 import { doelgroep, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -53,11 +54,13 @@ export function criteriumTekst(db: Db, c: Criterium): string {
 export function B04Toewijzingsregels() {
   const { db, ik, muteer, meld } = useApp();
   const [regel, setRegel] = useState<Toewijzingsregel | null>(null);
+  // Bij activeren ook direct toewijzen aan wie nu al onder de regel valt.
+  const [direct, setDirect] = useState(true);
 
   const leeg = (): Toewijzingsregel => ({
     id: nieuwId('tr'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: ik.id, naam: '', trigger: 'indiensttreding',
     doelgroepcriteria: { combinatie: 'en', criteria: [{ veld: 'discipline', waarde: 'Audit' }] }, uitsluitingen: [],
-    itemId: db.catalogus.find((c) => c.status === 'gepubliceerd')?.id ?? '', verplicht: true, termijnDagen: 30, herhalingMaanden: null, actief: false,
+    itemId: db.catalogus.some((c) => c.id === 'c-dataviz') ? 'c-dataviz' : db.catalogus[0]?.id ?? '', verplicht: true, termijnDagen: 30, herhalingMaanden: null, naItemId: null, actief: false,
   });
 
   const zet = (velden: Partial<Toewijzingsregel>) => setRegel((r) => (r ? { ...r, ...velden } : r));
@@ -67,11 +70,31 @@ export function B04Toewijzingsregels() {
   const voorbeeld = regel ? doelgroep(db, regel.doelgroepcriteria, regel.uitsluitingen) : [];
   const bestaat = regel ? db.toewijzingsregels.some((r) => r.id === regel.id) : false;
 
+  const nuInDienst = regel ? huidigeDoelgroep(db, regel) : [];
+
   const bewaar = (actief: boolean) => {
     if (!regel) return;
-    muteer((d) => bewaarRegel(d, { ...regel, actief }, ik.id));
-    meld(actief ? `De regel is actief. ${voorbeeld.length} personen vallen eronder.` : 'De regel is opgeslagen als concept.');
+    const nieuw = { ...regel, actief };
+    // Eerst op een kopie tellen hoeveel toewijzingen erbij komen, dan echt uitvoeren.
+    const aantal = actief && direct ? wijsRegelToe(structuredClone(db), nieuw, nuInDienst) : 0;
+    muteer((d) => {
+      bewaarRegel(d, nieuw, ik.id);
+      if (actief && direct) wijsRegelToe(d, nieuw, huidigeDoelgroep(d, nieuw));
+    });
+    meld(
+      !actief ? 'De regel is opgeslagen als concept.'
+      : direct ? `De regel is actief. ${aantal} ${aantal === 1 ? 'persoon heeft' : 'personen hebben'} het item nu in de takenlijst.`
+      : `De regel is actief. ${voorbeeld.length} personen vallen eronder; toewijzen gebeurt bij de trigger.`,
+    );
     setRegel(null);
+  };
+
+  const voerUit = (r: Toewijzingsregel) => {
+    const aantal = wijsRegelToe(structuredClone(db), r, huidigeDoelgroep(db, r));
+    muteer((d) => {
+      wijsRegelToe(d, r, huidigeDoelgroep(d, r));
+    });
+    meld(aantal ? `${aantal} nieuwe ${aantal === 1 ? 'toewijzing' : 'toewijzingen'} aangemaakt.` : 'Iedereen in de doelgroep heeft dit item al, of heeft het nog geldig afgerond.', aantal ? 'success' : 'info');
   };
 
   return (
@@ -95,6 +118,16 @@ export function B04Toewijzingsregels() {
                 ))}
               </Select>
             </Field>
+            {regel.trigger === 'item afgerond' && (
+              <Field label="Na afronding van" hint="Triggerketen: de afronding van dit item start de regel.">
+                <Select value={regel.naItemId ?? ''} onChange={(_, d) => zet({ naItemId: d.value || null })}>
+                  <option value="">Kies een item</option>
+                  {db.catalogus.filter((c) => c.status === 'gepubliceerd').map((c) => (
+                    <option key={c.id} value={c.id}>{c.titel} ({c.type})</option>
+                  ))}
+                </Select>
+              </Field>
+            )}
 
             <div className="kaart kaart--subtiel">
               <span className="vet">Als: doelgroep</span>
@@ -185,6 +218,11 @@ export function B04Toewijzingsregels() {
               </div>
             </div>
 
+            <Checkbox
+              label={`Wijs bij activeren ook direct toe aan wie nu onder de regel valt (${nuInDienst.length} in dienst)`}
+              checked={direct}
+              onChange={(_, d) => setDirect(d.checked === true)}
+            />
             <div className="rij">
               <Button appearance="primary" disabled={!regel.naam.trim() || !regel.itemId} onClick={() => bewaar(true)}>Activeer de regel</Button>
               <Button appearance="outline" disabled={!regel.naam.trim() || !regel.itemId} onClick={() => bewaar(false)}>Sla op als concept</Button>
@@ -194,7 +232,9 @@ export function B04Toewijzingsregels() {
 
           <Kaart titel="Voorbeeld: wie valt onder deze regel?" variant="inverse">
             <div className="kpi">{voorbeeld.length} {voorbeeld.length === 1 ? 'persoon' : 'personen'}</div>
-            <span className="klein">Berekend op de huidige gegevens uit AFAS. Bij een functie-, team- of vestigingswijziging wordt de regel opnieuw geëvalueerd.</span>
+            <span className="klein">
+              Waarvan {nuInDienst.length} nu in dienst. Berekend op de huidige gegevens uit AFAS; bij een functie-, team- of vestigingswijziging wordt de regel opnieuw geëvalueerd.
+            </span>
             {voorbeeld.length === 0 && <span>Niemand voldoet aan deze kenmerken.</span>}
             <ul className="lijst klein">
               {voorbeeld.slice(0, 14).map((p) => (
@@ -215,7 +255,7 @@ export function B04Toewijzingsregels() {
                 <span className="vet">{r.naam}</span>
                 <div><Label verplicht={r.verplicht}>{r.verplicht ? 'Verplicht' : 'Aanbevolen'}</Label></div>
               </td>
-              <td>{r.trigger}</td>
+              <td>{r.trigger}{r.naItemId ? `: ${itemVan(db, r.naItemId)?.titel}` : ''}</td>
               <td>
                 {r.doelgroepcriteria.criteria.length === 0 ? 'Alle medewerkers' : r.doelgroepcriteria.criteria.map((c) => criteriumTekst(db, c)).join(r.doelgroepcriteria.combinatie === 'en' ? ' en ' : ' of ')}
                 {r.uitsluitingen.length > 0 && <div className="klein gedempt">Behalve: {r.uitsluitingen.map((g) => db.groepen.find((x) => x.id === g)?.naam).join(', ')}</div>}
@@ -231,7 +271,12 @@ export function B04Toewijzingsregels() {
                 />
                 <Status toon={r.actief ? 'goed' : 'neutraal'}>{r.actief ? 'Actief' : 'Concept'}</Status>
               </td>
-              <td><Button size="small" appearance="outline" onClick={() => { setRegel(r); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Bewerk</Button></td>
+              <td>
+                <div className="stapel stapel--krap">
+                  <Button size="small" appearance="outline" onClick={() => { setRegel(r); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Bewerk</Button>
+                  {r.actief && <Button size="small" appearance="subtle" onClick={() => voerUit(r)}>Voer nu uit</Button>}
+                </div>
+              </td>
             </tr>
           ))}
         </Tabel>

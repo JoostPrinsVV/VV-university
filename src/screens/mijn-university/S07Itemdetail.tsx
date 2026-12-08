@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@fluentui/react-components';
+import { Button, Field, Radio, RadioGroup, Textarea } from '@fluentui/react-components';
 import { Kaart, Label, Leeg, Melding, Pagina, Status } from '../../components/ui';
 import { fmtEuro, fmtMoment, isVandaag } from '../../lib/datum';
-import { registreerAfronding, schrijfIn, wisselInteresse, wisselKoppeling } from '../../state/acties';
+import { registreerAfronding, schrijfIn, vraagAkkoord, wisselInteresse, wisselKoppeling } from '../../state/acties';
 import {
   actieveCyclus, afrondstatus, bezetting, competentieNaam, inschrijfToon, inschrijvingVan, itemVan, naamVan, sessieToon, wachtlijst, zichtbareItems,
 } from '../../state/selectors';
@@ -14,6 +14,9 @@ export function S07Itemdetail() {
   const { db, ik, muteer, meld } = useApp();
   const navigate = useNavigate();
   const [gestart, setGestart] = useState(false);
+  const [antwoorden, setAntwoorden] = useState<Record<number, number>>({});
+  const [uitslag, setUitslag] = useState<{ pct: number; geslaagd: boolean } | null>(null);
+  const [motivatie, setMotivatie] = useState('');
   const item = itemVan(db, id);
 
   if (!item || !zichtbareItems(db, ik).some((c) => c.id === item.id)) {
@@ -32,6 +35,24 @@ export function S07Itemdetail() {
   const interesse = db.interesses.some((x) => x.itemId === item.id && x.persoonId === ik.id);
   const aantalInteresse = db.interesses.filter((x) => x.itemId === item.id).length;
   const m = item.metadata;
+  // Akkoord van de leidinggevende, waar het item dat vraagt (LO-22).
+  const aanvraag = db.aanvragen.filter((a) => a.itemId === item.id && a.persoonId === ik.id).at(-1);
+  const magInschrijven = !item.goedkeuringNodig || aanvraag?.status === 'akkoord';
+  const toets = item.toets;
+
+  /** Kennistoets nakijken; bij een voldoende volgt de afronding (LO-20). */
+  const leverToetsIn = () => {
+    if (!toets) return;
+    const goed = toets.vragen.filter((v, i) => antwoorden[i] === v.juist).length;
+    const pct = Math.round((goed / toets.vragen.length) * 100);
+    const geslaagd = pct >= toets.normPct;
+    setUitslag({ pct, geslaagd });
+    if (geslaagd) {
+      muteer((d) => registreerAfronding(d, ik.id, item.id));
+      setGestart(false);
+      meld(`Geslaagd met ${pct}%. Het item staat in je leerdossier.`);
+    }
+  };
 
   const schrijfMeIn = (sessieId: string) => {
     const vol = bezetting(db, sessieId) >= db.sessies.find((x) => x.id === sessieId)!.capaciteit;
@@ -46,7 +67,7 @@ export function S07Itemdetail() {
       id="S07"
       titel={item.titel}
       intro={m.omschrijving}
-      eisen="LO-01, LO-06, LO-08, LO-09, LO-18"
+      eisen="LO-01, LO-06, LO-08, LO-09, LO-18, LO-20, LO-22"
       acties={
         <>
           <Label>{item.type}</Label>
@@ -60,6 +81,30 @@ export function S07Itemdetail() {
           {metSessies ? (
             <Kaart titel={item.type === 'event' ? 'Sessies van dit event' : 'Data en beschikbaarheid'}>
               {item.type === 'event' && <span className="klein gedempt">Je schrijft je per sessie in. Aanwezigheid en evaluatie werken ook per sessie.</span>}
+              {item.goedkeuringNodig && !aanvraag && (
+                <div className="kaart kaart--subtiel">
+                  <span className="vet">Vraag eerst akkoord aan je leidinggevende</span>
+                  <span className="klein gedempt">Dit item valt buiten het vaste aanbod of boven de kostendrempel ({fmtEuro(m.prijs)}). Na akkoord schrijf je je in.</span>
+                  <Field label="Waarom wil je dit volgen?" required>
+                    <Textarea rows={2} value={motivatie} onChange={(_, d) => setMotivatie(d.value)} />
+                  </Field>
+                  <div>
+                    <Button
+                      appearance="primary"
+                      disabled={!motivatie.trim()}
+                      onClick={() => {
+                        muteer((d) => vraagAkkoord(d, item.id, ik.id, motivatie));
+                        meld('Je aanvraag ligt bij je leidinggevende.');
+                      }}
+                    >
+                      Vraag akkoord
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {aanvraag?.status === 'aangevraagd' && <Melding toon="info">Je aanvraag ligt bij {naamVan(db, ik.leidinggevendeId)}. Je krijgt een melding zodra er een besluit is.</Melding>}
+              {aanvraag?.status === 'akkoord' && <Melding toon="goed">Je leidinggevende heeft akkoord gegeven. Je kunt je inschrijven.</Melding>}
+              {aanvraag?.status === 'afgewezen' && <Melding toon="te-laat">Je aanvraag is afgewezen{aanvraag.opmerking ? `: ${aanvraag.opmerking}` : '.'}</Melding>}
               {sessies.length === 0 && (
                 <>
                   <Leeg>
@@ -108,6 +153,8 @@ export function S07Itemdetail() {
                             <Button size="small" appearance="outline" onClick={() => navigate('/agenda')}>Bekijk in je agenda</Button>
                           )}
                         </div>
+                      ) : !magInschrijven ? (
+                        <span className="klein gedempt">Inschrijven kan na akkoord</span>
                       ) : open ? (
                         <Button size="small" appearance={vol ? 'outline' : 'primary'} onClick={() => schrijfMeIn(sessie.id)}>
                           {vol ? 'Zet me op de wachtlijst' : 'Schrijf je in'}
@@ -139,7 +186,7 @@ export function S07Itemdetail() {
                 >
                   {klaar ? 'Volg opnieuw' : item.type === 'kennisbank' || item.type === 'document' ? 'Open' : 'Start'}
                 </Button>
-                {gestart && (
+                {gestart && !toets && (
                   <Button
                     appearance="outline"
                     onClick={() => {
@@ -152,6 +199,28 @@ export function S07Itemdetail() {
                   </Button>
                 )}
               </div>
+              {toets && !gestart && !klaar && <span className="klein gedempt">Je rondt dit item af met een korte kennistoets. Slagingsnorm: {toets.normPct}%.</span>}
+              {toets && gestart && (
+                <div className="stapel">
+                  <span className="vet">Kennistoets: {toets.vragen.length} vragen, slagingsnorm {toets.normPct}%</span>
+                  {toets.vragen.map((v, i) => (
+                    <div className="toetsvraag" key={v.vraag}>
+                      <span id={`vraag-${i}`}>{i + 1}. {v.vraag}</span>
+                      <RadioGroup aria-labelledby={`vraag-${i}`} value={antwoorden[i] === undefined ? '' : String(antwoorden[i])} onChange={(_, d) => { setAntwoorden((a) => ({ ...a, [i]: Number(d.value) })); setUitslag(null); }}>
+                        {v.opties.map((optie, j) => (
+                          <Radio key={optie} value={String(j)} label={optie} />
+                        ))}
+                      </RadioGroup>
+                    </div>
+                  ))}
+                  {uitslag && !uitslag.geslaagd && (
+                    <Melding toon="let-op">Je scoorde {uitslag.pct}%. Dat is onder de norm van {toets.normPct}%. Bekijk je antwoorden en lever opnieuw in.</Melding>
+                  )}
+                  <div>
+                    <Button appearance="primary" disabled={Object.keys(antwoorden).length < toets.vragen.length} onClick={leverToetsIn}>Lever de toets in</Button>
+                  </div>
+                </div>
+              )}
               {item.bronUrl && <span className="klein gedempt">Bron: {item.bronUrl}</span>}
             </Kaart>
           )}

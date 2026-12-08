@@ -20,6 +20,8 @@ export const cycli: Cyclus[] = [
   cyclus('cy-lisa-2027', 'p-lisa', 2027, 'start', null, null),
   cyclus('cy-fatima-2027', 'p-fatima', 2027, 'start', null, null),
   cyclus('cy-noor-2027', 'p-noor', 2027, 'start', null, 'p-fatima'),
+  cyclus('cy-jesse-2027', 'p-jesse', 2027, 'start', null, null),
+  cyclus('cy-karin-2027', 'p-karin', 2027, 'start', null, null),
 ];
 
 const doel = (d: Partial<Leerdoel> & Pick<Leerdoel, 'id' | 'cyclusId' | 'competentieId' | 'titel' | 'status'>): Leerdoel => ({

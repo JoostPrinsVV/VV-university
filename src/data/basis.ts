@@ -34,6 +34,7 @@ export const functies: Functie[] = [
   functie('f-partner-acc', 'Partner Accountancy', 'Accountancy', 'Partner', ['k-communicatie', 'k-klant', 'k-coachen', 'k-vaktechniek']),
   functie('f-ass-bel', 'Assistent-belastingadviseur', 'Belastingadvies', 'Assistent', ['k-communicatie', 'k-vaktechniek', 'k-klant']),
   functie('f-hr', 'Adviseur HR / L&O', 'Diensten', 'Adviseur', ['k-communicatie', 'k-coachen', 'k-klant']),
+  functie('f-directie', 'Directeur', 'Diensten', 'Directie', ['k-communicatie', 'k-coachen', 'k-klant']),
   functie('f-secr', 'Secretaresse', 'Diensten', 'Medewerker', ['k-communicatie', 'k-klant']),
 ];
 
@@ -91,6 +92,7 @@ export const personen: Persoon[] = [
   persoon({ id: 'p-sophie', nr: '10219', naam: 'Sophie Meijer', functieId: 'f-ass-bel', team: 'Belastingadvies Dordrecht', vestiging: 'Dordrecht', werkgever: ACC, discipline: 'Belastingadvies', lg: null, indienst: '2023-11-01' }),
   persoon({ id: 'p-fatima', nr: '10034', naam: 'Fatima El Amrani', functieId: 'f-hr', team: 'HR / L&O', vestiging: 'Dordrecht', werkgever: DIENSTEN, discipline: 'Diensten', lg: null, indienst: '2012-05-01' }),
   persoon({ id: 'p-noor', nr: '10188', naam: 'Noor Hendriks', functieId: 'f-secr', team: 'Secretariaat Dordrecht', vestiging: 'Dordrecht', werkgever: DIENSTEN, discipline: 'Diensten', lg: 'p-fatima', indienst: '2022-02-01' }),
+  persoon({ id: 'p-karin', nr: '10003', naam: 'Karin van den Berg', functieId: 'f-directie', team: 'Directie', vestiging: 'Dordrecht', werkgever: DIENSTEN, discipline: 'Diensten', lg: null, indienst: '2006-04-01' }),
   persoon({ id: 'p-tom', nr: '10291', naam: 'Tom de Groot', functieId: 'f-ass-audit', team: 'Audit Dordrecht', vestiging: 'Dordrecht', werkgever: AUDIT, discipline: 'Audit', lg: 'p-mark', indienst: '2026-12-14', eMail: 'tom.degroot@prive-demo.example' }),
   persoon({ id: 'p-ellen', nr: null, naam: 'Ellen Smit', functieId: null, team: 'Extern', vestiging: 'Extern', werkgever: 'Extern', discipline: 'Extern', lg: null, indienst: null, eMail: 'ellen@smit-training-demo.example' }),
 ];
@@ -123,6 +125,7 @@ export const rolbezettingen: Rolbezetting[] = [
   rol('r-9', 'p-fatima', 'functioneelBeheerder', 'alle', null),
   rol('r-10', 'p-noor', 'secretariaat', 'vestiging', 'Dordrecht'),
   rol('r-11', 'p-ellen', 'externeDocent', 'eigen', 's-comm-1', '2027-01-31'),
+  rol('r-13', 'p-karin', 'directie', 'alle', null),
   rol('r-12', 'p-tom', 'nieuweMedewerker', 'eigen', null, '2026-12-14'),
 ];
 

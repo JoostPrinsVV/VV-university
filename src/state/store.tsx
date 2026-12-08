@@ -1,14 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Toast, ToastTitle, useToastController } from '@fluentui/react-components';
 import { startDb, type Db, type Persoon } from '../data';
+import { dagelijkseVerwerking } from './automatisering';
 
 export type DemoRol =
   | 'medewerker'
   | 'mentor'
   | 'leidinggevende'
+  | 'vestigingsleider'
   | 'disciplineverantwoordelijke'
   | 'hrLo'
+  | 'functioneelBeheerder'
   | 'secretariaat'
+  | 'directie'
   | 'externeDocent'
   | 'nieuweMedewerker';
 
@@ -17,15 +21,26 @@ export const DEMO_ROLLEN: { id: DemoRol; label: string; persoonId: string; start
   { id: 'medewerker', label: 'Medewerker', persoonId: 'p-sanne', start: '/start' },
   { id: 'mentor', label: 'Mentor', persoonId: 'p-mark', start: '/team' },
   { id: 'leidinggevende', label: 'Leidinggevende', persoonId: 'p-mark', start: '/team' },
+  { id: 'vestigingsleider', label: 'Vestigingsleider', persoonId: 'p-jesse', start: '/beheer' },
   { id: 'disciplineverantwoordelijke', label: 'Disciplineverantwoordelijke', persoonId: 'p-lisa', start: '/beheer' },
   { id: 'hrLo', label: 'HR / L&O', persoonId: 'p-fatima', start: '/beheer' },
+  { id: 'functioneelBeheerder', label: 'Functioneel beheerder', persoonId: 'p-fatima', start: '/beheer/toewijzingsregels' },
   { id: 'secretariaat', label: 'Secretariaat', persoonId: 'p-noor', start: '/beheer/events' },
+  { id: 'directie', label: 'Directie', persoonId: 'p-karin', start: '/beheer' },
   { id: 'externeDocent', label: 'Externe docent', persoonId: 'p-ellen', start: '/extern/sessie' },
   { id: 'nieuweMedewerker', label: 'Nieuwe medewerker', persoonId: 'p-tom', start: '/welkom' },
 ];
 
 export const TOASTER = 'meldingen';
-const SLEUTEL = 'vv-university-mockup-v1';
+// Verhoog het versienummer als de vorm van de data verandert; oude demostanden worden dan genegeerd.
+const SLEUTEL = 'vv-university-mockup-v2';
+
+/** Beginstand: de dummydata na één dagelijkse verwerking, zodat de eerste meldingen klaarstaan. */
+function beginstand(): Db {
+  const db = startDb();
+  dagelijkseVerwerking(db);
+  return db;
+}
 
 interface Opslag {
   db: Db;
@@ -53,7 +68,7 @@ function laad(): Opslag {
   } catch {
     // Onleesbare opslag: begin opnieuw.
   }
-  return { db: startDb(), rol: 'medewerker' };
+  return { db: beginstand(), rol: 'medewerker' };
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -73,7 +88,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setRol = useCallback((rol: DemoRol) => setStaat((huidig) => ({ ...huidig, rol })), []);
-  const reset = useCallback(() => setStaat((huidig) => ({ db: startDb(), rol: huidig.rol })), []);
+  const reset = useCallback(() => setStaat((huidig) => ({ db: beginstand(), rol: huidig.rol })), []);
 
   const meld = useCallback(
     (tekst: string, soort: 'success' | 'info' | 'warning' = 'success') => {

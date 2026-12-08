@@ -13,10 +13,15 @@ export interface Menugroep {
   items: Menuitem[];
 }
 
-const INTERN: DemoRol[] = ['medewerker', 'mentor', 'leidinggevende', 'disciplineverantwoordelijke', 'hrLo', 'secretariaat'];
+const INTERN: DemoRol[] = ['medewerker', 'mentor', 'leidinggevende', 'vestigingsleider', 'disciplineverantwoordelijke', 'hrLo', 'functioneelBeheerder', 'secretariaat', 'directie'];
 const TEAM: DemoRol[] = ['mentor', 'leidinggevende'];
+/** Organisatiebreed beheer. */
 const BEHEER: DemoRol[] = ['hrLo'];
-const AANBOD: DemoRol[] = ['hrLo', 'disciplineverantwoordelijke'];
+/** Aanbod beheren binnen de eigen scope: organisatie, discipline of vestiging. */
+const AANBOD: DemoRol[] = ['hrLo', 'disciplineverantwoordelijke', 'vestigingsleider'];
+/** Inrichting zonder ontwikkelaar: catalogus, regels, rollen en instellingen. */
+const INRICHTING: DemoRol[] = ['hrLo', 'functioneelBeheerder'];
+const CIJFERS: DemoRol[] = [...AANBOD, 'functioneelBeheerder', 'directie'];
 
 /** Navigatiestructuur volgens het schermoverzicht; welke items je ziet hangt af van je rol. */
 export const MENU: Menugroep[] = [
@@ -43,16 +48,16 @@ export const MENU: Menugroep[] = [
   {
     titel: 'Beheer',
     items: [
-      { id: 'B01', label: 'Dashboard', pad: '/beheer', rollen: AANBOD },
-      { id: 'B02', label: 'Catalogus', pad: '/beheer/catalogus', rollen: AANBOD },
-      { id: 'B03', label: 'Events en sessies', pad: '/beheer/events', rollen: [...AANBOD, 'secretariaat'] },
+      { id: 'B01', label: 'Dashboard', pad: '/beheer', rollen: [...AANBOD, 'directie'] },
+      { id: 'B02', label: 'Catalogus', pad: '/beheer/catalogus', rollen: [...AANBOD, 'functioneelBeheerder'] },
+      { id: 'B03', label: 'Events en sessies', pad: '/beheer/events', rollen: [...AANBOD, 'functioneelBeheerder', 'secretariaat'] },
       { id: 'B09', label: 'Interesselijsten', pad: '/beheer/interesselijsten', rollen: AANBOD },
-      { id: 'B04', label: 'Toewijzingsregels', pad: '/beheer/toewijzingsregels', rollen: BEHEER },
-      { id: 'B05', label: 'Rollen en groepen', pad: '/beheer/rollen-en-groepen', rollen: BEHEER },
+      { id: 'B04', label: 'Toewijzingsregels', pad: '/beheer/toewijzingsregels', rollen: INRICHTING },
+      { id: 'B05', label: 'Rollen en groepen', pad: '/beheer/rollen-en-groepen', rollen: INRICHTING },
       { id: 'B06', label: 'Onboarding', pad: '/beheer/onboarding', rollen: BEHEER },
       { id: 'B07', label: 'Studies en facturen', pad: '/beheer/studies', rollen: BEHEER },
-      { id: 'B08', label: 'Rapportages', pad: '/beheer/rapportages', rollen: AANBOD },
-      { id: 'B10', label: 'Instellingen en integraties', pad: '/beheer/instellingen', rollen: BEHEER },
+      { id: 'B08', label: 'Rapportages', pad: '/beheer/rapportages', rollen: CIJFERS },
+      { id: 'B10', label: 'Instellingen en integraties', pad: '/beheer/instellingen', rollen: INRICHTING },
     ],
   },
   {

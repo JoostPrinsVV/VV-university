@@ -424,3 +424,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .raster--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
   .kpi { font-size: 24px; line-height: 32px; }
 }
+
+/* ------------------------------------------------------------------
+   Meldingencentrum
+   ------------------------------------------------------------------ */
+.teller {
+  min-width: 20px; margin-left: var(--space-2); padding: 0 6px; border-radius: var(--radius-pill);
+  background: var(--vv-rood-donker); color: var(--ink-inverse); font-size: 13px; line-height: 20px; text-align: center;
+}
+.fui-FluentProvider .meldingen { width: min(440px, 92vw); max-height: 72vh; overflow-y: auto; display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-kaart); }
+.meldingen__lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.meldingen__item {
+  display: grid; gap: var(--space-2); width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius-veld);
+  background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer;
+  transition: background-color var(--snel);
+}
+.meldingen__item:hover { background: var(--tint-goed); }
+.meldingen__item--nieuw { background: var(--surface-subtle); font-weight: 700; }
+
+/* Kennistoets */
+.toetsvraag { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-blok); background: var(--surface-subtle); }

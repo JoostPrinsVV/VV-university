@@ -4,6 +4,7 @@ import { Button, Select, ToggleButton } from '@fluentui/react-components';
 import { DEMO_ROLLEN, useApp, type DemoRol } from '../state/store';
 import { fmtDatum, VANDAAG } from '../lib/datum';
 import { functieNaam } from '../state/selectors';
+import { Meldingen } from './Meldingen';
 import { menuVoor } from './navigatie';
 
 const smalScherm = () => window.matchMedia('(max-width: 900px)').matches;
@@ -116,6 +117,7 @@ export function AppShell() {
               ))}
             </Select>
           </label>
+          <Meldingen />
           <ToggleButton size="small" appearance="subtle" checked={eisen} onClick={() => setEisen((e) => !e)} title="Toon of verberg de scherm- en eisen-ID's uit het ontwerpdocument">
             Eisen-ID&rsquo;s
           </ToggleButton>

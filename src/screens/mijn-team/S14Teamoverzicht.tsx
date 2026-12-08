@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select } from '@fluentui/react-components';
 import { Kaart, Kpi, Leeg, Pagina, Status, Tabel } from '../../components/ui';
 import type { Gesprekstype, Persoon } from '../../data';
-import { fmtDatum } from '../../lib/datum';
-import { planGesprek } from '../../state/acties';
+import { fmtDatum, fmtEuro } from '../../lib/datum';
+import { beoordeelAanvraag, planGesprek } from '../../state/acties';
 import { actieveCyclus, compliance, faseLabel, functieNaam, itemVan, signalenVoor, teamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 import { GESPREKSNAAM } from '../mijn-university/S05Gesprekken';
@@ -26,6 +26,8 @@ export function S14Teamoverzicht() {
   const teLaat = rijen.filter((r) => r.comp.toon === 'te-laat');
   const akkoordOpen = rijen.filter((r) => r.doelen.some((d) => d.status === 'ter akkoord'));
   const zonderGesprek = rijen.filter((r) => r.signalen.includes('Startgesprek niet gepland'));
+  // Aanvragen voor items waarvoor akkoord nodig is; alleen de leidinggevende beslist (LO-22).
+  const aanvragen = alsMentor ? [] : db.aanvragen.filter((a) => a.status === 'aangevraagd' && team.some((p) => p.id === a.persoonId));
 
   const plan = () => {
     if (!gesprekVoor) return;
@@ -43,7 +45,7 @@ export function S14Teamoverzicht() {
       id="S14"
       titel={alsMentor ? 'Hoe staan je mentees ervoor?' : 'Hoe staat je team ervoor?'}
       intro={`${alsMentor ? 'Je mentees' : `Team ${ik.team}`}: cyclusfase, doelen, verplichte items en studiesignalen per persoon. De inhoud van feedback en doelen zie je alleen bij je eigen ${alsMentor ? 'mentees' : 'teamleden'} (RR-01).`}
-      eisen="PC-08, SM-09, RR-01, TW-03"
+      eisen="PC-08, SM-09, RR-01, TW-03, LO-22"
       acties={<Button appearance="primary" onClick={() => navigate('/toewijzen')}>Wijs een item toe</Button>}
     >
       <div className="raster raster--4">
@@ -52,6 +54,48 @@ export function S14Teamoverzicht() {
         <Kpi waarde={akkoordOpen.length} label="Doelen wachten op akkoord" toon={akkoordOpen.length ? 'info' : 'goed'} />
         <Kpi waarde={zonderGesprek.length} label="Startgesprek niet gepland" toon={zonderGesprek.length ? 'let-op' : 'goed'} />
       </div>
+
+      {aanvragen.length > 0 && (
+        <Kaart titel="Aanvragen die op je akkoord wachten" extra={<Status toon="info">{aanvragen.length} open</Status>}>
+          <ul className="regels">
+            {aanvragen.map((a) => {
+              const item = itemVan(db, a.itemId);
+              const naam = team.find((p) => p.id === a.persoonId)?.naam;
+              return (
+                <li key={a.id}>
+                  <div className="stapel stapel--krap">
+                    <span className="vet">{naam}: {item?.titel}</span>
+                    <span className="klein gedempt">{item ? `${fmtEuro(item.metadata.prijs)} · ${item.metadata.duurUren} uur · ${item.metadata.locatie}` : ''}</span>
+                    <span className="klein">{a.motivatie}</span>
+                  </div>
+                  <div className="rij">
+                    <Button
+                      size="small"
+                      appearance="outline"
+                      onClick={() => {
+                        muteer((d) => beoordeelAanvraag(d, a.id, false, 'Past dit jaar niet binnen het opleidingsbudget.', ik.id));
+                        meld(`De aanvraag van ${naam} is afgewezen. ${naam} krijgt een melding.`, 'info');
+                      }}
+                    >
+                      Wijs af
+                    </Button>
+                    <Button
+                      size="small"
+                      appearance="primary"
+                      onClick={() => {
+                        muteer((d) => beoordeelAanvraag(d, a.id, true, '', ik.id));
+                        meld(`Akkoord gegeven. ${naam} kan zich nu inschrijven.`);
+                      }}
+                    >
+                      Geef akkoord
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Kaart>
+      )}
 
       <Kaart titel={alsMentor ? 'Je mentees' : 'Je team'}>
         {team.length === 0 && <Leeg>Er vallen geen personen onder deze rol.</Leeg>}

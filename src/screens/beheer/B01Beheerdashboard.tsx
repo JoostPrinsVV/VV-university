@@ -3,22 +3,26 @@ import { Kaart, Kpi, Pagina, Staaf, Status } from '../../components/ui';
 import { compliance as complianceCijfers, gebruik } from '../../data/rapportage';
 import { fmtMoment, VANDAAG } from '../../lib/datum';
 import { bezetting, studieActueel, type Toon } from '../../state/selectors';
+import { beheerScope, bewerkbaarInScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 export function B01Beheerdashboard() {
   const { db, ik, rol } = useApp();
+  const scope = beheerScope(rol, ik);
   const hr = rol === 'hrLo';
+  // De directie ziet de cijfers, maar heeft geen eigen werkvoorraad.
+  const metSignalen = rol !== 'directie';
   const maand = VANDAAG.slice(0, 7);
   const sessiesDezeMaand = db.sessies.filter((x) => x.start.startsWith(maand) && x.status !== 'geannuleerd').sort((a, b) => a.start.localeCompare(b.start));
   const compliant = complianceCijfers.reduce((som, c) => som + c.compliant, 0);
   const totaal = complianceCijfers.reduce((som, c) => som + c.compliant + c.teLaat + c.binnenkort, 0);
 
   const drempel = db.instellingen.interesseDrempel;
-  const bovenDrempel = db.catalogus.filter((c) => db.interesses.filter((i) => i.itemId === c.id).length >= drempel);
+  const bovenDrempel = db.catalogus.filter((c) => metSignalen && zichtbaarInScope(scope, c.discipline) && db.interesses.filter((i) => i.itemId === c.id).length >= drempel);
   const aangehouden = db.facturen.filter((f) => f.status === 'aangehouden');
   const nietActueel = db.studies.filter((x) => !studieActueel(db, x));
   const nieuweStudies = db.studies.filter((x) => x.status === 'aangevraagd');
-  const teReviewen = db.catalogus.filter((c) => c.status === 'gepubliceerd' && c.reviewdatum < VANDAAG && (hr || c.discipline === ik.discipline));
+  const teReviewen = db.catalogus.filter((c) => c.status === 'gepubliceerd' && c.reviewdatum < VANDAAG && metSignalen && bewerkbaarInScope(scope, c.discipline));
   const teValideren = db.studiedocumenten.filter((x) => x.type === 'voortgang' && !x.gevalideerdDoor && db.studies.find((s) => s.id === x.studieId)?.contractpartij === 'werkgever');
 
   const signalen: { tekst: string; naar: string; toon: Toon }[] = [
@@ -39,7 +43,7 @@ export function B01Beheerdashboard() {
       hero
       id="B01"
       titel="Wordt er geleerd, en voldoen we?"
-      intro={hr ? 'Kerncijfers over gebruik en compliance, de events van deze maand en de signalen die om actie vragen.' : `Kerncijfers en signalen voor ${ik.discipline}. Cijfers zijn geaggregeerd; je ziet geen namen (RR-02).`}
+      intro={scope.alles ? 'Kerncijfers over gebruik en compliance, de events van deze maand en de signalen die om actie vragen.' : `Kerncijfers en signalen voor ${scope.label}. Cijfers zijn geaggregeerd; je ziet geen namen (RR-02).`}
       eisen="RP-01, RP-02, RP-03, RP-04"
     >
       <div className="raster raster--4">

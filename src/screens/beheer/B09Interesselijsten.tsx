@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
 import { Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
 import { naamVan } from '../../state/selectors';
+import { beheerScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 export function B09Interesselijsten() {
@@ -11,7 +12,7 @@ export function B09Interesselijsten() {
 
   const lijsten = db.catalogus
     .map((item) => ({ item, personen: db.interesses.filter((i) => i.itemId === item.id) }))
-    .filter((x) => x.personen.length > 0 && (rol === 'hrLo' || x.item.discipline === ik.discipline || x.item.discipline === 'Organisatie'))
+    .filter((x) => x.personen.length > 0 && zichtbaarInScope(beheerScope(rol, ik), x.item.discipline))
     .sort((a, b) => b.personen.length - a.personen.length);
 
   return (

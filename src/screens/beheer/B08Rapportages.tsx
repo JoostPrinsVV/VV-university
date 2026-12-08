@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Button, Tab, TabList } from '@fluentui/react-components';
 import { Kaart, Kpi, Melding, Pagina, Staaf, Tabel } from '../../components/ui';
-import { compliance, cyclusfasen, events, gebruik, kosten, leerbehoefte, studiecijfers } from '../../data/rapportage';
+import { compliance, cyclusfasen, effect, events, gebruik, kosten, leerbehoefte, studiecijfers } from '../../data/rapportage';
 import { fmtEuro } from '../../lib/datum';
+import { beheerScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
-type Tabblad = 'gebruik' | 'compliance' | 'leerbehoefte' | 'events' | 'studies' | 'kosten';
+type Tabblad = 'gebruik' | 'compliance' | 'leerbehoefte' | 'events' | 'studies' | 'effect' | 'kosten';
 
 export function B08Rapportages() {
   const { db, ik, rol, meld } = useApp();
-  const hr = rol === 'hrLo';
+  const hr = beheerScope(rol, ik).alles;
   const [tab, setTab] = useState<Tabblad>(hr ? 'gebruik' : 'leerbehoefte');
   const minimum = db.instellingen.minimaleGroepsgrootte;
   const disciplines = hr ? ['Accountancy', 'Audit', 'Belastingadvies', 'Diensten'] : [ik.discipline];
@@ -20,7 +21,7 @@ export function B08Rapportages() {
       id="B08"
       titel="Wat levert leren op?"
       intro={`Standaardrapporten over gebruik, compliance en leerbehoefte. Cijfers zijn geaggregeerd: geen namen en geen groepen kleiner dan ${minimum} personen (RR-02). Verdieping doe je in Power BI.`}
-      eisen="RP-01, RP-02, RP-03, RP-04, RP-05, RP-06, RP-08, RR-02"
+      eisen="RP-01, RP-02, RP-03, RP-04, RP-05, RP-06, RP-07, RP-08, RR-02"
       acties={
         <>
           <Button appearance="outline" onClick={() => meld('Het rapport wordt als Excel-bestand geëxporteerd (simulatie).', 'info')}>Exporteer</Button>
@@ -36,6 +37,7 @@ export function B08Rapportages() {
         <Tab value="leerbehoefte">Leerbehoefte</Tab>
         <Tab value="events">Events</Tab>
         {hr && <Tab value="studies">Studies</Tab>}
+        {hr && <Tab value="effect">Effect</Tab>}
         {hr && <Tab value="kosten">Kosten</Tab>}
       </TabList>
 
@@ -138,6 +140,35 @@ export function B08Rapportages() {
           </div>
           <Kaart titel="Budget tegenover besteding">
             <Staaf label="Besteed" waarde={studiecijfers.besteed} max={studiecijfers.budget} tekst={`${fmtEuro(studiecijfers.besteed)} van ${fmtEuro(studiecijfers.budget)}`} />
+          </Kaart>
+        </>
+      )}
+
+      {tab === 'effect' && (
+        <>
+          <div className="raster raster--3">
+            <Kpi waarde={effect.doelenAfgerondPct + '%'} label="Leerdoelen afgerond in de cyclus" toon="goed" />
+            <Kpi waarde={effect.doelenMetActiviteitPct + '%'} label="Doelen met minimaal één gekoppelde activiteit" />
+            <Kpi waarde={effect.evaluatieGemiddeld.toLocaleString('nl-NL')} label="Gemiddelde evaluatiescore (van 5)" />
+          </div>
+          <Kaart titel="Doelrealisatie met en zonder leerlijn">
+            <p className="gedempt">Aandeel medewerkers dat het leerdoel afrondde, voor wie de leerlijn volgde en voor wie dat niet deed. Geaggregeerd; dit toont een verband, geen oorzaak.</p>
+            <Tabel koppen={['Leerlijn', 'Deelnemers', 'Met leerlijn', 'Zonder leerlijn', 'Verschil']}>
+              {effect.perLeerlijn.map((l) => (
+                <tr key={l.leerlijn}>
+                  <td className="vet">{l.leerlijn}</td>
+                  <td className="getal">{l.deelnemers}</td>
+                  <td className="getal">{l.met}%</td>
+                  <td className="getal">{l.zonder}%</td>
+                  <td className="getal">+{l.met - l.zonder} punten</td>
+                </tr>
+              ))}
+            </Tabel>
+          </Kaart>
+          <Kaart titel="Evaluatiescore per item">
+            {effect.topItems.map((i) => (
+              <Staaf key={i.item} label={i.item} waarde={i.score} max={5} tekst={i.score.toLocaleString('nl-NL') + ' (' + i.deelnemers + ' deelnemers)'} />
+            ))}
           </Kaart>
         </>
       )}

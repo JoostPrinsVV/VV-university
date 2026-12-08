@@ -4,8 +4,9 @@ import type {
   Catalogusitem, Db, Factuur, Gesprekstype, Id, Inschrijving, Leerdoel, Rol, ScopeType, Sessie, Stempel, Studie,
   Studievak, Toewijzing, Toewijzingsregel,
 } from '../data';
-import { NU, plusDagen, VANDAAG } from '../lib/datum';
-import { bezetting, studieActueel } from './selectors';
+import { fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
+import { notificeer, verwerkGebeurtenis } from './automatisering';
+import { bezetting, heeftAfgerond, naamVan, studieActueel } from './selectors';
 
 export const nieuwId = (prefix: string): Id => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -37,8 +38,18 @@ export function meldAf(db: Db, sessieId: Id, persoonId: Id, reden: string) {
   i.status = 'afgemeld';
   i.afmeldreden = reden;
   const sessie = db.sessies.find((x) => x.id === sessieId)!;
-  if (sessie.status === 'vol') sessie.status = 'inschrijving open';
   log(db, persoonId, 'Afgemeld voor sessie', 'Inschrijving', i.id, 'ingeschreven', `afgemeld: ${reden}`);
+  // Melding aan docent en secretariaat (LO-14).
+  const ontvangers = [...sessie.docentIds, ...db.rolbezettingen.filter((r) => r.rol === 'secretariaat').map((r) => r.persoonId)];
+  for (const o of ontvangers) notificeer(db, o, 'sessie', `${naamVan(db, persoonId)} heeft zich afgemeld voor ${sessie.titel} (${reden}).`, null);
+  // De eerste op de wachtlijst schuift door.
+  const volgende = db.inschrijvingen.find((x) => x.sessieId === sessieId && x.status === 'wachtlijst');
+  if (volgende) {
+    volgende.status = 'ingeschreven';
+    notificeer(db, volgende.persoonId, 'sessie', `Er is een plek vrijgekomen: je bent ingeschreven voor ${sessie.titel} op ${fmtDatum(sessie.start)}.`, '/agenda');
+  } else if (sessie.status === 'vol') {
+    sessie.status = 'inschrijving open';
+  }
 }
 
 export function checkIn(db: Db, sessieId: Id, persoonId: Id) {
@@ -68,12 +79,23 @@ export function registreerAfronding(db: Db, persoonId: Id, itemId: Id) {
   const doel = cyclusIds.map((id) => db.leerdoelen.find((d) => d.cyclusId === id && d.itemIds.includes(itemId))).find(Boolean);
   db.leerrecords.push({
     ...stempel(nieuwId('lr'), persoonId),
-    persoonId, bronType: 'item', bronId: itemId, titel: item.titel, datum: VANDAAG, duur: item.metadata.duurUren,
+    // Een leerlijn telt als mijlpaal; de uren zitten al in de stappen.
+    persoonId, bronType: 'item', bronId: itemId, titel: item.titel, datum: VANDAAG, duur: item.type === 'leerlijn' ? 0 : item.metadata.duurUren,
     peRelevant: item.peRelevant, leerdoelId: doel?.id ?? null, bewijsDocument: `deelnamebewijs-${itemId}.pdf`,
   });
   for (const t of db.toewijzingen.filter((x) => x.persoonId === persoonId && x.itemId === itemId && x.status !== 'afgerond')) {
     t.status = 'afgerond';
     t.herhaalOp = item.geldigheidMaanden ? plusDagen(VANDAAG, Math.round(item.geldigheidMaanden * 30.44)) : null;
+  }
+  // Triggerketen: deze afronding kan een volgende stap starten (TW-07).
+  verwerkGebeurtenis(db, 'item afgerond', persoonId, itemId);
+  // Een leerlijn is klaar zodra het afrondingscriterium is gehaald (LO-03).
+  for (const leerlijnId of new Set(db.leerlijnstappen.filter((x) => x.itemId === itemId).map((x) => x.leerlijnId))) {
+    const stappen = db.leerlijnstappen.filter((x) => x.leerlijnId === leerlijnId);
+    const nodig = db.catalogus.find((c) => c.id === leerlijnId)?.afrondingAantal ?? stappen.filter((x) => x.verplicht).length;
+    const klaar = stappen.filter((x) => heeftAfgerond(db, persoonId, x.itemId)).length;
+    const alGeregistreerd = db.leerrecords.some((r) => r.persoonId === persoonId && r.bronId === leerlijnId);
+    if (klaar >= nodig && !alGeregistreerd) registreerAfronding(db, persoonId, leerlijnId);
   }
 }
 
@@ -102,11 +124,15 @@ export function wisselInteresse(db: Db, itemId: Id, persoonId: Id): boolean {
 
 export function bewaarDoel(db: Db, doel: Leerdoel, door: Id) {
   const index = db.leerdoelen.findIndex((d) => d.id === doel.id);
+  const wasTerAkkoord = index >= 0 && db.leerdoelen[index].status === 'ter akkoord';
   const record = { ...doel, gewijzigdOp: NU, gewijzigdDoor: door };
   if (index >= 0) db.leerdoelen[index] = record;
   else db.leerdoelen.push({ ...record, aangemaaktOp: NU });
   const cyclus = db.cycli.find((c) => c.id === doel.cyclusId);
   if (cyclus && cyclus.fase === 'start') cyclus.fase = 'doelen';
+  if (cyclus?.leidinggevendeId && doel.status === 'ter akkoord' && !wasTerAkkoord) {
+    notificeer(db, cyclus.leidinggevendeId, 'akkoord', `${naamVan(db, cyclus.persoonId)} vraagt akkoord op het doel "${doel.titel}".`, `/team/${cyclus.persoonId}`);
+  }
 }
 
 export function wisselKoppeling(db: Db, doelId: Id, itemId: Id): boolean {
@@ -127,12 +153,15 @@ export function beoordeelDoel(db: Db, doelId: Id, akkoord: boolean, opmerking: s
   doel.status = akkoord ? 'akkoord' : 'concept';
   doel.opmerkingLeidinggevende = opmerking;
   log(db, actorId, akkoord ? 'Doel akkoord' : 'Doel teruggestuurd', 'Leerdoel', doel.id, oud, doel.status);
+  const eigenaar = db.cycli.find((c) => c.id === doel.cyclusId)?.persoonId;
+  if (eigenaar) notificeer(db, eigenaar, 'akkoord', akkoord ? `Je doel "${doel.titel}" is akkoord.` : `Je doel "${doel.titel}" is teruggestuurd met een opmerking.`, `/ontwikkeling/doel/${doel.id}`);
 }
 
 export function vraagFeedback(db: Db, cyclusId: Id, aanvragerId: Id, gevraagdAanId: Id, vragen: string[]) {
   db.feedbackverzoeken.push({
     ...stempel(nieuwId('fb'), aanvragerId), cyclusId, aanvragerId, gevraagdAanId, vragen, antwoorden: [], status: 'open', deadline: plusDagen(VANDAAG, 14),
   });
+  notificeer(db, gevraagdAanId, 'feedback', `${naamVan(db, aanvragerId)} vraagt je om feedback.`, '/ontwikkeling/feedback');
 }
 
 export function geefFeedback(db: Db, verzoekId: Id, antwoorden: string[]) {
@@ -140,9 +169,40 @@ export function geefFeedback(db: Db, verzoekId: Id, antwoorden: string[]) {
   if (!verzoek) return;
   verzoek.antwoorden = antwoorden;
   verzoek.status = 'beantwoord';
+  notificeer(db, verzoek.aanvragerId, 'feedback', `Je hebt feedback ontvangen van ${naamVan(db, verzoek.gevraagdAanId)}.`, '/ontwikkeling/feedback');
+}
+
+// ---------- Akkoord op een item (LO-22) ----------
+
+export function vraagAkkoord(db: Db, itemId: Id, persoonId: Id, motivatie: string) {
+  const id = nieuwId('av');
+  db.aanvragen.push({ ...stempel(id, persoonId), itemId, persoonId, motivatie, status: 'aangevraagd', beoordeeldDoorId: null, opmerking: '' });
+  const leidinggevende = db.personen.find((p) => p.id === persoonId)?.leidinggevendeId;
+  const titel = db.catalogus.find((c) => c.id === itemId)?.titel ?? 'een item';
+  if (leidinggevende) notificeer(db, leidinggevende, 'akkoord', `${naamVan(db, persoonId)} vraagt akkoord voor ${titel}.`, '/team');
+}
+
+export function beoordeelAanvraag(db: Db, aanvraagId: Id, akkoord: boolean, opmerking: string, actorId: Id) {
+  const aanvraag = db.aanvragen.find((a) => a.id === aanvraagId);
+  if (!aanvraag) return;
+  aanvraag.status = akkoord ? 'akkoord' : 'afgewezen';
+  aanvraag.beoordeeldDoorId = actorId;
+  aanvraag.opmerking = opmerking;
+  const titel = db.catalogus.find((c) => c.id === aanvraag.itemId)?.titel ?? 'het item';
+  log(db, actorId, akkoord ? 'Aanvraag akkoord' : 'Aanvraag afgewezen', 'Aanvraag', aanvraag.id, 'aangevraagd', aanvraag.status);
+  notificeer(db, aanvraag.persoonId, 'akkoord', akkoord ? `Je aanvraag voor ${titel} is akkoord. Je kunt je nu inschrijven.` : `Je aanvraag voor ${titel} is afgewezen.`, `/ontdekken/item/${aanvraag.itemId}`);
+}
+
+// ---------- Meldingen ----------
+
+export function markeerGelezen(db: Db, persoonId: Id, notificatieId?: Id) {
+  for (const n of db.notificaties) if (n.persoonId === persoonId && (!notificatieId || n.id === notificatieId)) n.gelezen = true;
 }
 
 export function planGesprek(db: Db, cyclusId: Id, type: Gesprekstype, datum: string, deelnemers: Id[], door: Id) {
+  for (const deelnemer of deelnemers.filter((p) => p !== door)) {
+    notificeer(db, deelnemer, 'sessie', `${naamVan(db, door)} heeft een gesprek met je gepland op ${fmtDatum(datum)}.`, '/ontwikkeling/gesprekken');
+  }
   const bestaand = db.gesprekken.find((g) => g.cyclusId === cyclusId && g.type === type && !g.verslag);
   if (bestaand) {
     bestaand.datum = datum;
@@ -177,6 +237,12 @@ export function wijsToe(db: Db, x: ToewijsInvoer): number {
       ...stempel(nieuwId('tw'), x.door), itemId: x.itemId, persoonId, bron: x.bron, toegewezenDoorId: x.door,
       verplicht: x.verplicht, deadline: x.deadline, status: 'open', herhaalOp: null, bericht: x.bericht,
     });
+    const item = db.catalogus.find((c) => c.id === x.itemId);
+    notificeer(
+      db, persoonId, 'toewijzing',
+      `${naamVan(db, x.door)} heeft je ${x.verplicht ? 'verplicht' : 'als aanbeveling'} toegewezen: ${item?.titel ?? 'een item'}${x.deadline ? `, deadline ${fmtDatum(x.deadline)}` : ''}.`,
+      item?.type === 'leerlijn' ? `/ontdekken/leerlijn/${x.itemId}` : `/ontdekken/item/${x.itemId}`,
+    );
     aantal++;
   }
   log(db, x.door, `Item toegewezen aan ${aantal} personen`, 'Toewijzing', x.itemId, null, x.verplicht ? 'verplicht' : 'aanbevolen');
@@ -301,6 +367,7 @@ export function geefFactuurVrij(db: Db, factuurId: Id, actorId: Id, overrideRede
   factuur.override = !actueel;
   factuur.overrideReden = actueel ? null : overrideReden;
   log(db, actorId, actueel ? 'Factuur vrijgegeven' : 'Factuur vrijgegeven met override', 'Factuur', factuur.id, oud, actueel ? 'vrijgegeven' : `vrijgegeven, override: ${overrideReden}`);
+  notificeer(db, studie.persoonId, 'studie', `Je factuur voor ${factuur.periode} is vrijgegeven voor betaling.`, '/studies');
   return true;
 }
 

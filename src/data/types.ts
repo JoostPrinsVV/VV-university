@@ -192,6 +192,35 @@ export interface Catalogusitem extends Stempel {
   goedkeuringNodig: boolean;
   /** Alleen voor leerlijnen: aantal stappen dat nodig is om af te ronden. */
   afrondingAantal: number | null;
+  /** Optionele kennistoets met slagingsnorm (LO-20). */
+  toets: Kennistoets | null;
+}
+
+export interface Kennistoets {
+  normPct: number;
+  vragen: { vraag: string; opties: string[]; juist: number }[];
+}
+
+/** Aanvraag voor een item waarvoor akkoord van de leidinggevende nodig is (LO-22). */
+export interface Aanvraag extends Stempel {
+  itemId: Id;
+  persoonId: Id;
+  motivatie: string;
+  status: 'aangevraagd' | 'akkoord' | 'afgewezen';
+  beoordeeldDoorId: Id | null;
+  opmerking: string;
+}
+
+export type Notificatiesoort = 'herinnering' | 'escalatie' | 'toewijzing' | 'akkoord' | 'feedback' | 'sessie' | 'studie';
+
+/** Melding in het platform; in productie ook via Teams en e-mail (TW-03, PC-08). */
+export interface Notificatie extends Stempel {
+  persoonId: Id;
+  soort: Notificatiesoort;
+  tekst: string;
+  link: string | null;
+  datum: string;
+  gelezen: boolean;
 }
 
 export interface Leerlijnstap extends Stempel {
@@ -282,6 +311,8 @@ export interface Toewijzingsregel extends Stempel {
   termijnDagen: number | null;
   herhalingMaanden: number | null;
   trigger: Regeltrigger;
+  /** Bij de trigger "item afgerond": het item waarvan de afronding deze regel start (TW-07). */
+  naItemId: Id | null;
   actief: boolean;
 }
 
@@ -385,6 +416,8 @@ export interface Db {
   studievakken: Studievak[];
   studiedocumenten: Studiedocument[];
   facturen: Factuur[];
+  aanvragen: Aanvraag[];
+  notificaties: Notificatie[];
   auditlog: Auditlog[];
   instellingen: Instellingen;
 }
@@ -396,4 +429,7 @@ export interface Instellingen {
   herinneringDagen: number[];
   aantalFeedbackgevers: number;
   minimaleGroepsgrootte: number;
+  /** Cyclus die HR per jaar instelt: uiterste datum per fase (PC-01). */
+  cyclusJaar: number;
+  cyclusTermijnen: Record<Cyclusfase, string>;
 }

@@ -7,6 +7,7 @@ import { fmtDatum, VANDAAG } from '../../lib/datum';
 import { bewaarReflectie, uploadCertificaat } from '../../state/acties';
 import { competentieNaam, doelenVan, functieNaam, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
+import { studieToon } from './S12Studies';
 
 const PE_JAAR = 2026;
 
@@ -27,6 +28,9 @@ export function S11Leerdossier() {
   const peCyclus = db.cycli.find((c) => c.persoonId === ik.id && c.jaar === PE_JAAR);
   const peDoelen = db.leerdoelen.filter((d) => d.cyclusId === peCyclus?.id && d.isPeDoel);
   const reflectieCompleet = peDoelen.length > 0 && peDoelen.every((d) => d.reflectie.trim());
+  // Opleidings-cv: studies en externe opleidingen (SM-04, SM-05).
+  const studies = db.studies.filter((s) => s.persoonId === ik.id).sort((a, b) => b.start.localeCompare(a.start));
+  const externe = records.filter((r) => r.bronType === 'extern');
 
   const exporteer = () => {
     // Volledige export van het leerdossier (NF-10, geen lock-in).
@@ -50,7 +54,7 @@ export function S11Leerdossier() {
       id="S11"
       titel="Wat heb je al geleerd?"
       intro="Je persoonlijke leerdossier: alles wat je hebt afgerond, met bewijs. PE-plichtigen vinden hier ook hun PE-overzicht en reflectieverslag."
-      eisen="LO-16, LO-17, PC-09, NF-10"
+      eisen="LO-16, LO-17, PC-09, SM-04, SM-05, NF-10"
       acties={
         <>
           <Button appearance="outline" onClick={exporteer}>Exporteer je dossier</Button>
@@ -86,6 +90,39 @@ export function S11Leerdossier() {
             </tr>
           ))}
         </Tabel>
+      </Kaart>
+
+      <Kaart inklapbaar titel="Opleidings-cv" extra={<span className="klein gedempt">Zichtbaar voor jou en HR</span>}>
+        <p className="gedempt">Je studies en externe opleidingen op een rij. Lopende studies werk je bij onder Mijn studies.</p>
+        {studies.length === 0 && externe.length === 0 && <Leeg>Nog geen studies of externe opleidingen geregistreerd.</Leeg>}
+        <ul className="regels">
+          {studies.map((studie) => {
+            const vakken = db.studievakken.filter((v) => v.studieId === studie.id);
+            const behaald = vakken.filter((v) => v.status === 'behaald').reduce((som, v) => som + v.studiepunten, 0);
+            const totaal = vakken.reduce((som, v) => som + v.studiepunten, 0);
+            return (
+              <li key={studie.id}>
+                <div className="stapel stapel--krap">
+                  <span className="vet">{studie.opleiding}</span>
+                  <span className="klein gedempt">
+                    {studie.instelling} · {studie.niveau} · {fmtDatum(studie.start)} tot {fmtDatum(studie.verwachtEind)}
+                    {totaal ? ` · ${behaald} van ${totaal} studiepunten behaald` : ''}
+                  </span>
+                </div>
+                <Status toon={studieToon(studie.status)}>{studie.status}</Status>
+              </li>
+            );
+          })}
+          {externe.map((r) => (
+            <li key={r.id}>
+              <div className="stapel stapel--krap">
+                <span className="vet">{r.titel}</span>
+                <span className="klein gedempt">Externe opleiding · {fmtDatum(r.datum)} · {r.duur} uur</span>
+              </div>
+              <Status toon="goed">afgerond</Status>
+            </li>
+          ))}
+        </ul>
       </Kaart>
 
       {ik.pePlichtig ? (

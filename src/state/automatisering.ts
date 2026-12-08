@@ -1,0 +1,133 @@
+// Automatisch gedrag van het platform: meldingen, regels en de dagelijkse verwerking.
+// In productie draait dit als achtergrondtaak (Azure Functions); in de mock-up in de browser.
+import type { Db, Id, Notificatiesoort, Persoon, Regeltrigger, Toewijzingsregel } from '../data';
+import { dagenTot, fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
+import { doelgroep, geldigTot, heeftAfgerond, inDienst, itemVan, naamVan, studieActueel } from './selectors';
+
+const itemPad = (db: Db, itemId: Id): string =>
+  itemVan(db, itemId)?.type === 'leerlijn' ? `/ontdekken/leerlijn/${itemId}` : `/ontdekken/item/${itemId}`;
+
+/** Zet een melding klaar. Met een sleutel komt dezelfde melding er maar één keer. */
+export function notificeer(db: Db, persoonId: Id, soort: Notificatiesoort, tekst: string, link: string | null, sleutel?: string): boolean {
+  const id = sleutel ?? `n-${Math.random().toString(36).slice(2, 9)}`;
+  if (db.notificaties.some((n) => n.id === id)) return false;
+  db.notificaties.unshift({ id, aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, soort, tekst, link, datum: NU, gelezen: false });
+  return true;
+}
+
+const heeftOpenToewijzing = (db: Db, persoonId: Id, itemId: Id): boolean =>
+  db.toewijzingen.some((t) => t.itemId === itemId && t.persoonId === persoonId && t.status !== 'afgerond' && t.status !== 'gesloten');
+
+/** Een afronding die nog langer dan 30 dagen geldig is, hoeft niet opnieuw. */
+function nogGeldig(db: Db, persoonId: Id, itemId: Id): boolean {
+  if (!heeftAfgerond(db, persoonId, itemId)) return false;
+  const tot = geldigTot(db, persoonId, itemId);
+  return !tot || dagenTot(tot) > 30;
+}
+
+function wijsAutomatischToe(db: Db, persoonId: Id, itemId: Id, verplicht: boolean, deadline: string | null): boolean {
+  if (heeftOpenToewijzing(db, persoonId, itemId) || nogGeldig(db, persoonId, itemId)) return false;
+  const item = itemVan(db, itemId);
+  if (!item) return false;
+  db.toewijzingen.push({
+    id: `tw-${Math.random().toString(36).slice(2, 9)}`, aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem',
+    itemId, persoonId, bron: 'regel', toegewezenDoorId: null, verplicht, deadline, status: 'open', herhaalOp: null, bericht: '',
+  });
+  notificeer(db, persoonId, 'toewijzing', `Nieuw ${verplicht ? 'verplicht' : 'aanbevolen'} item voor je klaargezet: ${item.titel}${deadline ? `, deadline ${fmtDatum(deadline)}` : ''}.`, itemPad(db, itemId));
+  return true;
+}
+
+/** Medewerkers in dienst die nu onder de regel vallen. */
+export const huidigeDoelgroep = (db: Db, regel: Toewijzingsregel): Persoon[] => {
+  const actief = new Set(inDienst(db).map((p) => p.id));
+  return doelgroep(db, regel.doelgroepcriteria, regel.uitsluitingen).filter((p) => actief.has(p.id));
+};
+
+/** Wijst het item van de regel toe aan de gegeven personen; geeft het aantal nieuwe toewijzingen terug. */
+export function wijsRegelToe(db: Db, regel: Toewijzingsregel, personen: Persoon[]): number {
+  const deadline = regel.termijnDagen ? plusDagen(VANDAAG, regel.termijnDagen) : null;
+  return personen.filter((p) => wijsAutomatischToe(db, p.id, regel.itemId, regel.verplicht, deadline)).length;
+}
+
+/**
+ * Een gebeurtenis start de actieve regels met die trigger (TW-07, TW-08).
+ * Bij "item afgerond" telt alleen de regel die op dat item volgt.
+ */
+export function verwerkGebeurtenis(db: Db, trigger: Regeltrigger, persoonId: Id, itemId?: Id): number {
+  const persoon = db.personen.find((p) => p.id === persoonId);
+  if (!persoon) return 0;
+  let aantal = 0;
+  for (const regel of db.toewijzingsregels) {
+    if (!regel.actief || regel.trigger !== trigger) continue;
+    if (trigger === 'item afgerond' && regel.naItemId !== itemId) continue;
+    if (!doelgroep(db, regel.doelgroepcriteria, regel.uitsluitingen).some((p) => p.id === persoonId)) continue;
+    aantal += wijsRegelToe(db, regel, [persoon]);
+  }
+  return aantal;
+}
+
+export interface Verwerkingsresultaat {
+  opnieuwToegewezen: number;
+  herinneringen: number;
+  escalaties: number;
+  studiesignalen: number;
+  overig: number;
+}
+
+/**
+ * De dagelijkse run: verlopen geldigheid opnieuw toewijzen (LO-19), herinneringen en escalaties (TW-03),
+ * studiesignalen (SM-09) en het signaal bij een volle interesselijst (LO-05).
+ * Elke melding heeft een vaste sleutel, dus opnieuw draaien geeft geen dubbele meldingen.
+ */
+export function dagelijkseVerwerking(db: Db): Verwerkingsresultaat {
+  const r: Verwerkingsresultaat = { opnieuwToegewezen: 0, herinneringen: 0, escalaties: 0, studiesignalen: 0, overig: 0 };
+  const hr = db.rolbezettingen.filter((x) => x.rol === 'hrLo').map((x) => x.persoonId);
+  const medewerkers = inDienst(db);
+
+  // 1. Verplichte items met een geldigheidsduur die binnen 30 dagen verloopt of al verlopen is.
+  for (const item of db.catalogus.filter((c) => c.verplicht && c.geldigheidMaanden && c.status === 'gepubliceerd')) {
+    for (const p of medewerkers) {
+      const tot = geldigTot(db, p.id, item.id);
+      if (!tot || dagenTot(tot) > 30) continue;
+      const deadline = dagenTot(tot) >= 0 ? tot : plusDagen(VANDAAG, 14);
+      if (wijsAutomatischToe(db, p.id, item.id, true, deadline)) r.opnieuwToegewezen++;
+    }
+  }
+
+  // 2. Herinneringen vóór de deadline en escalatie erna.
+  const drempels = [...db.instellingen.herinneringDagen].sort((a, b) => a - b);
+  for (const t of db.toewijzingen) {
+    if (t.status === 'afgerond' || t.status === 'gesloten' || !t.deadline) continue;
+    const item = itemVan(db, t.itemId);
+    if (!item) continue;
+    const dagen = dagenTot(t.deadline);
+    const pad = itemPad(db, t.itemId);
+    if (dagen >= 0) {
+      const drempel = drempels.find((d) => dagen <= d);
+      if (drempel !== undefined && notificeer(db, t.persoonId, 'herinnering', `Herinnering: ${item.titel} moet af zijn op ${fmtDatum(t.deadline)}.`, pad, `n-h-${t.id}-${drempel}`)) r.herinneringen++;
+      continue;
+    }
+    if (!t.verplicht) continue;
+    const persoon = db.personen.find((p) => p.id === t.persoonId);
+    if (notificeer(db, t.persoonId, 'escalatie', `Te laat: ${item.titel} had af moeten zijn op ${fmtDatum(t.deadline)}. Je leidinggevende en HR zijn geïnformeerd.`, pad, `n-e-${t.id}`)) r.escalaties++;
+    if (persoon?.leidinggevendeId) notificeer(db, persoon.leidinggevendeId, 'escalatie', `${persoon.naam} is te laat met ${item.titel} (deadline ${fmtDatum(t.deadline)}).`, `/team/${persoon.id}`, `n-el-${t.id}`);
+    for (const h of hr) notificeer(db, h, 'escalatie', `${naamVan(db, t.persoonId)} is te laat met ${item.titel} (deadline ${fmtDatum(t.deadline)}).`, '/beheer/rapportages', `n-eh-${t.id}-${h}`);
+  }
+
+  // 3. Studies zonder actuele voortgang.
+  for (const studie of db.studies.filter((s) => s.status === 'actief' && !studieActueel(db, s))) {
+    const persoon = db.personen.find((p) => p.id === studie.persoonId);
+    const sleutel = `${studie.id}-${studie.laatsteUpdate}`;
+    if (notificeer(db, studie.persoonId, 'studie', `Je studievoortgang is niet meer actueel. Upload je curriculum en resultaten; facturen worden tot die tijd aangehouden.`, '/studies', `n-s-${sleutel}`)) r.studiesignalen++;
+    if (persoon?.leidinggevendeId) notificeer(db, persoon.leidinggevendeId, 'studie', `De studievoortgang van ${persoon.naam} is niet actueel.`, `/team/${persoon.id}`, `n-sl-${sleutel}`);
+  }
+
+  // 4. Interesselijst boven de drempel: signaal aan HR / L&O.
+  for (const item of db.catalogus) {
+    const aantal = db.interesses.filter((i) => i.itemId === item.id).length;
+    if (aantal < db.instellingen.interesseDrempel) continue;
+    for (const h of hr) if (notificeer(db, h, 'sessie', `${aantal} collega's hebben interesse in ${item.titel}. Plan een groep in.`, '/beheer/interesselijsten', `n-i-${item.id}-${h}`)) r.overig++;
+  }
+
+  return r;
+}

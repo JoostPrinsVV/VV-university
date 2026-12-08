@@ -6,6 +6,7 @@ import type { Persoon, Toewijzing } from '../../data';
 import { fmtDatum, plusDagen, VANDAAG } from '../../lib/datum';
 import { wijsToe } from '../../state/acties';
 import { functieNaam, groepsleden, inDienst, teamVan } from '../../state/selectors';
+import { beheerScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 type Doelgroepkeuze = 'personen' | 'discipline' | 'vestiging' | 'groep';
@@ -24,10 +25,11 @@ export function S16Toewijzen() {
     if (rol === 'mentor') return teamVan(db, ik.id, 'mentor');
     if (rol === 'leidinggevende') return teamVan(db, ik.id, 'leidinggevende');
     if (rol === 'disciplineverantwoordelijke') return inDienst(db).filter((p) => p.discipline === ik.discipline);
+    if (rol === 'vestigingsleider') return inDienst(db).filter((p) => p.vestiging === ik.vestiging);
     return inDienst(db);
   }, [db, ik, rol]);
 
-  const items = db.catalogus.filter((c) => c.status === 'gepubliceerd' && (rol !== 'disciplineverantwoordelijke' || c.discipline === ik.discipline || c.discipline === 'Organisatie'));
+  const items = db.catalogus.filter((c) => c.status === 'gepubliceerd' && zichtbaarInScope(beheerScope(rol, ik), c.discipline));
   const [itemId, setItemId] = useState(params.get('item') ?? items[0]?.id ?? '');
   const [keuze, setKeuze] = useState<Doelgroepkeuze>('personen');
   const [gekozen, setGekozen] = useState<string[]>(voorkeuze ? [voorkeuze] : []);
