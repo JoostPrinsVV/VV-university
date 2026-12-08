@@ -109,7 +109,7 @@ De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen 
 - **Galerij:** de catalogus toont het aanbod als galerij met omslagen en horizontale carrousels (verplicht voor jou, past bij je doelen, leerlijnen), met een lijstweergave ernaast. Een omslag is een kleurvlak in merkkleur met een groot woord; er zijn geen foto's.
 - **Per onderdeel:** voortgang als ring, een leerlijn als pad, de agenda met datumtegels, het leerdossier als tijdlijn of tabel, het team als kaarten of tabel, en een zwevende actiebalk onderaan de formulieren.
 - **Vorm:** knoppen, tabs, statuslabels en voortgangsbalken zijn pill-vormig, als echo van de pilaren. Kaarten en velden zijn rond afgewerkt. Dat wijkt af van het design system, dat rechte hoeken voor blokken voorschrijft.
-- **Kleur:** alleen merkkleuren; rood alleen als signaal. Geen schaduwen en geen verlopen.
+- **Kleur:** alleen merkkleuren. Rood komt spaarzaam terug als rode pilaar op donkerblauw (de contrastblokken bovenaan de startschermen en het blad van een bewijs) en verder alleen als signaal. Geen schaduwen en geen verlopen.
 - **Beweging:** pagina's en kaarten komen rustig in beeld, menu en kaarten vouwen vloeiend open en dicht, voortgangsbalken en ringen groeien, kerncijfers tellen op en omslagen bewegen mee bij aanwijzen. Bij de systeeminstelling "minder beweging" staan animaties uit.
 - **Eisen-ID's:** via het menu Demo in de kopbalk verberg je de scherm- en eisen-ID's, bijvoorbeeld voor een presentatie. Daar staat ook het resetten van de demo.
 - **Logo:** het menu toont platte tekst. Het logo uit het design system komt zonder kleuren uit de export en kon daardoor niet exact worden geplaatst.

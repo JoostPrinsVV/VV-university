@@ -468,3 +468,19 @@ a.herocijfer:hover { background: var(--menu-lijn); color: var(--ink-inverse); tr
 
 /* Uitgelicht item: de omslag vult de hele kaart */
 .itemkaart .omslag--groot { margin-bottom: 0; }
+
+/* ------------------------------------------------------------------
+   De rode pilaar: het merkaccent op donkerblauw. Altijd even dik;
+   alleen de lengte volgt het blok. Rood blijft daarbuiten een signaal.
+   ------------------------------------------------------------------ */
+@keyframes rijs { from { transform: scaleY(0); } }
+.paginakop--hero { position: relative; padding-left: calc(var(--space-8) + 10px + var(--space-6)); }
+.paginakop--hero::before {
+  content: ""; position: absolute; left: var(--space-8); top: var(--space-8); bottom: var(--space-8);
+  width: 10px; border-radius: var(--radius-pill); background: var(--vv-rood);
+  transform-origin: bottom; animation: rijs 700ms var(--ease) 120ms backwards;
+}
+@media (max-width: 900px) {
+  .paginakop--hero { padding-left: calc(var(--space-6) + 10px + var(--space-4)); }
+  .paginakop--hero::before { left: var(--space-6); top: var(--space-6); bottom: var(--space-6); }
+}

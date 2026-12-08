@@ -23,7 +23,7 @@
   writing-mode: vertical-rl; transform: rotate(180deg);
   font-size: 7.6em; line-height: 1; font-weight: 700; white-space: nowrap; opacity: 0.14;
 }
-.certblad__pil { position: absolute; left: 2.6em; bottom: 3.2em; width: 1.1em; height: 9em; border-radius: var(--radius-pill); background: var(--vv-turquoise); }
+.certblad__pil { position: absolute; left: 2.6em; bottom: 3.2em; width: 1.1em; height: 9em; border-radius: var(--radius-pill); background: var(--vv-rood); }
 
 /* Inhoud */
 .certblad__inhoud { min-width: 0; display: flex; flex-direction: column; gap: 2em; padding: 3.2em 3.6em 2.6em; }
