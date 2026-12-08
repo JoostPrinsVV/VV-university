@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Checkbox, MessageBar, MessageBarBody, Select } from '@fluentui/react-components';
-import { Kaart, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Checkbox, Select } from '@fluentui/react-components';
+import { Kaart, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import { fmtDatum, fmtMoment } from '../../lib/datum';
 import { zetAanwezigheid } from '../../state/acties';
 import { bezetting, inschrijfToon, itemVan } from '../../state/selectors';
@@ -18,14 +18,13 @@ export function E01Sessieportaal() {
 
   return (
     <Pagina
+      hero
       id="E01"
       titel={`Welkom, ${ik.naam.split(' ')[0]}`}
       intro="Je sessie-informatie, de deelnemerslijst en de aanwezigheidsregistratie. Je ziet alleen de sessies waarvoor je bent uitgenodigd."
       eisen="LO-13, LO-11, RR-05"
     >
-      <MessageBar layout="multiline" intent="info">
-        <MessageBarBody>Je hebt als externe docent toegang tot en met {fmtDatum(toegang?.geldigTot)}. Daarna wordt je account automatisch gedeactiveerd.</MessageBarBody>
-      </MessageBar>
+      <Melding toon="info">Je hebt als externe docent toegang tot en met {fmtDatum(toegang?.geldigTot)}. Daarna wordt je account automatisch gedeactiveerd.</Melding>
 
       {!sessie ? <Leeg>Er staan geen sessies voor je klaar.</Leeg> : (
         <>

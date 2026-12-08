@@ -36,6 +36,7 @@ export function B01Beheerdashboard() {
 
   return (
     <Pagina
+      hero
       id="B01"
       titel="Wordt er geleerd, en voldoen we?"
       intro={hr ? 'Kerncijfers over gebruik en compliance, de events van deze maand en de signalen die om actie vragen.' : `Kerncijfers en signalen voor ${ik.discipline}. Cijfers zijn geaggregeerd; je ziet geen namen (RR-02).`}
@@ -76,7 +77,7 @@ export function B01Beheerdashboard() {
         </Kaart>
       </div>
 
-      <Kaart titel="Compliance per verplicht item">
+      <Kaart inklapbaar titel="Compliance per verplicht item">
         {complianceCijfers.map((c) => {
           const som = c.compliant + c.teLaat + c.binnenkort;
           return <Staaf key={c.item} label={c.item} waarde={c.compliant} max={som} tekst={`${Math.round((c.compliant / som) * 100)}% compliant, ${c.teLaat} te laat`} />;

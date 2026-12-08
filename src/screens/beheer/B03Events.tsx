@@ -75,7 +75,7 @@ export function B03Events() {
         </Tabel>
       </Kaart>
 
-      <Kaart titel="Alle sessies">
+      <Kaart inklapbaar titel="Alle sessies">
         <Tabel koppen={['Sessie', 'Wanneer', 'Locatie', 'Bezetting', 'Status', '']}>
           {sessies.map((x) => {
             const item = itemVan(db, x.itemId);

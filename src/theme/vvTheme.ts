@@ -40,11 +40,11 @@ const basis = createLightTheme(merk);
 export const vvTheme: Theme = {
   ...basis,
   fontFamilyBase: '"IBM Plex Sans", Arial, sans-serif',
-  // Rechte hoeken voor blokken; knoppen worden in global.css pill-vormig.
-  borderRadiusSmall: '0',
-  borderRadiusMedium: '0',
-  borderRadiusLarge: '0',
-  borderRadiusXLarge: '0',
+  // Ronde afwerking: radius-sm voor kleine vormen, daarboven de maten van de spacing-tokens.
+  borderRadiusSmall: '4px',
+  borderRadiusMedium: '12px',
+  borderRadiusLarge: '16px',
+  borderRadiusXLarge: '24px',
   // Geen schaduwen.
   shadow2: 'none',
   shadow4: 'none',

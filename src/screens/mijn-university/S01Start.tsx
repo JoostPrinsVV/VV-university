@@ -26,6 +26,7 @@ export function S01Start() {
 
   return (
     <Pagina
+      hero
       id="S01"
       titel={`Wat ga je vandaag leren, ${ik.naam.split(' ')[0]}?`}
       intro="Je taken, je doelen en je komende sessies op één plek. Verplichte items staan bovenaan."

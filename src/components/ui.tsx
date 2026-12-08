@@ -1,20 +1,21 @@
 // Kleine gedeelde bouwstenen. Stijl komt uit theme/global.css en de V&V-tokens.
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Toon } from '../state/selectors';
 
-/** Kop van een scherm, met scherm-ID en de eisen die het scherm toont. */
-export function Pagina({ id, titel, intro, eisen, acties, children }: {
+/** Kop van een scherm, met scherm-ID en de eisen die het scherm toont. `hero` geeft een donkerblauw contrastblok. */
+export function Pagina({ id, titel, intro, eisen, acties, hero, children }: {
   id: string;
   titel: string;
   intro?: ReactNode;
   eisen: string;
   acties?: ReactNode;
+  hero?: boolean;
   children: ReactNode;
 }) {
   return (
     <>
-      <div className="paginakop">
+      <div className={`paginakop${hero ? ' paginakop--hero' : ''}`}>
         <div className="paginakop__rij">
           <h1 className="heading">{titel}</h1>
           {acties && <div className="rij">{acties}</div>}
@@ -32,22 +33,48 @@ export function Pagina({ id, titel, intro, eisen, acties, children }: {
   );
 }
 
-export function Kaart({ titel, extra, variant, children, className = '' }: {
+/** Kaart; met `inklapbaar` vouwt de inhoud open en dicht via de titel. */
+export function Kaart({ titel, extra, variant, children, className = '', inklapbaar, dicht }: {
   titel?: ReactNode;
   extra?: ReactNode;
   variant?: 'subtiel' | 'inverse';
   children: ReactNode;
   className?: string;
+  inklapbaar?: boolean;
+  dicht?: boolean;
 }) {
+  const [open, setOpen] = useState(!dicht);
+  const id = useId();
+  const klasse = `kaart${variant ? ` kaart--${variant}` : ''} ${className}`;
+
+  if (!inklapbaar) {
+    return (
+      <section className={klasse}>
+        {(titel || extra) && (
+          <div className="kaart__kop">
+            {titel && <h2 className="subheading">{titel}</h2>}
+            {extra}
+          </div>
+        )}
+        {children}
+      </section>
+    );
+  }
+
   return (
-    <section className={`kaart${variant ? ` kaart--${variant}` : ''} ${className}`}>
-      {(titel || extra) && (
-        <div className="kaart__kop">
-          {titel && <h2 className="subheading">{titel}</h2>}
-          {extra}
-        </div>
-      )}
-      {children}
+    <section className={klasse}>
+      <div className="kaart__kop">
+        <h2 className="subheading">
+          <button type="button" className="kaart__vouwknop" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+            {titel}
+            <span className="chevron" aria-hidden="true" />
+          </button>
+        </h2>
+        {extra}
+      </div>
+      <div id={id} className={`vouw${open ? '' : ' vouw--dicht'}`}>
+        <div className="vouw__inhoud">{children}</div>
+      </div>
     </section>
   );
 }
@@ -58,6 +85,15 @@ export function Status({ toon, children }: { toon: Toon; children: ReactNode }) 
 
 export function Label({ children, verplicht }: { children: ReactNode; verplicht?: boolean }) {
   return <span className={`label${verplicht ? ' label--verplicht' : ''}`}>{children}</span>;
+}
+
+/** Mededeling in een getint vlak. */
+export function Melding({ toon = 'info', children }: { toon?: Exclude<Toon, 'neutraal'>; children: ReactNode }) {
+  return (
+    <div className={`melding melding--${toon}`} role={toon === 'te-laat' ? 'alert' : 'status'}>
+      <div>{children}</div>
+    </div>
+  );
 }
 
 /** AI-functies zijn in de mock-up alleen gelabelde suggesties (AI adviseert, mens beslist). */
@@ -82,16 +118,17 @@ export function Voortgang({ pct, label, detail }: { pct: number; label?: string;
 }
 
 export function Kpi({ waarde, label, toon, naar }: { waarde: ReactNode; label: string; toon?: Toon; naar?: string }) {
+  const klasse = `kaart kpi-kaart${toon ? ` kpi-kaart--${toon}` : ''}`;
   const inhoud = (
     <>
       <div className="kpi">{waarde}</div>
-      {toon ? <Status toon={toon}>{label}</Status> : <div className="klein gedempt">{label}</div>}
+      <div className="klein gedempt">{label}</div>
     </>
   );
   return naar ? (
-    <Link to={naar} className="kaart kaart--klik">{inhoud}</Link>
+    <Link to={naar} className={`${klasse} kaart--klik`}>{inhoud}</Link>
   ) : (
-    <div className="kaart">{inhoud}</div>
+    <div className={klasse}>{inhoud}</div>
   );
 }
 

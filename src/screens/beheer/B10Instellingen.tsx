@@ -21,7 +21,7 @@ export function B10Instellingen() {
       intro="Status van de integraties, het synchronisatielog en de termijnen en drempels die functioneel beheer zelf instelt."
       eisen="TO-01, TO-02, TO-03, TO-04, TO-05, TO-06, TO-07, TO-08, RR-06, NF-09"
     >
-      <Kaart titel="Koppelingen">
+      <Kaart inklapbaar titel="Koppelingen">
         <Tabel koppen={['ID', 'Systeem', 'Richting', 'Status', 'Laatste synchronisatie', 'Melding', '']}>
           {integraties.map((k) => (
             <tr key={k.id}>
@@ -59,7 +59,7 @@ export function B10Instellingen() {
         <span className="klein gedempt">Herinneringen gaan {inst.herinneringDagen.join(' en ')} dagen vóór een deadline. Wijzigingen gelden direct en worden gelogd.</span>
       </Kaart>
 
-      <Kaart titel="Audit trail" extra={<span className="klein gedempt">Laatste {Math.min(12, db.auditlog.length)} mutaties door beheerrollen</span>}>
+      <Kaart inklapbaar titel="Audit trail" extra={<span className="klein gedempt">Laatste {Math.min(12, db.auditlog.length)} mutaties door beheerrollen</span>}>
         <Tabel koppen={['Tijdstip', 'Door', 'Actie', 'Entiteit', 'Oud', 'Nieuw']}>
           {db.auditlog.slice(0, 12).map((a) => (
             <tr key={a.id}>

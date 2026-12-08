@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
-  Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, MessageBar, MessageBarBody, Tab, TabList, Textarea,
+  Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
-import { AiLabel, Kaart, Kpi, Leeg, Pagina, Staaf, Status, Tabel } from '../../components/ui';
+import { AiLabel, Kaart, Kpi, Leeg, Melding, Pagina, Staaf, Status, Tabel } from '../../components/ui';
 import type { Factuur } from '../../data';
 import { studiecijfers } from '../../data/rapportage';
 import { pdfImport } from '../../data/studies';
@@ -108,7 +108,7 @@ export function B07StudiesFacturen() {
             </ul>
           </Kaart>
 
-          <Kaart titel="Afgehandeld">
+          <Kaart inklapbaar dicht titel="Afgehandeld">
             <Tabel koppen={['Medewerker', 'Periode', 'Bedrag', 'Status', 'Override']}>
               {afgehandeld.map((f) => (
                 <tr key={f.id}>
@@ -122,7 +122,7 @@ export function B07StudiesFacturen() {
             </Tabel>
           </Kaart>
 
-          <Kaart titel="Audit trail facturen" variant="subtiel">
+          <Kaart inklapbaar dicht titel="Audit trail facturen" variant="subtiel">
             <ul className="regels">
               {overrides.map((a) => (
                 <li key={a.id}>
@@ -222,9 +222,7 @@ export function B07StudiesFacturen() {
 
       {tab === 'budget' && (
         <Kaart titel="Opleidingsbudget 2026">
-          <MessageBar layout="multiline" intent="info">
-            <MessageBarBody>Geaggregeerde dummycijfers. Bij overschrijding krijgt de verantwoordelijke manager automatisch een melding (SM-14).</MessageBarBody>
-          </MessageBar>
+          <Melding toon="info">Geaggregeerde dummycijfers. Bij overschrijding krijgt de verantwoordelijke manager automatisch een melding (SM-14).</Melding>
           <Staaf label="Besteed van het jaarbudget" waarde={studiecijfers.besteed} max={studiecijfers.budget} tekst={`${fmtEuro(studiecijfers.besteed)} van ${fmtEuro(studiecijfers.budget)}`} />
           <Tabel koppen={['Medewerker', 'Studie', 'Kosten per jaar', 'Gefactureerd dit studiejaar']}>
             {db.studies.filter((x) => x.status === 'actief').map((studie) => (
@@ -246,11 +244,7 @@ export function B07StudiesFacturen() {
             <DialogContent>
               {override && (
                 <div className="stapel">
-                  <MessageBar layout="multiline" intent="warning">
-                    <MessageBarBody>
-                      De studie van {naamVan(db, studieVan(override.studieId).persoonId)} is niet actueel (laatste update {fmtDatum(studieVan(override.studieId).laatsteUpdate)}). Vrijgave kan alleen met een reden; die wordt gelogd.
-                    </MessageBarBody>
-                  </MessageBar>
+                  <Melding toon="let-op">De studie van {naamVan(db, studieVan(override.studieId).persoonId)} is niet actueel (laatste update {fmtDatum(studieVan(override.studieId).laatsteUpdate)}). Vrijgave kan alleen met een reden; die wordt gelogd.</Melding>
                   <dl className="dl">
                     <dt>Factuur</dt><dd>{override.periode}, {fmtEuro(override.bedrag)}</dd>
                   </dl>

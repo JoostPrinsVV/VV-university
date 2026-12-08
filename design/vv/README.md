@@ -4,17 +4,25 @@ Bron: het V&V-design system (https://claude.ai/artifact/9XNHBtvUztRjwhvEoDXKbp).
 
 ## Regels die de mock-up volgt
 
-- Gebruik kleur, spacing, radius en fonts alleen via de CSS-variabelen uit `tokens.css`.
-- Alle tekst in `--ink` op `--surface` of `--surface-subtle`. Contrastblokken in `--surface-inverse` met `--ink-inverse`.
-- Blokken hebben rechte hoeken (`--radius-none`). Rond is voorbehouden aan knoppen en pilaarvormen (`--radius-pill`).
-- Geen schaduwen en geen verlopen.
-- `--vv-rood` alleen als signaal (te laat, aangehouden). Nooit voor lopende tekst.
-- Alle tekst in IBM Plex Sans. Blacker Pro Display wordt in de applicatie niet gebruikt (alleen marketing en PowerPoint-titels).
-- Opsommingen met ronde bullets.
-- Je/jij-vorm, actieve knopteksten, geen emoji.
+- **Kleur:** alleen de merkkleuren uit `tokens.css`. Tekst in `--ink`; het menu en de contrastblokken in `--surface-inverse` met witte tekst; turquoise (`--accent`) voor het actieve menu-item, voortgang en knoppen op donkerblauw.
+- **Rood:** alleen als signaal (te laat, aangehouden). Nooit voor lopende tekst of gewone knoppen.
+- **Tinten:** statussen en meldingen gebruiken een merkkleur gemengd met wit (`color-mix`), afgeleid van de tokens.
+- **Geen schaduwen en geen verlopen:** diepte komt uit kleurvlakken (witte kaarten op `--surface-subtle`).
+- **Typografie:** alle tekst in IBM Plex Sans. Blacker Pro Display wordt in de applicatie niet gebruikt (alleen marketing en PowerPoint-titels).
+- **Pilaarvorm als echo:** knoppen, tabs, statuslabels, voortgangsbalken en het actieve menu-item zijn pill-vormig, altijd even dik en alleen in de lengte variërend.
+- **Opsommingen** met ronde bullets. Je/jij-vorm, actieve knopteksten, geen emoji.
 
-## Afwijkingen en open punten
+## Beweging
 
-- **Logo:** het logo uit het design system komt zonder kleurdefinities uit de export en kan zo niet exact worden getoond. De kopbalk gebruikt daarom platte tekst. Zet het officiële logo als `logo/vv-logo-algemeen-kleur.svg` in deze map om het te tonen.
+- Pagina's en kaarten komen rustig in beeld (320 ms); voortgangsbalken groeien vanaf links.
+- Menu, menugroepen en inklapbare kaarten vouwen vloeiend open en dicht.
+- Knoppen en klikbare kaarten reageren op aanwijzen en indrukken.
+- Wie in het besturingssysteem "minder beweging" heeft ingesteld, krijgt geen animaties.
+
+## Afwijkingen van het design system en open punten
+
+- **Ronde kaarten en velden:** het design system schrijft rechte hoeken voor blokken voor (`--radius-none`). Op verzoek heeft de applicatie een ronde afwerking: kaarten 24 px, blokken 16 px, velden 12 px. De maten komen uit de spacing-tokens. Neem dit op in het design system als het de standaard voor applicaties wordt.
+- **Logo:** het logo uit het design system komt zonder kleurdefinities uit de export en kan zo niet exact worden getoond. Het menu gebruikt daarom platte tekst. Zet het officiële logo (diapositief, voor op donkerblauw) als `logo/vv-logo-diapositief.svg` in deze map om het te tonen.
+- **Geen pilaarcomposities:** de briefing vraagt om geen eigen composities van de drie pilaren te maken. De applicatie gebruikt daarom alleen de losse pilaarvorm.
 - **Statuskleur oranje:** het design system kent geen oranje. "Binnenkort verlopen" gebruikt de waarschuwingskleur van Fluent UI (`--colorStatusWarningBackground3`). Statussen hebben altijd ook een tekstlabel.
-- **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels in plaats van iconen.
+- **Iconen:** het merk heeft geen iconenset; de applicatie gebruikt tekstlabels en eenvoudige lijnvormen (menuknop, vouwpijl).

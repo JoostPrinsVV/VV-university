@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select, Tab, TabList } from '@fluentui/react-components';
-import { Kaart, Label, Pagina, Tabel } from '../../components/ui';
+import { Button, Checkbox, Field, Input, Select, Tab, TabList } from '@fluentui/react-components';
+import { Kaart, Label, Melding, Pagina, Tabel } from '../../components/ui';
 import type { Rol, ScopeType } from '../../data';
 import { fmtDatum } from '../../lib/datum';
 import { kenRolToe, maakGroep, trekRolIn, wisselGroepslid } from '../../state/acties';
@@ -62,9 +62,7 @@ export function B05RollenGroepen() {
 
       {tab === 'rollen' && (
         <>
-          <MessageBar layout="multiline" intent="info">
-            <MessageBarBody>Leidinggevende relaties komen uit AFAS en zijn hier alleen-lezen. Mentoren, vestigingsleiders en disciplineverantwoordelijken beheer je in het platform. Alle wijzigingen worden gelogd.</MessageBarBody>
-          </MessageBar>
+          <Melding toon="info">Leidinggevende relaties komen uit AFAS en zijn hier alleen-lezen. Mentoren, vestigingsleiders en disciplineverantwoordelijken beheer je in het platform. Alle wijzigingen worden gelogd.</Melding>
 
           <Kaart titel="Ken een rol toe" variant="subtiel">
             <div className="rij rij--boven">

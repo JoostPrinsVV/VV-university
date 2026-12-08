@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
-  Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, MessageBar, MessageBarBody, Select, Textarea,
+  Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Textarea,
 } from '@fluentui/react-components';
-import { Kaart, Kpi, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Kaart, Kpi, Label, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import { fmtDatum, VANDAAG } from '../../lib/datum';
 import { bewaarReflectie, uploadCertificaat } from '../../state/acties';
 import { competentieNaam, doelenVan, functieNaam, itemVan } from '../../state/selectors';
@@ -65,7 +65,7 @@ export function S11Leerdossier() {
         <Kpi waarde={ik.pePlichtig ? `${peUren} uur` : 'Niet PE-plichtig'} label={`PE ${PE_JAAR}`} />
       </div>
 
-      <Kaart titel="Historie van activiteiten">
+      <Kaart inklapbaar titel="Historie van activiteiten">
         {records.length === 0 && <Leeg>Je hebt nog niets afgerond.</Leeg>}
         <Tabel koppen={['Datum', 'Activiteit', 'Type', 'Duur', 'PE', 'Leerdoel', 'Bewijs']}>
           {records.map((r) => (
@@ -143,9 +143,7 @@ export function S11Leerdossier() {
           )}
         </Kaart>
       ) : (
-        <MessageBar layout="multiline" intent="info">
-          <MessageBarBody>Je bent niet PE-plichtig. Voor PE-plichtigen staat hier het PE-overzicht per jaar met het reflectieverslag.</MessageBarBody>
-        </MessageBar>
+        <Melding toon="info">Je bent niet PE-plichtig. Voor PE-plichtigen staat hier het PE-overzicht per jaar met het reflectieverslag.</Melding>
       )}
 
       <Dialog open={upload} onOpenChange={(_, d) => setUpload(d.open)}>

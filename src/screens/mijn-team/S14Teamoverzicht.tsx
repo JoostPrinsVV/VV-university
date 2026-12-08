@@ -39,6 +39,7 @@ export function S14Teamoverzicht() {
 
   return (
     <Pagina
+      hero
       id="S14"
       titel={alsMentor ? 'Hoe staan je mentees ervoor?' : 'Hoe staat je team ervoor?'}
       intro={`${alsMentor ? 'Je mentees' : `Team ${ik.team}`}: cyclusfase, doelen, verplichte items en studiesignalen per persoon. De inhoud van feedback en doelen zie je alleen bij je eigen ${alsMentor ? 'mentees' : 'teamleden'} (RR-01).`}

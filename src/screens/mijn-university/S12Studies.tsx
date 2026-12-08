@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { Button, Input, MessageBar, MessageBarBody, Select } from '@fluentui/react-components';
-import { Kaart, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Button, Input, Select } from '@fluentui/react-components';
+import { Kaart, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import type { Factuur, Studie, Studievak } from '../../data';
 import { fmtDatum, fmtEuro } from '../../lib/datum';
 import { voegVakToe, werkStudieBij, werkVakBij } from '../../state/acties';
@@ -49,18 +49,12 @@ export function S12Studies() {
             </dl>
 
             {studie.status === 'actief' && (
-              <MessageBar layout="multiline" intent={actueel ? 'success' : 'error'}>
-                <MessageBarBody>
-                  {actueel
+              <Melding toon={actueel ? 'goed' : 'te-laat'}>{actueel
                     ? `Je voortgang is actueel (laatste update ${fmtDatum(studie.laatsteUpdate)}).`
-                    : `Je voortgang is niet actueel: de laatste update is van ${fmtDatum(studie.laatsteUpdate)}, ouder dan ${db.instellingen.studieActueelMaanden} maanden. Facturen worden aangehouden tot je je voortgang uploadt.`}
-                </MessageBarBody>
-              </MessageBar>
+                    : `Je voortgang is niet actueel: de laatste update is van ${fmtDatum(studie.laatsteUpdate)}, ouder dan ${db.instellingen.studieActueelMaanden} maanden. Facturen worden aangehouden tot je je voortgang uploadt.`}</Melding>
             )}
             {studie.status === 'aangevraagd' && (
-              <MessageBar layout="multiline" intent="info">
-                <MessageBarBody>Je aanvraag ligt bij HR. Na goedkeuring teken je de studieovereenkomst.</MessageBarBody>
-              </MessageBar>
+              <Melding toon="info">Je aanvraag ligt bij HR. Na goedkeuring teken je de studieovereenkomst.</Melding>
             )}
 
             {studie.status === 'actief' && (

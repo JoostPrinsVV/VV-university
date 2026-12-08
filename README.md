@@ -98,10 +98,14 @@ src/
 
 De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen uit `design/vv/tokens.css`. Zie `design/vv/README.md` voor de regels.
 
-- **Design system boven briefing:** de briefing vraagt afgeronde vormen en rood als accent voor acties. Het design system schrijft rechte hoeken voor (rond alleen voor knoppen en pilaarvormen), geen schaduwen en rood alleen als signaal. De mock-up volgt het design system.
-- **Logo:** de kopbalk toont platte tekst. Het logo uit het design system komt zonder kleuren uit de export en kon daardoor niet exact worden geplaatst.
+- **Opbouw:** een donkerblauw menu dat je in- en uitklapt, een lichte werkruimte met witte ronde kaarten, en een donkerblauw contrastblok bovenaan de startschermen.
+- **Vorm:** knoppen, tabs, statuslabels en voortgangsbalken zijn pill-vormig, als echo van de pilaren. Kaarten en velden zijn rond afgewerkt. Dat wijkt af van het design system, dat rechte hoeken voor blokken voorschrijft.
+- **Kleur:** alleen merkkleuren; rood alleen als signaal. Geen schaduwen en geen verlopen.
+- **Beweging:** pagina's en kaarten komen rustig in beeld, menu en kaarten vouwen vloeiend open en dicht, voortgangsbalken groeien. Bij de systeeminstelling "minder beweging" staan animaties uit.
+- **Eisen-ID's:** met de knop in de kopbalk verberg je de scherm- en eisen-ID's, bijvoorbeeld voor een demo.
+- **Logo:** het menu toont platte tekst. Het logo uit het design system komt zonder kleuren uit de export en kon daardoor niet exact worden geplaatst.
 - **Oranje:** het design system kent geen oranje. "Binnenkort verlopen" gebruikt de waarschuwingskleur van Fluent UI. Elke status heeft ook een tekstlabel.
-- **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels.
+- **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels en eenvoudige lijnvormen.
 
 ## Wat is gesimuleerd
 
@@ -145,5 +149,5 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 9. **Mentor en leidinggevende als één persoon:** Mark is beide voor Sanne. Welke weergave en rechten gelden dan?
 10. **Kleine groepen (RR-02):** hoe werkt de ondergrens van vijf personen voor een vestigingsleider of disciplineverantwoordelijke met een klein team?
 11. **Scope disciplineverantwoordelijke:** mag Lisa ook organisatiebreed aanbod toewijzen binnen haar discipline, zoals nu?
-12. **Huisstijl:** bevestig de keuze voor het design system boven de briefing, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
+12. **Huisstijl:** neem de ronde afwerking voor applicaties op in het design system, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
 13. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

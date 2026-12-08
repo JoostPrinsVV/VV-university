@@ -90,7 +90,7 @@ export function S15Teamlid() {
       </Kaart>
 
       <div className="raster raster--2">
-        <Kaart titel="Feedback">
+        <Kaart inklapbaar titel="Feedback">
           {feedback.length === 0 && <Leeg>Nog geen feedback gevraagd.</Leeg>}
           <ul className="regels">
             {feedback.map((f) => (
@@ -105,7 +105,7 @@ export function S15Teamlid() {
           </ul>
         </Kaart>
 
-        <Kaart titel="Gesprekken">
+        <Kaart inklapbaar titel="Gesprekken">
           {gesprekken.length === 0 && <Leeg>Nog geen gesprekken gepland.</Leeg>}
           <ul className="regels">
             {gesprekken.map((g) => (
@@ -121,7 +121,7 @@ export function S15Teamlid() {
         </Kaart>
       </div>
 
-      <Kaart titel="Toewijzingen en activiteiten">
+      <Kaart inklapbaar titel="Toewijzingen en activiteiten">
         <Tabel koppen={['Item', 'Soort', 'Deadline', 'Status']}>
           {toewijzingen.map((t) => {
             const s = termijnstatus(t);

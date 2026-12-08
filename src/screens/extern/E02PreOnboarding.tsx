@@ -19,6 +19,7 @@ export function E02PreOnboarding() {
   return (
     <div className="smal">
       <Pagina
+        hero
         id="E02"
         titel={`Welkom bij Visser & Visser, ${ik.naam.split(' ')[0]}`}
         intro={ik.indienstdatum ? `Je eerste werkdag is ${fmtDatum(ik.indienstdatum)}${gestart ? '' : ` (${fmtTermijn(ik.indienstdatum)})`}. Maak alvast kennis.` : undefined}

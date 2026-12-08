@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, MessageBar, MessageBarBody, Tab, TabList } from '@fluentui/react-components';
-import { Kaart, Kpi, Pagina, Staaf, Tabel } from '../../components/ui';
+import { Button, Tab, TabList } from '@fluentui/react-components';
+import { Kaart, Kpi, Melding, Pagina, Staaf, Tabel } from '../../components/ui';
 import { compliance, cyclusfasen, events, gebruik, kosten, leerbehoefte, studiecijfers } from '../../data/rapportage';
 import { fmtEuro } from '../../lib/datum';
 import { useApp } from '../../state/store';
@@ -28,9 +28,7 @@ export function B08Rapportages() {
         </>
       }
     >
-      <MessageBar layout="multiline" intent="info">
-        <MessageBarBody>Dit zijn dummycijfers op organisatieniveau, los van de persona&rsquo;s in de mock-up.</MessageBarBody>
-      </MessageBar>
+      <Melding toon="info">Dit zijn dummycijfers op organisatieniveau, los van de persona&rsquo;s in de mock-up.</Melding>
 
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as Tabblad)}>
         {hr && <Tab value="gebruik">Gebruik</Tab>}
@@ -63,7 +61,7 @@ export function B08Rapportages() {
 
       {tab === 'compliance' && (
         <>
-          <Kaart titel="Compliance per verplicht item">
+          <Kaart inklapbaar titel="Compliance per verplicht item">
             <Tabel koppen={['Item', 'Compliant', 'Verloopt binnen 30 dagen', 'Te laat', 'Percentage']}>
               {compliance.map((c) => {
                 const som = c.compliant + c.binnenkort + c.teLaat;

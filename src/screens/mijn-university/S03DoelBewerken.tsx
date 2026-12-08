@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Select, Slider, Textarea } from '@fluentui/react-components';
-import { AiLabel, Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
+import { Button, Checkbox, Field, Input, Select, Slider, Textarea } from '@fluentui/react-components';
+import { AiLabel, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang } from '../../components/ui';
 import type { Leerdoel } from '../../data';
 import { fmtDatum, NU } from '../../lib/datum';
 import { bewaarDoel, nieuwId } from '../../state/acties';
@@ -74,19 +74,13 @@ export function S03DoelBewerken() {
       acties={<Status toon={doelToon(doel.status)}>{doel.status}</Status>}
     >
       {!bestaand && aantalDoelen >= 2 && (
-        <MessageBar layout="multiline" intent="warning">
-          <MessageBarBody>Je hebt al {aantalDoelen} doelen in deze cyclus. Eén of twee doelen werkt het best.</MessageBarBody>
-        </MessageBar>
+        <Melding toon="let-op">Je hebt al {aantalDoelen} doelen in deze cyclus. Eén of twee doelen werkt het best.</Melding>
       )}
       {vergrendeld && (
-        <MessageBar layout="multiline" intent="info">
-          <MessageBarBody>Dit doel ligt ter akkoord bij je leidinggevende. Je kunt het weer aanpassen als het is beoordeeld.</MessageBarBody>
-        </MessageBar>
+        <Melding toon="info">Dit doel ligt ter akkoord bij je leidinggevende. Je kunt het weer aanpassen als het is beoordeeld.</Melding>
       )}
       {doel.opmerkingLeidinggevende && (
-        <MessageBar layout="multiline" intent="info">
-          <MessageBarBody>Opmerking van je leidinggevende: {doel.opmerkingLeidinggevende}</MessageBarBody>
-        </MessageBar>
+        <Melding toon="info">Opmerking van je leidinggevende: {doel.opmerkingLeidinggevende}</Melding>
       )}
 
       <div className="raster raster--zij">
@@ -193,7 +187,7 @@ export function S03DoelBewerken() {
             )}
           </Kaart>
 
-          <Kaart titel="Bewijs">
+          <Kaart inklapbaar titel="Bewijs">
             {bewijs.length === 0 && <Leeg>Nog geen afgeronde activiteiten bij dit doel.</Leeg>}
             <ul className="regels">
               {bewijs.map((r) => (

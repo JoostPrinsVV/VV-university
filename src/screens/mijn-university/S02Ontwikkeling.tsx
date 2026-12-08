@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, MessageBar, MessageBarBody } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
+import { Button } from '@fluentui/react-components';
+import { Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang } from '../../components/ui';
 import { fmtDatum } from '../../lib/datum';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, FASEN, naamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
@@ -58,9 +58,7 @@ export function S02Ontwikkeling() {
       </Kaart>
 
       {doelen.length > 2 && (
-        <MessageBar layout="multiline" intent="warning">
-          <MessageBarBody>Je hebt {doelen.length} doelen. Kies er bij voorkeur één of twee, zodat je er echt aan toekomt.</MessageBarBody>
-        </MessageBar>
+        <Melding toon="let-op">Je hebt {doelen.length} doelen. Kies er bij voorkeur één of twee, zodat je er echt aan toekomt.</Melding>
       )}
 
       <div className="stapel">

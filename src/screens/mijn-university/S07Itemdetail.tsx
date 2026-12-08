@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, MessageBar, MessageBarBody } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status } from '../../components/ui';
+import { Button } from '@fluentui/react-components';
+import { Kaart, Label, Leeg, Melding, Pagina, Status } from '../../components/ui';
 import { fmtEuro, fmtMoment, isVandaag } from '../../lib/datum';
 import { registreerAfronding, schrijfIn, wisselInteresse, wisselKoppeling } from '../../state/acties';
 import {
@@ -120,9 +120,7 @@ export function S07Itemdetail() {
                 })}
               </ul>
               {item.verplicht && (
-                <MessageBar layout="multiline" intent="info">
-                  <MessageBarBody>Dit is een verplichte activiteit. De agenda-afspraak kun je niet weigeren; afmelden kan alleen hier, met reden.</MessageBarBody>
-                </MessageBar>
+                <Melding toon="info">Dit is een verplichte activiteit. De agenda-afspraak kun je niet weigeren; afmelden kan alleen hier, met reden.</Melding>
               )}
             </Kaart>
           ) : (
@@ -188,7 +186,7 @@ export function S07Itemdetail() {
           </Kaart>
         </div>
 
-        <Kaart titel="Over dit item">
+        <Kaart inklapbaar titel="Over dit item">
           <dl className="dl">
             <dt>Doel</dt><dd>{m.doel}</dd>
             <dt>Doelgroep</dt><dd>{m.doelgroep}</dd>
@@ -206,9 +204,7 @@ export function S07Itemdetail() {
             <dt>Bron</dt><dd>{item.bron}</dd>
           </dl>
           {item.goedkeuringNodig && (
-            <MessageBar layout="multiline" intent="warning">
-              <MessageBarBody>Voor dit item is akkoord van je leidinggevende nodig (LO-22).</MessageBarBody>
-            </MessageBar>
+            <Melding toon="let-op">Voor dit item is akkoord van je leidinggevende nodig (LO-22).</Melding>
           )}
         </Kaart>
       </div>

@@ -206,7 +206,7 @@ export function B04Toewijzingsregels() {
         </div>
       )}
 
-      <Kaart titel="Regels">
+      <Kaart inklapbaar titel="Regels">
         {db.toewijzingsregels.length === 0 && <Leeg>Er zijn nog geen regels.</Leeg>}
         <Tabel koppen={['Regel', 'Trigger', 'Doelgroep', 'Item', 'Termijn', 'Bereik', 'Actief', '']}>
           {db.toewijzingsregels.map((r) => (

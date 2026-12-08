@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Radio, RadioGroup, Select } from '@fluentui/react-components';
-import { Kaart, Pagina } from '../../components/ui';
+import { Button, Checkbox, Field, Input, Radio, RadioGroup, Select } from '@fluentui/react-components';
+import { Kaart, Melding, Pagina } from '../../components/ui';
 import { fmtDatum, fmtEuro } from '../../lib/datum';
 import { registreerStudie } from '../../state/acties';
 import { useApp } from '../../state/store';
@@ -93,13 +93,9 @@ export function S13StudieRegistreren() {
               </RadioGroup>
             </Field>
             <Checkbox label="Deze opleiding is verplicht voor mijn functie" checked={verplicht} onChange={(_, d) => setVerplicht(d.checked === true)} />
-            <MessageBar layout="multiline" intent="info">
-              <MessageBarBody>
-                {verplicht
+            <Melding toon="info">{verplicht
                   ? 'Bij verplichte scholing geldt geen studiekostenbeding (art. 7:611a BW, juridisch te toetsen).'
-                  : 'Bij niet-verplichte scholing kan een studiekostenbeding gelden. Bij uitdiensttreding berekent het platform de terugbetaling volgens de overeenkomst.'}
-              </MessageBarBody>
-            </MessageBar>
+                  : 'Bij niet-verplichte scholing kan een studiekostenbeding gelden. Bij uitdiensttreding berekent het platform de terugbetaling volgens de overeenkomst.'}</Melding>
           </>
         )}
 

@@ -97,7 +97,7 @@ export function S09Agenda() {
             {komend.length === 0 && <Leeg>Je hebt geen sessies gepland. <Link to="/ontdekken">Ontdek het aanbod</Link>.</Leeg>}
             <ul className="regels">{komend.map((x) => rij(x, false))}</ul>
           </Kaart>
-          <Kaart titel="Geweest">
+          <Kaart inklapbaar dicht titel="Geweest">
             {geweest.length === 0 && <Leeg>Nog geen sessies gevolgd.</Leeg>}
             <ul className="regels">{geweest.map((x) => rij(x, true))}</ul>
           </Kaart>
