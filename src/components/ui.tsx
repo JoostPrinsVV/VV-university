@@ -1,26 +1,33 @@
 // Kleine gedeelde bouwstenen. Stijl komt uit theme/global.css en de V&V-tokens.
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Toon } from '../state/selectors';
 
-/** Kop van een scherm, met scherm-ID en de eisen die het scherm toont. `hero` geeft een donkerblauw contrastblok. */
-export function Pagina({ id, titel, intro, eisen, acties, hero, children }: {
+/**
+ * Kop van een scherm, met scherm-ID en de eisen die het scherm toont.
+ * `hero` geeft een donkerblauw contrastblok, `heroInhoud` komt daarin, `boven` staat boven de kop (bijvoorbeeld een omslag).
+ */
+export function Pagina({ id, titel, intro, eisen, acties, hero, heroInhoud, boven, children }: {
   id: string;
   titel: string;
   intro?: ReactNode;
   eisen: string;
   acties?: ReactNode;
   hero?: boolean;
+  heroInhoud?: ReactNode;
+  boven?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <>
+      {boven}
       <div className={`paginakop${hero ? ' paginakop--hero' : ''}`}>
         <div className="paginakop__rij">
           <h1 className="heading">{titel}</h1>
           {acties && <div className="rij">{acties}</div>}
         </div>
         {intro && <p>{intro}</p>}
+        {heroInhoud}
         <div className="eisen" aria-label="Scherm en eisen uit het ontwerpdocument">
           <span className="eis eis--scherm">{id}</span>
           {eisen.split(',').map((e) => (
@@ -101,6 +108,13 @@ export function AiLabel() {
   return <span className="ai-label">AI-suggestie</span>;
 }
 
+/** Rondje met initialen; de kleur volgt uit de naam, zodat iemand overal dezelfde kleur heeft. */
+export function Avatar({ naam, groot }: { naam: string; groot?: boolean }) {
+  const initialen = naam.split(' ').filter((deel) => /^[A-Z]/.test(deel)).map((deel) => deel[0]).slice(0, 2).join('');
+  const kleur = [...naam].reduce((som, teken) => som + teken.charCodeAt(0), 0) % 3;
+  return <span className={`avatar avatar--${kleur}${groot ? ' avatar--groot' : ''}`} aria-hidden="true">{initialen}</span>;
+}
+
 export function Voortgang({ pct, label, detail }: { pct: number; label?: string; detail?: string }) {
   return (
     <div className="voortgang">
@@ -117,11 +131,55 @@ export function Voortgang({ pct, label, detail }: { pct: number; label?: string;
   );
 }
 
+/** Voortgang als ring: een pilaar die rond loopt. */
+export function Ring({ pct, grootte = 72, label, tekst }: { pct: number; grootte?: number; label?: string; tekst?: ReactNode }) {
+  return (
+    <span className="ring" style={{ width: grootte, height: grootte }} role="img" aria-label={`${label ?? 'Voortgang'}: ${pct}%`}>
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle className="ring__baan" cx="18" cy="18" r="15.5" pathLength={100} />
+        {pct > 0 && <circle className="ring__vulling" cx="18" cy="18" r="15.5" pathLength={100} style={{ strokeDashoffset: 100 - pct }} />}
+      </svg>
+      <span className="ring__tekst" aria-hidden="true">{tekst ?? `${pct}%`}</span>
+    </span>
+  );
+}
+
+/** Getal dat optelt naar zijn waarde. Zonder beweging (of bij "minder beweging") staat de waarde er direct. */
+export function Teller({ waarde, achter = '' }: { waarde: number; achter?: string }) {
+  const [getoond, setGetoond] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setGetoond(waarde);
+      return;
+    }
+    const duur = 700;
+    const start = performance.now();
+    let frame = 0;
+    const stap = (nu: number) => {
+      const deel = Math.min(1, (nu - start) / duur);
+      setGetoond(Math.round(waarde * (1 - Math.pow(1 - deel, 3))));
+      if (deel < 1) frame = requestAnimationFrame(stap);
+    };
+    frame = requestAnimationFrame(stap);
+    // Vangnet: ook als de browser geen beeldjes tekent, staat de juiste waarde er.
+    const vangnet = window.setTimeout(() => setGetoond(waarde), duur + 300);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(vangnet);
+    };
+  }, [waarde]);
+  return <>{getoond.toLocaleString('nl-NL')}{achter}</>;
+}
+
 export function Kpi({ waarde, label, toon, naar }: { waarde: ReactNode; label: string; toon?: Toon; naar?: string }) {
   const klasse = `kaart kpi-kaart${toon ? ` kpi-kaart--${toon}` : ''}`;
+  // Hele getallen (ook "77%" of "12 uur") tellen op.
+  const telbaar = typeof waarde === 'number' && Number.isInteger(waarde) ? { getal: waarde, achter: '' }
+    : typeof waarde === 'string' && /^\d+(%| uur)?$/.test(waarde) ? { getal: parseInt(waarde, 10), achter: waarde.replace(/^\d+/, '') }
+    : null;
   const inhoud = (
     <>
-      <div className="kpi">{waarde}</div>
+      <div className="kpi">{telbaar ? <Teller waarde={telbaar.getal} achter={telbaar.achter} /> : waarde}</div>
       <div className="klein gedempt">{label}</div>
     </>
   );
@@ -141,6 +199,46 @@ export function Staaf({ label, waarde, max, tekst }: { label: string; waarde: nu
       </div>
       <span className="klein">{tekst}</span>
     </div>
+  );
+}
+
+/** Horizontale galerij: schuif met de knoppen, met de muis of met je vinger. */
+export function Carrousel({ titel, extra, children }: { titel: ReactNode; extra?: ReactNode; children: ReactNode }) {
+  const baan = useRef<HTMLDivElement>(null);
+  const schuif = (richting: 1 | -1) => baan.current?.scrollBy({ left: richting * baan.current.clientWidth * 0.8, behavior: 'smooth' });
+  return (
+    <section className="carrousel">
+      <div className="carrousel__kop">
+        <h2 className="subheading">{titel}</h2>
+        <div className="rij">
+          {extra}
+          <button type="button" className="rondknop" aria-label="Vorige" onClick={() => schuif(-1)}><span className="pijl pijl--links" aria-hidden="true" /></button>
+          <button type="button" className="rondknop" aria-label="Volgende" onClick={() => schuif(1)}><span className="pijl pijl--rechts" aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div className="carrousel__baan" ref={baan} tabIndex={0}>{children}</div>
+    </section>
+  );
+}
+
+/** Zwevende actiebalk onderaan een scherm; blijft in beeld terwijl je scrolt. */
+export function Zweefbalk({ tekst, children }: { tekst?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="zweefbalk" role="toolbar" aria-label="Acties">
+      {tekst && <span className="zweefbalk__tekst">{tekst}</span>}
+      <div className="zweefbalk__knoppen">{children}</div>
+    </div>
+  );
+}
+
+/** Datum als tegel: dagnummer groot, maand klein. */
+export function Datumtegel({ iso, vandaag }: { iso: string; vandaag?: boolean }) {
+  const d = new Date(iso);
+  return (
+    <span className={`datumtegel${vandaag ? ' datumtegel--nu' : ''}`} aria-hidden="true">
+      <span className="datumtegel__dag">{d.getDate()}</span>
+      <span>{new Intl.DateTimeFormat('nl-NL', { month: 'short' }).format(d).replace('.', '')}</span>
+    </span>
   );
 }
 

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Select, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status } from '../../components/ui';
+import { Datumtegel, Kaart, Label, Leeg, Pagina, Status } from '../../components/ui';
 import type { Sessie } from '../../data';
 import { fmtMoment, fmtTijd, isVandaag, VANDAAG } from '../../lib/datum';
 import { meldAf } from '../../state/acties';
@@ -47,14 +47,17 @@ export function S09Agenda() {
     const geevalueerd = db.evaluaties.some((e) => e.sessieId === sessie.id && e.persoonId === ik.id);
     return (
       <li key={sessie.id}>
-        <div className="stapel stapel--krap">
-          <div className="rij">
-            <Link to={`/ontdekken/item/${sessie.itemId}`} className="vet">{sessie.titel}</Link>
-            {item?.type === 'event' && <Label>Onderdeel van {item.titel}</Label>}
-            {item?.verplicht && <Label verplicht>Verplicht</Label>}
+        <div className="rij rij--boven" style={{ flexWrap: 'nowrap' }}>
+          <Datumtegel iso={sessie.start} vandaag={isVandaag(sessie.start)} />
+          <div className="stapel stapel--krap">
+            <div className="rij">
+              <Link to={`/ontdekken/item/${sessie.itemId}`} className="vet">{sessie.titel}</Link>
+              {item?.type === 'event' && <Label>Onderdeel van {item.titel}</Label>}
+              {item?.verplicht && <Label verplicht>Verplicht</Label>}
+            </div>
+            <span className="klein gedempt">{fmtMoment(sessie.start, sessie.eind)} · {sessie.locatie}{sessie.teamsLink ? ' · Teams-link in de uitnodiging' : ''}</span>
+            <Status toon={inschrijfToon(inschrijving.status)}>{inschrijving.status}</Status>
           </div>
-          <span className="klein gedempt">{fmtMoment(sessie.start, sessie.eind)} · {sessie.locatie}{sessie.teamsLink ? ' · Teams-link in de uitnodiging' : ''}</span>
-          <Status toon={inschrijfToon(inschrijving.status)}>{inschrijving.status}</Status>
         </div>
         <div className="rij">
           {isVandaag(sessie.start) && inschrijving.status !== 'afgerond' && inschrijving.status !== 'wachtlijst' && (

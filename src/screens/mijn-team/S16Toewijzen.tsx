@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Checkbox, Field, Input, Radio, RadioGroup, Select, Textarea } from '@fluentui/react-components';
-import { Kaart, Leeg, Pagina } from '../../components/ui';
+import { Kaart, Leeg, Pagina, Zweefbalk } from '../../components/ui';
 import type { Persoon, Toewijzing } from '../../data';
 import { fmtDatum, plusDagen, VANDAAG } from '../../lib/datum';
 import { wijsToe } from '../../state/acties';
@@ -122,12 +122,6 @@ export function S16Toewijzen() {
           <Field label="Bericht aan de ontvanger">
             <Textarea rows={2} value={bericht} onChange={(_, d) => setBericht(d.value)} />
           </Field>
-          <div className="rij">
-            <Button appearance="primary" disabled={!itemId || doelgroep.length === 0} onClick={dienIn}>
-              Wijs toe aan {doelgroep.length} {doelgroep.length === 1 ? 'persoon' : 'personen'}
-            </Button>
-            <Button appearance="subtle" onClick={() => navigate(-1)}>Annuleer</Button>
-          </div>
         </Kaart>
 
         <Kaart titel="Voorbeeld van de doelgroep" variant="subtiel">
@@ -142,6 +136,11 @@ export function S16Toewijzen() {
           {doelgroep.length > 12 && <span className="klein gedempt">en {doelgroep.length - 12} anderen</span>}
         </Kaart>
       </div>
+
+      <Zweefbalk tekst={doelgroep.length === 0 ? 'Kies eerst een doelgroep' : doelgroep.length + (doelgroep.length === 1 ? ' persoon gekozen' : ' personen gekozen')}>
+        <Button onClick={() => navigate(-1)}>Annuleer</Button>
+        <Button className="primair" disabled={!itemId || doelgroep.length === 0} onClick={dienIn}>Wijs toe</Button>
+      </Zweefbalk>
     </Pagina>
   );
 }

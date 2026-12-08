@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Textarea,
+  Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
 import { Kaart, Kpi, Label, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import { fmtDatum, VANDAAG } from '../../lib/datum';
@@ -20,6 +20,7 @@ export function S11Leerdossier() {
   const [pe, setPe] = useState(ik.pePlichtig);
   const [doelId, setDoelId] = useState('');
   const [verslag, setVerslag] = useState(false);
+  const [weergave, setWeergave] = useState<'tijdlijn' | 'tabel'>('tijdlijn');
 
   const records = db.leerrecords.filter((r) => r.persoonId === ik.id).sort((a, b) => b.datum.localeCompare(a.datum));
   const doelen = doelenVan(db, ik.id);
@@ -69,8 +70,39 @@ export function S11Leerdossier() {
         <Kpi waarde={ik.pePlichtig ? `${peUren} uur` : 'Niet PE-plichtig'} label={`PE ${PE_JAAR}`} />
       </div>
 
-      <Kaart inklapbaar titel="Historie van activiteiten">
+      <Kaart
+        inklapbaar
+        titel="Historie van activiteiten"
+        extra={
+          <TabList size="small" selectedValue={weergave} onTabSelect={(_, d) => setWeergave(d.value as 'tijdlijn' | 'tabel')} aria-label="Weergave">
+            <Tab value="tijdlijn">Tijdlijn</Tab>
+            <Tab value="tabel">Tabel</Tab>
+          </TabList>
+        }
+      >
         {records.length === 0 && <Leeg>Je hebt nog niets afgerond.</Leeg>}
+        {weergave === 'tijdlijn' && (
+          <ol className="pad pad--klein">
+            {records.map((r) => (
+              <li key={r.id} className="klaar">
+                <span className="pad__punt" aria-hidden="true" />
+                <div className="stapel stapel--krap">
+                  <div className="rij">
+                    <span className="vet">{r.titel}</span>
+                    {r.peRelevant && <Label>PE</Label>}
+                    {r.leerdoelId && <Status toon="goed">Telt mee voor je doel</Status>}
+                  </div>
+                  <span className="klein gedempt">
+                    {fmtDatum(r.datum)} · {r.bronType === 'item' ? itemVan(db, r.bronId)?.type ?? 'item' : r.bronType === 'extern' ? 'extern certificaat' : 'studie'}
+                    {r.duur ? ` · ${r.duur} uur` : ''}
+                    {r.leerdoelId ? ` · ${doelen.find((d) => d.id === r.leerdoelId)?.titel ?? ''}` : ''}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+        {weergave === 'tabel' && (
         <Tabel koppen={['Datum', 'Activiteit', 'Type', 'Duur', 'PE', 'Leerdoel', 'Bewijs']}>
           {records.map((r) => (
             <tr key={r.id}>
@@ -90,6 +122,7 @@ export function S11Leerdossier() {
             </tr>
           ))}
         </Tabel>
+        )}
       </Kaart>
 
       <Kaart inklapbaar titel="Opleidings-cv" extra={<span className="klein gedempt">Zichtbaar voor jou en HR</span>}>

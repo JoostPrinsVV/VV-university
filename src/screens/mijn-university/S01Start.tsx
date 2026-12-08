@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
+import { ItemKaart } from '../../components/ItemKaart';
+import { Carrousel, Kaart, Label, Leeg, Pagina, Ring, Status, Teller } from '../../components/ui';
 import { fmtDatum, fmtMoment, fmtTermijn, isVandaag, VANDAAG } from '../../lib/datum';
 import {
   actieveCyclus, competentieNaam, doelVoortgang, heeftAfgerond, itemVan, matchendeItems, mijnSessies, naamVan, openTaken,
@@ -22,7 +23,10 @@ export function S01Start() {
   const aanbevolen = doelen
     .flatMap((d) => matchendeItems(db, d.competentieId, ik).map((item) => ({ item, doel: d })))
     .filter((x, i, alle) => !x.doel.itemIds.includes(x.item.id) && !heeftAfgerond(db, ik.id, x.item.id) && alle.findIndex((y) => y.item.id === x.item.id) === i)
-    .slice(0, 3);
+    .slice(0, 8);
+  const voortgangen = doelen.map((d) => doelVoortgang(db, d).pct);
+  const gemiddeld = voortgangen.length ? Math.round(voortgangen.reduce((som, p) => som + p, 0) / voortgangen.length) : 0;
+  const verplichtOpen = taken.filter((t) => t.verplicht).length;
 
   return (
     <Pagina
@@ -31,6 +35,22 @@ export function S01Start() {
       titel={`Wat ga je vandaag leren, ${ik.naam.split(' ')[0]}?`}
       intro="Je taken, je doelen en je komende sessies op één plek. Verplichte items staan bovenaan."
       eisen="LO-16, LO-19, PC-08, TW-02"
+      heroInhoud={
+        <div className="herocijfers">
+          <div className="herocijfer">
+            <span className="herocijfer__getal"><Teller waarde={taken.length + feedback.length} /></span>
+            <span className="klein">open taken, waarvan {verplichtOpen} verplicht</span>
+          </div>
+          <Link className="herocijfer" to="/ontwikkeling">
+            <Ring pct={gemiddeld} grootte={56} label="Gemiddelde voortgang op je doelen" />
+            <span className="klein">gemiddelde voortgang op {doelen.length} {doelen.length === 1 ? 'doel' : 'doelen'}</span>
+          </Link>
+          <Link className="herocijfer" to="/agenda">
+            <span className="herocijfer__getal"><Teller waarde={sessies.length} /></span>
+            <span className="klein">{sessies.length === 1 ? 'sessie' : 'sessies'} gepland{sessies[0] ? `, eerstvolgende ${fmtDatum(sessies[0].sessie.start)}` : ''}</span>
+          </Link>
+        </div>
+      }
     >
       <div className="raster raster--zij">
         <Kaart titel="Je takenlijst" extra={<span className="klein gedempt">{taken.length + feedback.length} open</span>}>
@@ -124,9 +144,14 @@ export function S01Start() {
             const v = doelVoortgang(db, d);
             return (
               <Link to={`/ontwikkeling/doel/${d.id}`} className="kaart kaart--klik" key={d.id}>
-                <span className="klein gedempt">{competentieNaam(db, d.competentieId)}</span>
-                <span className="vet">{d.titel}</span>
-                <Voortgang pct={v.pct} label={`${v.gedaan} van ${v.nodig} activiteiten`} />
+                <div className="rij" style={{ flexWrap: 'nowrap' }}>
+                  <Ring pct={v.pct} label={d.titel} />
+                  <div className="stapel stapel--krap">
+                    <span className="klein gedempt">{competentieNaam(db, d.competentieId)}</span>
+                    <span className="vet">{d.titel}</span>
+                    <span className="klein">{v.gedaan} van {v.nodig} activiteiten afgerond</span>
+                  </div>
+                </div>
               </Link>
             );
           })}
@@ -137,17 +162,11 @@ export function S01Start() {
       </Kaart>
 
       {aanbevolen.length > 0 && (
-        <Kaart titel="Aanbevolen voor jou" variant="subtiel">
-          <div className="raster raster--3">
-            {aanbevolen.map(({ item, doel }) => (
-              <Link to={`/ontdekken/item/${item.id}`} className="kaart kaart--klik" key={item.id}>
-                <Label>{item.type}</Label>
-                <span className="vet">{item.titel}</span>
-                <span className="klein gedempt">Past bij je doel: {competentieNaam(db, doel.competentieId)}</span>
-              </Link>
-            ))}
-          </div>
-        </Kaart>
+        <Carrousel titel="Aanbevolen voor jou" extra={<Link to="/ontdekken" className="klein">Bekijk alles</Link>}>
+          {aanbevolen.map(({ item, doel }) => (
+            <ItemKaart key={item.id} item={item} reden={`Past bij je doel: ${competentieNaam(db, doel.competentieId)}`} />
+          ))}
+        </Carrousel>
       )}
     </Pagina>
   );

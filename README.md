@@ -17,7 +17,7 @@ Open daarna http://localhost:5173. Andere commando's: `npm run build` (typecheck
 
 - **Stack:** React 18 met TypeScript (Vite), Fluent UI React v9 met een V&V-thema, React Router.
 - **Demodatum:** de mock-up rekent met een vaste datum, 7 december 2026 (`src/lib/datum.ts`). Zo kloppen termijnen als "verloopt over 14 dagen" altijd.
-- **Data:** wijzigingen blijven bewaard in de browser (localStorage). Met **Reset demo** in de kopbalk zet je alles terug.
+- **Data:** wijzigingen blijven bewaard in de browser (localStorage). Met **Reset de demo** in het menu Demo (kopbalk) zet je alles terug.
 
 ## Rolwisselaar
 
@@ -101,11 +101,13 @@ src/
 
 De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen uit `design/vv/tokens.css`. Zie `design/vv/README.md` voor de regels.
 
-- **Opbouw:** een donkerblauw menu dat je in- en uitklapt, een lichte werkruimte met witte ronde kaarten, en een donkerblauw contrastblok bovenaan de startschermen.
+- **Opbouw:** een zwevend donkerblauw menu dat je in- en uitklapt, een zwevende kopbalk met zoeken (Ctrl+K), meldingen en het demomenu, en een lichte werkruimte met witte ronde kaarten. Op een smal scherm staat onderaan een zwevende balk met de belangrijkste bestemmingen.
+- **Galerij:** de catalogus toont het aanbod als galerij met omslagen en horizontale carrousels (verplicht voor jou, past bij je doelen, leerlijnen), met een lijstweergave ernaast. Een omslag is een kleurvlak in merkkleur met een groot woord; er zijn geen foto's.
+- **Per onderdeel:** voortgang als ring, een leerlijn als pad, de agenda met datumtegels, het leerdossier als tijdlijn of tabel, het team als kaarten of tabel, en een zwevende actiebalk onderaan de formulieren.
 - **Vorm:** knoppen, tabs, statuslabels en voortgangsbalken zijn pill-vormig, als echo van de pilaren. Kaarten en velden zijn rond afgewerkt. Dat wijkt af van het design system, dat rechte hoeken voor blokken voorschrijft.
 - **Kleur:** alleen merkkleuren; rood alleen als signaal. Geen schaduwen en geen verlopen.
-- **Beweging:** pagina's en kaarten komen rustig in beeld, menu en kaarten vouwen vloeiend open en dicht, voortgangsbalken groeien. Bij de systeeminstelling "minder beweging" staan animaties uit.
-- **Eisen-ID's:** met de knop in de kopbalk verberg je de scherm- en eisen-ID's, bijvoorbeeld voor een demo.
+- **Beweging:** pagina's en kaarten komen rustig in beeld, menu en kaarten vouwen vloeiend open en dicht, voortgangsbalken en ringen groeien, kerncijfers tellen op en omslagen bewegen mee bij aanwijzen. Bij de systeeminstelling "minder beweging" staan animaties uit.
+- **Eisen-ID's:** via het menu Demo in de kopbalk verberg je de scherm- en eisen-ID's, bijvoorbeeld voor een presentatie. Daar staat ook het resetten van de demo.
 - **Logo:** het menu toont platte tekst. Het logo uit het design system komt zonder kleuren uit de export en kon daardoor niet exact worden geplaatst.
 - **Oranje:** het design system kent geen oranje. "Binnenkort verlopen" gebruikt de waarschuwingskleur van Fluent UI. Elke status heeft ook een tekstlabel.
 - **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels en eenvoudige lijnvormen.

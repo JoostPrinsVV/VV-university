@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Checkbox, Field, Input, Radio, RadioGroup, Select, Switch } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Kaart, Label, Leeg, Pagina, Status, Tabel, Zweefbalk } from '../../components/ui';
 import type { Criterium, CriteriumVeld, Db, Regeltrigger, Toewijzingsregel } from '../../data';
 import { NU } from '../../lib/datum';
 import { bewaarRegel, nieuwId, zetRegelActief } from '../../state/acties';
@@ -223,11 +223,6 @@ export function B04Toewijzingsregels() {
               checked={direct}
               onChange={(_, d) => setDirect(d.checked === true)}
             />
-            <div className="rij">
-              <Button appearance="primary" disabled={!regel.naam.trim() || !regel.itemId} onClick={() => bewaar(true)}>Activeer de regel</Button>
-              <Button appearance="outline" disabled={!regel.naam.trim() || !regel.itemId} onClick={() => bewaar(false)}>Sla op als concept</Button>
-              <Button appearance="subtle" onClick={() => setRegel(null)}>Annuleer</Button>
-            </div>
           </Kaart>
 
           <Kaart titel="Voorbeeld: wie valt onder deze regel?" variant="inverse">
@@ -281,6 +276,14 @@ export function B04Toewijzingsregels() {
           ))}
         </Tabel>
       </Kaart>
+
+      {regel && (
+        <Zweefbalk tekst={voorbeeld.length + (voorbeeld.length === 1 ? ' persoon valt' : ' personen vallen') + ' onder de regel'}>
+          <Button onClick={() => setRegel(null)}>Annuleer</Button>
+          <Button disabled={!regel.naam.trim() || !regel.itemId} onClick={() => bewaar(false)}>Sla op als concept</Button>
+          <Button className="primair" disabled={!regel.naam.trim() || !regel.itemId} onClick={() => bewaar(true)}>Activeer de regel</Button>
+        </Zweefbalk>
+      )}
     </Pagina>
   );
 }

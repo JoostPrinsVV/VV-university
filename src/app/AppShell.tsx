@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Select, ToggleButton } from '@fluentui/react-components';
+import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Select } from '@fluentui/react-components';
+import { Avatar } from '../components/ui';
 import { DEMO_ROLLEN, useApp, type DemoRol } from '../state/store';
 import { fmtDatum, VANDAAG } from '../lib/datum';
 import { functieNaam } from '../state/selectors';
 import { Meldingen } from './Meldingen';
 import { menuVoor } from './navigatie';
+import { Zoekpalet } from './Zoekpalet';
 
 const smalScherm = () => window.matchMedia('(max-width: 900px)').matches;
+
+/** Snelkoppelingen voor de onderbalk op een smal scherm, in volgorde van voorkeur. */
+const ONDERBALK = ['/start', '/team', '/beheer', '/ontdekken', '/agenda', '/extern/sessie', '/welkom'];
 
 export function AppShell() {
   const { db, rol, ik, setRol, reset, meld } = useApp();
@@ -16,10 +21,9 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(() => !smalScherm());
   const [dicht, setDicht] = useState<Record<string, boolean>>({});
   const [eisen, setEisen] = useState(true);
-  const [taal, setTaal] = useState<'NL' | 'EN'>('NL');
+  const [zoeken, setZoeken] = useState(false);
   const menu = menuVoor(rol);
   const start = DEMO_ROLLEN.find((r) => r.id === rol)!.start;
-  const initialen = ik.naam.split(' ').filter((deel) => /^[A-Z]/.test(deel)).map((deel) => deel[0]).slice(0, 2).join('');
 
   // Elk scherm begint bovenaan; op een smal scherm sluit de lade na een keuze.
   useEffect(() => {
@@ -35,14 +39,28 @@ export function AppShell() {
     return () => media.removeEventListener('change', volg);
   }, []);
 
+  // Ctrl+K (of Cmd+K) opent het zoekpalet.
+  useEffect(() => {
+    const toets = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setZoeken(true);
+      }
+    };
+    window.addEventListener('keydown', toets);
+    return () => window.removeEventListener('keydown', toets);
+  }, []);
+
   const wisselRol = (nieuw: DemoRol) => {
     setRol(nieuw);
     navigate(DEMO_ROLLEN.find((r) => r.id === nieuw)!.start);
   };
 
   // Het langste passende pad is het actieve menu-item (zodat /beheer niet bij elke beheerpagina oplicht).
-  const paden = menu.flatMap((g) => g.items.map((i) => i.pad));
+  const items = menu.flatMap((g) => g.items);
+  const paden = items.map((i) => i.pad);
   const actief = paden.filter((p) => pathname === p || pathname.startsWith(`${p}/`)).sort((a, b) => b.length - a.length)[0];
+  const snel = ONDERBALK.flatMap((pad) => items.filter((i) => i.pad === pad)).slice(0, 3);
 
   return (
     <div className={`shell${menuOpen ? '' : ' shell--menu-dicht'}${eisen ? '' : ' shell--zonder-eisen'}`}>
@@ -56,12 +74,7 @@ export function AppShell() {
               const open = !dicht[groep.titel];
               return (
                 <div key={groep.titel}>
-                  <button
-                    type="button"
-                    className="zijmenu__kop"
-                    aria-expanded={open}
-                    onClick={() => setDicht((d) => ({ ...d, [groep.titel]: open }))}
-                  >
+                  <button type="button" className="zijmenu__kop" aria-expanded={open} onClick={() => setDicht((d) => ({ ...d, [groep.titel]: open }))}>
                     {groep.titel}
                     <span className="chevron" aria-hidden="true" />
                   </button>
@@ -84,7 +97,7 @@ export function AppShell() {
             })}
           </nav>
           <div className="zijmenu__ik">
-            <span className="avatar" aria-hidden="true">{initialen}</span>
+            <Avatar naam={ik.naam} />
             <div>
               <div className="vet">{ik.naam}</div>
               <div className="klein">{ik.functieId ? functieNaam(db, ik) : DEMO_ROLLEN.find((r) => r.id === rol)!.label}</div>
@@ -105,7 +118,10 @@ export function AppShell() {
           >
             <span className="hamburger" aria-hidden="true"><span /><span /><span /></span>
           </button>
-          <span className="label">Mock-up · {fmtDatum(VANDAAG)}</span>
+          <button type="button" className="zoekknop" onClick={() => setZoeken(true)}>
+            <span>Zoek een scherm of training</span>
+            <span className="toets" aria-hidden="true">Ctrl K</span>
+          </button>
           <div className="kopbalk__ruimte" />
           <label className="kopbalk__rol">
             <span>Bekijk als</span>
@@ -118,35 +134,26 @@ export function AppShell() {
             </Select>
           </label>
           <Meldingen />
-          <ToggleButton size="small" appearance="subtle" checked={eisen} onClick={() => setEisen((e) => !e)} title="Toon of verberg de scherm- en eisen-ID's uit het ontwerpdocument">
-            Eisen-ID&rsquo;s
-          </ToggleButton>
-          <div className="kopbalk__taal" role="group" aria-label="Taal (placeholder)">
-            {(['NL', 'EN'] as const).map((t) => (
-              <ToggleButton
-                key={t}
-                size="small"
-                appearance="subtle"
-                checked={taal === t}
-                onClick={() => {
-                  setTaal(t);
-                  if (t === 'EN') meld('Engels is in de mock-up nog niet beschikbaar (NF-04).', 'info');
-                }}
-              >
-                {t}
-              </ToggleButton>
-            ))}
-          </div>
-          <Button
-            size="small"
-            appearance="outline"
-            onClick={() => {
-              reset();
-              meld('De demodata staan weer op de beginstand.', 'info');
-            }}
-          >
-            Reset demo
-          </Button>
+          <Menu>
+            <MenuTrigger disableButtonEnhancement>
+              <Button size="small" appearance="outline" className="alleen-breed">Demo</Button>
+            </MenuTrigger>
+            <MenuPopover>
+              <MenuList>
+                <MenuItem disabled>Mock-up · demodatum {fmtDatum(VANDAAG)}</MenuItem>
+                <MenuItem onClick={() => setEisen((e) => !e)}>{eisen ? 'Verberg de eisen-ID’s' : 'Toon de eisen-ID’s'}</MenuItem>
+                <MenuItem onClick={() => meld('Engels is in de mock-up nog niet beschikbaar (NF-04).', 'info')}>Wissel naar Engels</MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    reset();
+                    meld('De demodata staan weer op de beginstand.', 'info');
+                  }}
+                >
+                  Reset de demo
+                </MenuItem>
+              </MenuList>
+            </MenuPopover>
+          </Menu>
         </header>
         <main className="inhoud">
           <div key={pathname} className="pagina-in">
@@ -154,6 +161,19 @@ export function AppShell() {
           </div>
         </main>
       </div>
+
+      {/* Smal scherm: zwevende balk met de belangrijkste bestemmingen. */}
+      <nav className="onderbalk" aria-label="Snel naar">
+        {snel.map((item) => (
+          <Link key={item.id} to={item.pad} className={actief === item.pad ? 'actief' : ''} aria-current={actief === item.pad ? 'page' : undefined}>
+            {item.label.replace('Teamoverzicht', 'Team').replace('Mijn sessie', 'Sessie')}
+          </Link>
+        ))}
+        <button type="button" onClick={() => setZoeken(true)}>Zoek</button>
+        <button type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>Menu</button>
+      </nav>
+
+      <Zoekpalet open={zoeken} sluit={() => setZoeken(false)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Checkbox, Field, Input, Select, Slider, Textarea } from '@fluentui/react-components';
-import { AiLabel, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang } from '../../components/ui';
+import { AiLabel, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang, Zweefbalk } from '../../components/ui';
 import type { Leerdoel } from '../../data';
 import { fmtDatum, NU } from '../../lib/datum';
 import { bewaarDoel, nieuwId } from '../../state/acties';
@@ -114,13 +114,6 @@ export function S03DoelBewerken() {
           <Field label="Notities en reflectie" hint="Wat heb je geleerd en wat neem je mee? Alleen zichtbaar voor jou, je mentor en je leidinggevende (RR-01).">
             <Textarea rows={3} value={doel.reflectie} onChange={(_, d) => zet({ reflectie: d.value })} />
           </Field>
-          <div className="rij">
-            <Button appearance="primary" disabled={!compleet || vergrendeld} onClick={() => opslaan('ter akkoord')}>
-              {doel.status === 'akkoord' ? 'Stuur opnieuw ter akkoord' : 'Stuur ter akkoord'}
-            </Button>
-            <Button appearance="outline" disabled={!doel.titel.trim()} onClick={() => opslaan(doel.status)}>Sla op</Button>
-            <Button appearance="subtle" onClick={() => navigate('/ontwikkeling')}>Annuleer</Button>
-          </div>
         </Kaart>
 
         <div className="stapel">
@@ -200,6 +193,14 @@ export function S03DoelBewerken() {
           </Kaart>
         </div>
       </div>
+
+      <Zweefbalk tekst={vergrendeld ? 'Dit doel ligt ter akkoord' : compleet ? 'Klaar om te versturen' : 'Vul de titel en de SMART-omschrijving in'}>
+        <Button onClick={() => navigate('/ontwikkeling')}>Annuleer</Button>
+        <Button disabled={!doel.titel.trim()} onClick={() => opslaan(doel.status)}>Sla op</Button>
+        <Button className="primair" disabled={!compleet || vergrendeld} onClick={() => opslaan('ter akkoord')}>
+          {doel.status === 'akkoord' ? 'Stuur opnieuw ter akkoord' : 'Stuur ter akkoord'}
+        </Button>
+      </Zweefbalk>
     </Pagina>
   );
 }

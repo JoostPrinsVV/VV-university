@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select } from '@fluentui/react-components';
-import { Kaart, Kpi, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Tab, TabList } from '@fluentui/react-components';
+import { Avatar, Kaart, Kpi, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
 import type { Gesprekstype, Persoon } from '../../data';
 import { fmtDatum, fmtEuro } from '../../lib/datum';
 import { beoordeelAanvraag, planGesprek } from '../../state/acties';
@@ -17,6 +17,7 @@ export function S14Teamoverzicht() {
   const [gesprekVoor, setGesprekVoor] = useState<Persoon | null>(null);
   const [type, setType] = useState<Gesprekstype>('start');
   const [datum, setDatum] = useState('2026-12-16');
+  const [weergave, setWeergave] = useState<'kaarten' | 'tabel'>('kaarten');
 
   const rijen = team.map((p) => {
     const cyclus = actieveCyclus(db, p.id);
@@ -97,8 +98,53 @@ export function S14Teamoverzicht() {
         </Kaart>
       )}
 
-      <Kaart titel={alsMentor ? 'Je mentees' : 'Je team'}>
-        {team.length === 0 && <Leeg>Er vallen geen personen onder deze rol.</Leeg>}
+      <div className="rij rij--tussen">
+        <h2 className="subheading">{alsMentor ? 'Je mentees' : 'Je team'}</h2>
+        <TabList size="small" selectedValue={weergave} onTabSelect={(_, d) => setWeergave(d.value as 'kaarten' | 'tabel')} aria-label="Weergave">
+          <Tab value="kaarten">Kaarten</Tab>
+          <Tab value="tabel">Tabel</Tab>
+        </TabList>
+      </div>
+      {team.length === 0 && <Leeg>Er vallen geen personen onder deze rol.</Leeg>}
+
+      {weergave === 'kaarten' && (
+        <div className="galerij">
+          {rijen.map(({ p, cyclus, doelen, comp, signalen }) => (
+            <article className="persoonkaart" key={p.id}>
+              <div className="persoonkaart__kop">
+                <Avatar naam={p.naam} groot />
+                <div>
+                  <Link to={`/team/${p.id}`}>{p.naam}</Link>
+                  <div className="klein gedempt">{functieNaam(db, p)}</div>
+                </div>
+              </div>
+              <div className="rij">
+                <Status toon={comp.toon}>{comp.label}</Status>
+                <Label>{cyclus ? `${cyclus.jaar}: ${faseLabel(cyclus.fase)}` : 'Geen cyclus'}</Label>
+                <Label>{doelen.length} {doelen.length === 1 ? 'doel' : 'doelen'}{doelen.some((d) => d.status === 'ter akkoord') ? ', akkoord open' : ''}</Label>
+              </div>
+              {signalen.length > 0 ? (
+                <ul className="lijst klein">
+                  {signalen.slice(0, 3).map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                  {signalen.length > 3 && <li>en nog {signalen.length - 3}</li>}
+                </ul>
+              ) : (
+                <span className="klein gedempt">Geen signalen</span>
+              )}
+              <div className="rij">
+                <Button size="small" appearance="primary" onClick={() => navigate(`/team/${p.id}`)}>Open</Button>
+                <Button size="small" appearance="outline" onClick={() => navigate(`/toewijzen?persoon=${p.id}`)}>Wijs toe</Button>
+                <Button size="small" appearance="outline" onClick={() => { setGesprekVoor(p); setType(signalen.includes('Startgesprek niet gepland') ? 'start' : 'voortgang'); }}>Plan gesprek</Button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {weergave === 'tabel' && (
+      <Kaart>
         <Tabel koppen={['Naam', 'Cyclus', 'Doelen', 'Verplichte items', 'Signalen', 'Acties']}>
           {rijen.map(({ p, cyclus, doelen, comp, signalen }) => (
             <tr key={p.id}>
@@ -144,6 +190,7 @@ export function S14Teamoverzicht() {
           ))}
         </Tabel>
       </Kaart>
+      )}
 
       <Dialog open={!!gesprekVoor} onOpenChange={(_, d) => !d.open && setGesprekVoor(null)}>
         <DialogSurface>

@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
+import { Omslag } from '../../components/ItemKaart';
+import { Kaart, Label, Leeg, Pagina, Ring, Status } from '../../components/ui';
 import { heeftAfgerond, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -23,37 +24,49 @@ export function S08Leerlijn() {
   const klaar = stappen.filter((x) => heeftAfgerond(db, ik.id, x.itemId)).length;
   const nodig = leerlijn.afrondingAantal ?? stappen.filter((x) => x.verplicht).length;
   const eerstvolgende = stappen.find((x) => !heeftAfgerond(db, ik.id, x.itemId));
+  const pct = Math.min(100, Math.round((klaar / Math.max(1, nodig)) * 100));
 
   return (
-    <Pagina id="S08" titel={leerlijn.titel} intro={leerlijn.metadata.omschrijving} eisen="LO-03, TW-07">
-      <Kaart titel="Je voortgang" variant="inverse">
-        <Voortgang pct={Math.min(100, Math.round((klaar / nodig) * 100))} label={`Afrondingscriterium: ${nodig} van ${stappen.length} stappen`} detail={`${klaar} afgerond`} />
-        {klaar >= nodig && <span className="vet">Je hebt deze leerlijn afgerond.</span>}
-      </Kaart>
-
-      <Kaart titel="Stappen">
-        <ol className="regels">
+    <Pagina
+      id="S08"
+      titel={leerlijn.titel}
+      intro={leerlijn.metadata.omschrijving}
+      eisen="LO-03, TW-07"
+      boven={
+        <Omslag item={leerlijn} groot>
+          <div className="rij" style={{ flexWrap: 'nowrap' }}>
+            <Ring pct={pct} grootte={96} label="Voortgang in de leerlijn" />
+            <div className="stapel stapel--krap">
+              <span className="omslag__titel">{klaar >= nodig ? 'Je hebt deze leerlijn afgerond' : `${klaar} van ${nodig} stappen gedaan`}</span>
+              <span>Afrondingscriterium: {nodig} van {stappen.length} stappen</span>
+            </div>
+          </div>
+        </Omslag>
+      }
+    >
+      <Kaart titel="Je pad">
+        <ol className="pad">
           {stappen.map((stap) => {
             const item = itemVan(db, stap.itemId)!;
             const gedaan = heeftAfgerond(db, ik.id, stap.itemId);
+            const nu = eerstvolgende?.id === stap.id;
             return (
-              <li key={stap.id}>
-                <div className="stapel stapel--krap">
-                  <div className="rij">
-                    <span className="vet">{stap.volgorde}. {item.titel}</span>
-                    <Label>{item.type}</Label>
-                    <Label verplicht={stap.verplicht}>{stap.verplicht ? 'Verplicht' : 'Optioneel'}</Label>
+              <li key={stap.id} className={gedaan ? 'klaar' : nu ? 'nu' : ''}>
+                <span className="pad__punt" aria-hidden="true">{stap.volgorde}</span>
+                <div className="pad__inhoud">
+                  <div className="rij rij--tussen">
+                    <div className="rij">
+                      <span className="vet">{item.titel}</span>
+                      <Label>{item.type}</Label>
+                      <Label verplicht={stap.verplicht}>{stap.verplicht ? 'Verplicht' : 'Optioneel'}</Label>
+                    </div>
+                    <Button size="small" appearance={nu ? 'primary' : 'outline'} onClick={() => navigate(`/ontdekken/item/${item.id}`)}>
+                      {gedaan ? 'Bekijk' : 'Start deze stap'}
+                    </Button>
                   </div>
                   <span className="klein gedempt">{item.metadata.omschrijving}</span>
-                  <Status toon={gedaan ? 'goed' : 'neutraal'}>{gedaan ? 'Afgerond' : 'Nog te doen'}</Status>
+                  <Status toon={gedaan ? 'goed' : nu ? 'info' : 'neutraal'}>{gedaan ? 'Afgerond' : nu ? 'Hier ben je nu' : 'Nog te doen'}</Status>
                 </div>
-                <Button
-                  size="small"
-                  appearance={eerstvolgende?.id === stap.id ? 'primary' : 'outline'}
-                  onClick={() => navigate(`/ontdekken/item/${item.id}`)}
-                >
-                  {gedaan ? 'Bekijk' : 'Start deze stap'}
-                </Button>
               </li>
             );
           })}

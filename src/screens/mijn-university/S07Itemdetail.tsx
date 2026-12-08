@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Field, Radio, RadioGroup, Textarea } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Melding, Pagina, Status } from '../../components/ui';
+import { Omslag } from '../../components/ItemKaart';
+import { Kaart, Leeg, Melding, Pagina, Status } from '../../components/ui';
 import { fmtEuro, fmtMoment, isVandaag } from '../../lib/datum';
 import { registreerAfronding, schrijfIn, vraagAkkoord, wisselInteresse, wisselKoppeling } from '../../state/acties';
 import {
@@ -68,13 +69,8 @@ export function S07Itemdetail() {
       titel={item.titel}
       intro={m.omschrijving}
       eisen="LO-01, LO-06, LO-08, LO-09, LO-18, LO-20, LO-22"
-      acties={
-        <>
-          <Label>{item.type}</Label>
-          {item.verplicht && <Label verplicht>Verplicht</Label>}
-          {klaar && <Status toon={klaar.toon}>{klaar.label}</Status>}
-        </>
-      }
+      boven={<Omslag item={item} groot />}
+      acties={klaar && <Status toon={klaar.toon}>{klaar.label}</Status>}
     >
       <div className="raster raster--zij">
         <div className="stapel">

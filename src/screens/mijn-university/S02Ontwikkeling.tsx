@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang } from '../../components/ui';
+import { Kaart, Label, Leeg, Melding, Pagina, Ring, Status } from '../../components/ui';
 import { fmtDatum } from '../../lib/datum';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, FASEN, naamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
@@ -74,9 +74,14 @@ export function S02Ontwikkeling() {
                   <Label>{competentieNaam(db, d.competentieId)}</Label>
                   <Status toon={doelToon(d.status)}>{d.status}</Status>
                 </div>
-                <span className="subheading">{d.titel}</span>
-                <span className="klein gedempt">{d.smartOmschrijving || 'Nog niet uitgewerkt. Maak je doel concreet en stuur het ter akkoord.'}</span>
-                <Voortgang pct={v.pct} label={d.afrondingscriterium} detail={`${v.gedaan} van ${v.nodig}`} />
+                <div className="rij rij--boven" style={{ flexWrap: 'nowrap' }}>
+                  <Ring pct={v.pct} grootte={84} label={d.titel} />
+                  <div className="stapel stapel--krap">
+                    <span className="subheading">{d.titel}</span>
+                    <span className="klein gedempt">{d.smartOmschrijving || 'Nog niet uitgewerkt. Maak je doel concreet en stuur het ter akkoord.'}</span>
+                  </div>
+                </div>
+                <span className="klein">{d.afrondingscriterium}: {v.gedaan} van {v.nodig}</span>
                 <span className="klein gedempt">
                   {d.itemIds.length} gekoppelde {d.itemIds.length === 1 ? 'activiteit' : 'activiteiten'}{d.isPeDoel ? ' · PE-doel' : ''}
                 </span>
