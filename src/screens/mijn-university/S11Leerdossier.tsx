@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
+import { CertificaatKaart } from '../../components/Certificaatblad';
 import { Kaart, Kpi, Label, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import { fmtDatum, VANDAAG } from '../../lib/datum';
 import { bewaarReflectie, uploadCertificaat } from '../../state/acties';
+import { certificaatPad, certificatenVan, heeftBewijs } from '../../state/certificaten';
 import { competentieNaam, doelenVan, functieNaam, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 import { studieToon } from './S12Studies';
@@ -21,6 +24,7 @@ export function S11Leerdossier() {
   const [doelId, setDoelId] = useState('');
   const [verslag, setVerslag] = useState(false);
   const [weergave, setWeergave] = useState<'tijdlijn' | 'tabel'>('tijdlijn');
+  const [filter, setFilter] = useState<'alle' | 'geldig' | 'aandacht'>('alle');
 
   const records = db.leerrecords.filter((r) => r.persoonId === ik.id).sort((a, b) => b.datum.localeCompare(a.datum));
   const doelen = doelenVan(db, ik.id);
@@ -32,6 +36,10 @@ export function S11Leerdossier() {
   // Opleidings-cv: studies en externe opleidingen (SM-04, SM-05).
   const studies = db.studies.filter((s) => s.persoonId === ik.id).sort((a, b) => b.start.localeCompare(a.start));
   const externe = records.filter((r) => r.bronType === 'extern');
+  // Diploma's, certificaten en deelnamebewijzen (LO-17); wat verloopt staat vooraan.
+  const certificaten = certificatenVan(db, ik.id);
+  const aandacht = certificaten.filter((c) => c.status === 'verloopt' || c.status === 'verlopen');
+  const getoond = certificaten.filter((c) => (filter === 'alle' ? true : filter === 'geldig' ? c.status === 'geldig' : c.status === 'verloopt' || c.status === 'verlopen'));
 
   const exporteer = () => {
     // Volledige export van het leerdossier (NF-10, geen lock-in).
@@ -54,7 +62,7 @@ export function S11Leerdossier() {
     <Pagina
       id="S11"
       titel="Wat heb je al geleerd?"
-      intro="Je persoonlijke leerdossier: alles wat je hebt afgerond, met bewijs. PE-plichtigen vinden hier ook hun PE-overzicht en reflectieverslag."
+      intro="Je persoonlijke leerdossier: alles wat je hebt afgerond, met je diploma's, certificaten en deelnamebewijzen. PE-plichtigen vinden hier ook hun PE-overzicht en reflectieverslag."
       eisen="LO-16, LO-17, PC-09, SM-04, SM-05, NF-10"
       acties={
         <>
@@ -66,9 +74,33 @@ export function S11Leerdossier() {
       <div className="raster raster--4">
         <Kpi waarde={records.length} label="Afgeronde activiteiten" />
         <Kpi waarde={`${records.reduce((som, r) => som + r.duur, 0)} uur`} label="Totale leertijd" />
-        <Kpi waarde={records.filter((r) => r.leerdoelId).length} label="Gekoppeld aan een leerdoel" />
+        <Kpi waarde={certificaten.length} label="Diploma's en certificaten" />
         <Kpi waarde={ik.pePlichtig ? `${peUren} uur` : 'Niet PE-plichtig'} label={`PE ${PE_JAAR}`} />
       </div>
+
+      <Kaart
+        titel="Je certificaten"
+        extra={
+          <TabList size="small" selectedValue={filter} onTabSelect={(_, d) => setFilter(d.value as 'alle' | 'geldig' | 'aandacht')} aria-label="Filter op geldigheid">
+            <Tab value="alle">Alle ({certificaten.length})</Tab>
+            <Tab value="geldig">Geldig</Tab>
+            <Tab value="aandacht">Aandacht ({aandacht.length})</Tab>
+          </TabList>
+        }
+      >
+        {aandacht.length > 0 && filter !== 'geldig' && (
+          <Melding toon="let-op">
+            {aandacht.length === 1 ? 'Eén bewijs verloopt binnenkort of is verlopen.' : `${aandacht.length} bewijzen verlopen binnenkort of zijn verlopen.`} Volg het aanbod opnieuw om een nieuw bewijs te krijgen.
+          </Melding>
+        )}
+        {certificaten.length === 0 && <Leeg>Je hebt nog geen bewijzen. Na een training, e-learning of leerlijn staat je bewijs hier.</Leeg>}
+        {certificaten.length > 0 && getoond.length === 0 && <Leeg>Geen bewijzen in deze selectie.</Leeg>}
+        <div className="galerij galerij--bewijzen">
+          {getoond.map((c) => (
+            <CertificaatKaart key={c.record.id} cert={c} />
+          ))}
+        </div>
+      </Kaart>
 
       <Kaart
         inklapbaar
@@ -97,6 +129,7 @@ export function S11Leerdossier() {
                     {r.duur ? ` · ${r.duur} uur` : ''}
                     {r.leerdoelId ? ` · ${doelen.find((d) => d.id === r.leerdoelId)?.titel ?? ''}` : ''}
                   </span>
+                  {heeftBewijs(r) && <Link className="klein" to={certificaatPad(r.id)}>Bekijk het bewijs</Link>}
                 </div>
               </li>
             ))}
@@ -113,11 +146,7 @@ export function S11Leerdossier() {
               <td>{r.peRelevant ? 'Ja' : 'Nee'}</td>
               <td>{doelen.find((d) => d.id === r.leerdoelId)?.titel ?? ''}</td>
               <td>
-                {r.bewijsDocument && (
-                  <Button size="small" appearance="subtle" onClick={() => meld(`${r.bewijsDocument} wordt in het platform gedownload.`, 'info')}>
-                    {r.bronType === 'extern' ? 'Certificaat' : 'Deelnamebewijs'}
-                  </Button>
-                )}
+                {heeftBewijs(r) && <Link to={certificaatPad(r.id)}>Bekijk</Link>}
               </td>
             </tr>
           ))}

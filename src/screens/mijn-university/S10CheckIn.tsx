@@ -5,6 +5,7 @@ import { Kaart, Leeg, Pagina, Status, Voortgang } from '../../components/ui';
 import { fmtMoment, isVandaag } from '../../lib/datum';
 import { checkIn, evalueer } from '../../state/acties';
 import { doelVoortgang, doelenVan, inschrijvingVan, itemVan, mijnSessies } from '../../state/selectors';
+import { certificaatPad, laatsteBewijs } from '../../state/certificaten';
 import { useApp } from '../../state/store';
 
 const VRAGEN = [
@@ -69,6 +70,7 @@ export function S10CheckIn() {
 
   const item = itemVan(db, sessie.itemId);
   const doel = doelenVan(db, ik.id).find((d) => d.itemIds.includes(sessie.itemId));
+  const bewijs = laatsteBewijs(db, ik.id, sessie.itemId);
   const compleet = scores.inhoud > 0 && scores.docent > 0 && scores.toepasbaarheid > 0;
 
   return (
@@ -123,7 +125,7 @@ export function S10CheckIn() {
                 disabled={!compleet}
                 onClick={() => {
                   muteer((d) => evalueer(d, sessie.id, ik.id, scores, opmerkingen));
-                  meld('Bedankt voor je evaluatie. Je deelnamebewijs staat in je leerdossier.');
+                  meld('Bedankt voor je evaluatie. Je deelnamebewijs staat klaar.');
                 }}
               >
                 Verstuur je evaluatie
@@ -144,6 +146,7 @@ export function S10CheckIn() {
               <span>Deze sessie is niet aan een leerdoel gekoppeld.</span>
             )}
             <div className="rij">
+              {bewijs && <Button appearance="secondary" onClick={() => navigate(certificaatPad(bewijs.id))}>Bekijk je deelnamebewijs</Button>}
               <Button appearance="secondary" onClick={() => navigate('/ontwikkeling')}>Bekijk je voortgang</Button>
               <Button appearance="secondary" onClick={() => navigate('/leerdossier')}>Open je leerdossier</Button>
             </div>

@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
 import { Omslag } from '../../components/ItemKaart';
 import { Kaart, Label, Leeg, Pagina, Ring, Status } from '../../components/ui';
+import { certificaatPad, laatsteBewijs } from '../../state/certificaten';
 import { heeftAfgerond, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -25,6 +26,7 @@ export function S08Leerlijn() {
   const nodig = leerlijn.afrondingAantal ?? stappen.filter((x) => x.verplicht).length;
   const eerstvolgende = stappen.find((x) => !heeftAfgerond(db, ik.id, x.itemId));
   const pct = Math.min(100, Math.round((klaar / Math.max(1, nodig)) * 100));
+  const diploma = laatsteBewijs(db, ik.id, leerlijn.id);
 
   return (
     <Pagina
@@ -38,7 +40,12 @@ export function S08Leerlijn() {
             <Ring pct={pct} grootte={96} label="Voortgang in de leerlijn" />
             <div className="stapel stapel--krap">
               <span className="omslag__titel">{klaar >= nodig ? 'Je hebt deze leerlijn afgerond' : `${klaar} van ${nodig} stappen gedaan`}</span>
-              <span>Afrondingscriterium: {nodig} van {stappen.length} stappen</span>
+              <span>{diploma ? 'Je diploma staat in je leerdossier.' : `Afrondingscriterium: ${nodig} van ${stappen.length} stappen. Daarna krijg je een diploma.`}</span>
+              {diploma && (
+                <div>
+                  <Button appearance="primary" onClick={() => navigate(certificaatPad(diploma.id))}>Bekijk je diploma</Button>
+                </div>
+              )}
             </div>
           </div>
         </Omslag>

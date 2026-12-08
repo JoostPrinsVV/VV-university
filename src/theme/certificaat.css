@@ -1,0 +1,120 @@
+/* ------------------------------------------------------------------
+   Certificaten: het blad (A4 liggend), de galerijkaart en de controlepagina.
+   Het blad schaalt als geheel mee met zijn breedte (cqw), zodat scherm,
+   afdruk en pdf gelijk zijn. Geen schaduwen of verlopen.
+   ------------------------------------------------------------------ */
+.certblad {
+  container-type: inline-size; aspect-ratio: 297 / 210; width: 100%; max-width: 1040px; justify-self: center;
+  overflow: hidden; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-kaart);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.certblad__vel { height: 100%; display: grid; grid-template-columns: 28% minmax(0, 1fr); font-size: 1.5cqw; line-height: 1.45; }
+
+/* Donkerblauwe band met het merk, het grote woord en één pilaarvorm */
+.certblad__band {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 3.2em 2.6em; background: var(--surface-inverse); color: var(--ink-inverse);
+}
+.certblad__merk { font-size: 1.5em; line-height: 1.25; font-weight: 700; }
+.certblad__merk span { display: block; font-weight: 400; color: var(--vv-turquoise); }
+.certblad__woord {
+  position: absolute; z-index: -1; right: 0.06em; bottom: 0.2em;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 7.6em; line-height: 1; font-weight: 700; white-space: nowrap; opacity: 0.14;
+}
+.certblad__pil { position: absolute; left: 2.6em; bottom: 3.2em; width: 1.1em; height: 9em; border-radius: var(--radius-pill); background: var(--vv-turquoise); }
+
+/* Inhoud */
+.certblad__inhoud { min-width: 0; display: flex; flex-direction: column; gap: 2em; padding: 3.2em 3.6em 2.6em; }
+.certblad__soort {
+  align-self: flex-start; padding: 0.3em 1.1em; border-radius: var(--radius-pill);
+  background: var(--tint-goed); font-size: 1em; font-weight: 700;
+}
+.certblad__kern { display: grid; gap: 0.35em; margin-top: auto; }
+.certblad__klein { display: block; font-size: 0.85em; color: var(--ink-muted); }
+.certblad__naam { font-size: 3.3em; line-height: 1.1; font-weight: 700; }
+.certblad__zin { margin-top: 0.6em; font-size: 1.15em; }
+.certblad__titel { max-width: 24ch; font-size: 2em; line-height: 1.2; font-weight: 700; color: var(--vv-petrolblauw-donker); }
+.certblad__stappen ul { margin: 0.4em 0 0; padding: 0; list-style: none; columns: 2; column-gap: 2.4em; }
+.certblad__stappen li { position: relative; padding-left: 1.3em; break-inside: avoid; }
+.certblad__stappen li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--accent); }
+.certblad__feiten { display: flex; flex-wrap: wrap; gap: 1em 2.6em; margin: 0; }
+.certblad__feiten dt { font-size: 0.85em; color: var(--ink-muted); }
+.certblad__feiten dd { margin: 0; max-width: 30ch; font-weight: 700; }
+.certblad__voet {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 2em;
+  margin-top: auto; padding-top: 1.6em; border-top: 1px solid var(--line);
+}
+.certblad__kern + .certblad__feiten, .certblad__stappen + .certblad__feiten { margin-top: 0; }
+.certblad__ondertekenaar { display: block; font-size: 1.15em; font-weight: 700; }
+.certblad__nummer { text-align: right; }
+.certblad__code { display: block; font-size: 1.15em; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+
+/* Galerijkaart: een klein blad */
+.certkaart {
+  display: grid; align-content: start; gap: var(--space-3); padding: var(--space-2);
+  background: var(--surface-subtle); color: var(--ink); text-decoration: none;
+  border: 1px solid transparent; border-radius: var(--radius-kaart);
+  transition: border-color var(--snel), transform var(--rustig) var(--ease);
+}
+.certkaart:hover { color: var(--ink); border-color: var(--accent); transform: translateY(-4px); }
+.certkaart:active { transform: translateY(-1px) scale(0.99); }
+.certkaart__blad {
+  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 297 / 150;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 14px);
+  border-radius: var(--radius-blok); background: var(--surface);
+}
+.certkaart__blad::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 14px; background: var(--accent); }
+.certkaart--diploma .certkaart__blad::before { background: var(--surface-inverse); }
+.certkaart--certificaat .certkaart__blad::before { background: var(--vv-petrolblauw-donker); }
+.certkaart--extern-certificaat .certkaart__blad::before { background: var(--line); }
+.certkaart__woord {
+  position: absolute; z-index: -1; left: calc(14px + 0.12em); top: -0.1em;
+  font-size: 56px; line-height: 1; font-weight: 700; white-space: nowrap; color: var(--ink); opacity: 0.06;
+  transition: transform 700ms var(--ease);
+}
+.certkaart:hover .certkaart__woord { transform: translateX(-6%); }
+.galerij--bewijzen { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
+.certkaart__soort { font-size: 13px; line-height: 18px; font-weight: 700; color: var(--vv-petrolblauw-donker); }
+.certkaart__titel { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.certkaart__tekst { display: grid; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+
+/* Controlelink: een regel die je kunt selecteren */
+.controlelink {
+  display: block; padding: var(--space-3); border-radius: var(--radius-veld); background: var(--surface-subtle);
+  font-size: 13px; line-height: 18px; overflow-wrap: anywhere; user-select: all;
+}
+
+/* Controlepagina voor derden: staat buiten de applicatie, zonder menu */
+.controle { min-height: 100vh; display: grid; align-content: start; justify-items: center; gap: var(--space-6); padding: var(--space-8) var(--space-4) var(--space-12); background: var(--surface-subtle); }
+.controle__kolom { width: min(640px, 100%); display: grid; gap: var(--space-6); animation: in-op var(--rustig) var(--ease) backwards; }
+.controle__merk { font-size: 18px; line-height: 26px; font-weight: 700; color: var(--ink); }
+.controle__merk span { font-weight: 400; color: var(--vv-petrolblauw-donker); }
+.controle__vorm { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.controle__vorm > :first-child { flex: 1 1 260px; }
+.controle__uitslag { display: grid; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-kaart); background: var(--tint-goed); animation: in-op var(--rustig) var(--ease) backwards; }
+.controle__uitslag--let-op { background: var(--tint-let-op); }
+.controle__uitslag--te-laat { background: var(--tint-te-laat); }
+.controle__uitslag--neutraal { background: var(--surface); border: 1px solid var(--line); }
+.controle__oordeel { font-size: 22px; line-height: 30px; font-weight: 700; }
+.controle__demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-blok); border: 1px dashed var(--line); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+
+@media (max-width: 900px) {
+  .certblad { border-radius: var(--radius-blok); }
+}
+
+/* Afdrukken: alleen het blad, schermvullend op A4 liggend */
+@page certificaat { size: A4 landscape; margin: 0; }
+@media print {
+  .shell:has(.certblad) { min-height: 0; }
+  .shell:has(.certblad) .hoofd { display: block; min-height: 0; }
+  .inhoud:has(.certblad) { max-width: none; padding: 0; }
+  .inhoud:has(.certblad) .stapel { display: block; }
+  .inhoud:has(.certblad) .pagina-in, .inhoud:has(.certblad) .pagina-in * { animation: none; }
+  .inhoud:has(.certblad) .paginakop,
+  .inhoud:has(.certblad) .niet-afdrukken,
+  .inhoud:has(.certblad) .zweefbalk { display: none; }
+  .certblad { page: certificaat; justify-self: start; margin: 0; width: 297mm; max-width: none; height: 209mm; aspect-ratio: auto; border: 0; border-radius: 0; }
+}

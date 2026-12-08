@@ -9,6 +9,7 @@ Bron: het V&V-design system (https://claude.ai/artifact/9XNHBtvUztRjwhvEoDXKbp).
 - **Tinten:** statussen en meldingen gebruiken een merkkleur gemengd met wit (`color-mix`), afgeleid van de tokens.
 - **Geen schaduwen en geen verlopen:** diepte komt uit kleurvlakken (witte kaarten op `--surface-subtle`). Zwevende onderdelen (menu, kopbalk, actiebalk, onderbalk) staan los van de rand en vallen op door contrast; de kopbalk is licht doorschijnend met vervaging.
 - **Omslagen zonder foto's:** een item krijgt een kleurvlak in merkkleur met een groot woord (de eerste competentie). De kleur volgt het type: donkerblauw voor trainingen, petrolblauw voor events, turquoise voor e-learnings en lichte tinten voor leerlijnen en kennisbronnen.
+- **Bewijzen:** een diploma, certificaat of deelnamebewijs is een wit blad (A4 liggend) met een donkerblauwe band, het merk als tekst, de soort als groot woord en één turquoise pilaarvorm. Geen sierranden, zegels of handtekeningen.
 - **Typografie:** alle tekst in IBM Plex Sans. Blacker Pro Display wordt in de applicatie niet gebruikt (alleen marketing en PowerPoint-titels).
 - **Pilaarvorm als echo:** knoppen, tabs, statuslabels, voortgangsbalken en het actieve menu-item zijn pill-vormig, altijd even dik en alleen in de lengte variërend.
 - **Opsommingen** met ronde bullets. Je/jij-vorm, actieve knopteksten, geen emoji.

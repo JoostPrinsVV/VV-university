@@ -14,6 +14,7 @@ const SOORT: Record<Notificatiesoort, { naam: string; toon: Toon }> = {
   feedback: { naam: 'Feedback', toon: 'info' },
   sessie: { naam: 'Sessie', toon: 'info' },
   studie: { naam: 'Studie', toon: 'let-op' },
+  certificaat: { naam: 'Certificaat', toon: 'goed' },
 };
 
 /** Meldingencentrum: herinneringen, escalaties en signalen voor de gekozen persona (TW-03, PC-08, SM-09). */

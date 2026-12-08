@@ -1,3 +1,4 @@
+import { maakCertificaatnummer, MET_BEWIJS } from '../lib/certificaat';
 import { personen, s } from './basis';
 import type {
   Aanvraag, Catalogusitem, Evaluatie, Inschrijving, Interesse, Itemmetadata, Itemtype, Kennistoets, Leerlijnstap, Leerrecord,
@@ -277,6 +278,7 @@ export const aanvragen: Aanvraag[] = [
 let lrTeller = 0;
 const record = (persoonId: string, itemId: string, datum: string, extra: Partial<Leerrecord> = {}): Leerrecord => {
   const bron = catalogus.find((c) => c.id === itemId)!;
+  const metBewijs = MET_BEWIJS.includes(bron.type);
   return {
     ...s(`lr-${++lrTeller}`),
     persoonId,
@@ -284,26 +286,32 @@ const record = (persoonId: string, itemId: string, datum: string, extra: Partial
     bronId: itemId,
     titel: bron.titel.replace('2027', '2026'),
     datum,
-    duur: bron.metadata.duurUren,
+    // Een leerlijn telt als mijlpaal; de uren zitten al in de stappen.
+    duur: bron.type === 'leerlijn' ? 0 : bron.metadata.duurUren,
     peRelevant: bron.peRelevant,
     leerdoelId: null,
-    bewijsDocument: `deelnamebewijs-${itemId}.pdf`,
+    bewijsDocument: metBewijs ? `${bron.type === 'leerlijn' ? 'diploma' : bron.toets ? 'certificaat' : 'deelnamebewijs'}-${itemId}.pdf` : null,
+    certificaatnummer: metBewijs ? maakCertificaatnummer(lrTeller, datum, persoonId, itemId) : null,
+    score: bron.toets ? 80 : null,
     ...extra,
   };
 };
 
 export const leerrecords: Leerrecord[] = [
-  record('p-sanne', 'c-wwft', '2025-12-21'),
+  record('p-sanne', 'c-wwft', '2025-12-21', { score: 100 }),
   record('p-sanne', 'c-security', '2026-03-12'),
   record('p-sanne', 'c-avg', '2026-03-14'),
+  // Met de drie verplichte e-learnings is de leerlijn Onboarding V&V afgerond: dat geeft een diploma.
+  record('p-sanne', 'c-onb', '2026-03-14'),
   record('p-sanne', 'c-dataviz', '2026-10-12', { leerdoelId: 'ld-sanne-data' }),
   record('p-sanne', 'c-controle', '2026-11-18'),
   record('p-mark', 'c-wwft', '2026-02-10'),
   record('p-mark', 'c-security', '2026-03-02'),
   record('p-mark', 'c-avg', '2026-03-02'),
+  record('p-mark', 'c-onb', '2026-03-02'),
   record('p-mark', 'c-pkh', '2026-05-20', { leerdoelId: 'ld-mark-pe' }),
   record('p-mark', 'c-feedback', '2026-09-08', { leerdoelId: 'ld-mark-coachen' }),
-  { ...s('lr-mark-extern'), persoonId: 'p-mark', bronType: 'extern', bronId: null, titel: 'NBA-cursus Actualiteiten verslaggeving', datum: '2026-10-06', duur: 6, peRelevant: true, leerdoelId: 'ld-mark-pe', bewijsDocument: 'certificaat-nba-actualiteiten.pdf' },
+  { ...s('lr-mark-extern'), persoonId: 'p-mark', bronType: 'extern', bronId: null, titel: 'NBA-cursus Actualiteiten verslaggeving', datum: '2026-10-06', duur: 6, peRelevant: true, leerdoelId: 'ld-mark-pe', bewijsDocument: 'certificaat-nba-actualiteiten.pdf', certificaatnummer: null, score: null },
   record('p-thijs', 'c-controle', '2026-11-18'),
   record('p-emma', 'c-controle', '2026-11-18'),
   record('p-emma', 'c-wwft', '2026-11-24'),

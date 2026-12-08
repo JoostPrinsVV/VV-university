@@ -6,6 +6,7 @@ import type { Leerdoel } from '../../data';
 import { fmtDatum, NU } from '../../lib/datum';
 import { bewaarDoel, nieuwId } from '../../state/acties';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, heeftAfgerond, itemVan, matchendeItems } from '../../state/selectors';
+import { certificaatPad, heeftBewijs } from '../../state/certificaten';
 import { useApp } from '../../state/store';
 
 export function S03DoelBewerken() {
@@ -186,7 +187,10 @@ export function S03DoelBewerken() {
               {bewijs.map((r) => (
                 <li key={r.id}>
                   <span>{r.titel}</span>
-                  <span className="klein gedempt">{fmtDatum(r.datum)} · {r.bewijsDocument}</span>
+                  <span className="klein gedempt">
+                    {fmtDatum(r.datum)}
+                    {heeftBewijs(r) && <> · <Link to={certificaatPad(r.id)}>Bekijk het bewijs</Link></>}
+                  </span>
                 </li>
               ))}
             </ul>

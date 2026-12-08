@@ -4,6 +4,7 @@ import type {
   Catalogusitem, Db, Factuur, Gesprekstype, Id, Inschrijving, Leerdoel, Rol, ScopeType, Sessie, Stempel, Studie,
   Studievak, Toewijzing, Toewijzingsregel,
 } from '../data';
+import { maakCertificaatnummer, MET_BEWIJS, volgnummerVan } from '../lib/certificaat';
 import { fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
 import { notificeer, verwerkGebeurtenis } from './automatisering';
 import { bezetting, heeftAfgerond, naamVan, studieActueel } from './selectors';
@@ -72,17 +73,26 @@ export function zetAanwezigheid(db: Db, inschrijvingId: Id, aanwezig: boolean, a
 }
 
 /** Legt een afronding vast: leerrecord, voortgang op het gekoppelde leerdoel en de toewijzing (LO-16, LO-18, LO-19). */
-export function registreerAfronding(db: Db, persoonId: Id, itemId: Id) {
+export function registreerAfronding(db: Db, persoonId: Id, itemId: Id, score: number | null = null) {
   const item = db.catalogus.find((c) => c.id === itemId);
   if (!item) return;
   const cyclusIds = db.cycli.filter((c) => c.persoonId === persoonId).sort((a, b) => b.jaar - a.jaar).map((c) => c.id);
   const doel = cyclusIds.map((id) => db.leerdoelen.find((d) => d.cyclusId === id && d.itemIds.includes(itemId))).find(Boolean);
+  // Het bewijs: een diploma voor een leerlijn, een certificaat na een toets en anders een deelnamebewijs (LO-17).
+  const metBewijs = MET_BEWIJS.includes(item.type);
+  const volgnummer = Math.max(0, ...db.leerrecords.map((r) => volgnummerVan(r.certificaatnummer))) + 1;
+  const soort = item.type === 'leerlijn' ? 'diploma' : item.toets ? 'certificaat' : 'deelnamebewijs';
+  const recordId = nieuwId('lr');
   db.leerrecords.push({
-    ...stempel(nieuwId('lr'), persoonId),
+    ...stempel(recordId, persoonId),
     // Een leerlijn telt als mijlpaal; de uren zitten al in de stappen.
     persoonId, bronType: 'item', bronId: itemId, titel: item.titel, datum: VANDAAG, duur: item.type === 'leerlijn' ? 0 : item.metadata.duurUren,
-    peRelevant: item.peRelevant, leerdoelId: doel?.id ?? null, bewijsDocument: `deelnamebewijs-${itemId}.pdf`,
+    peRelevant: item.peRelevant, leerdoelId: doel?.id ?? null,
+    bewijsDocument: metBewijs ? `${soort}-${itemId}.pdf` : null,
+    certificaatnummer: metBewijs ? maakCertificaatnummer(volgnummer, VANDAAG, persoonId, itemId) : null,
+    score: item.toets ? score : null,
   });
+  if (metBewijs) notificeer(db, persoonId, 'certificaat', `Je ${soort} voor ${item.titel} staat klaar.`, `/leerdossier/certificaat/${recordId}`);
   for (const t of db.toewijzingen.filter((x) => x.persoonId === persoonId && x.itemId === itemId && x.status !== 'afgerond')) {
     t.status = 'afgerond';
     t.herhaalOp = item.geldigheidMaanden ? plusDagen(VANDAAG, Math.round(item.geldigheidMaanden * 30.44)) : null;
@@ -386,6 +396,7 @@ export function uploadCertificaat(db: Db, persoonId: Id, titel: string, datum: s
   db.leerrecords.push({
     ...stempel(nieuwId('lr'), persoonId), persoonId, bronType: 'extern', bronId: null, titel, datum, duur, peRelevant, leerdoelId,
     bewijsDocument: `certificaat-${titel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`,
+    certificaatnummer: null, score: null,
   });
 }
 

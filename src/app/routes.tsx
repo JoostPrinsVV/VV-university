@@ -11,6 +11,7 @@ import { B09Interesselijsten } from '../screens/beheer/B09Interesselijsten';
 import { B10Instellingen } from '../screens/beheer/B10Instellingen';
 import { E01Sessieportaal } from '../screens/extern/E01Sessieportaal';
 import { E02PreOnboarding } from '../screens/extern/E02PreOnboarding';
+import { E03Controle } from '../screens/extern/E03Controle';
 import { S14Teamoverzicht } from '../screens/mijn-team/S14Teamoverzicht';
 import { S15Teamlid } from '../screens/mijn-team/S15Teamlid';
 import { S16Toewijzen } from '../screens/mijn-team/S16Toewijzen';
@@ -27,6 +28,7 @@ import { S10CheckIn } from '../screens/mijn-university/S10CheckIn';
 import { S11Leerdossier } from '../screens/mijn-university/S11Leerdossier';
 import { S12Studies } from '../screens/mijn-university/S12Studies';
 import { S13StudieRegistreren } from '../screens/mijn-university/S13StudieRegistreren';
+import { S17Certificaat } from '../screens/mijn-university/S17Certificaat';
 import { DEMO_ROLLEN, useApp } from '../state/store';
 import { AppShell } from './AppShell';
 
@@ -42,6 +44,10 @@ export function AppRoutes() {
   const k = `${rol}-${ik.id}`;
   return (
     <Routes>
+      {/* Controlepagina voor derden: buiten de applicatie, zonder menu of inlog. */}
+      <Route path="controleer" element={<E03Controle />} />
+      <Route path="controleer/:nummer" element={<E03Controle />} />
+
       <Route element={<AppShell />}>
         <Route index element={<NaarStart />} />
 
@@ -58,6 +64,7 @@ export function AppRoutes() {
         <Route path="check-in" element={<S10CheckIn key={k} />} />
         <Route path="check-in/:sessieId" element={<S10CheckIn key={k} />} />
         <Route path="leerdossier" element={<S11Leerdossier key={k} />} />
+        <Route path="leerdossier/certificaat/:id" element={<S17Certificaat key={k} />} />
         <Route path="studies" element={<S12Studies key={k} />} />
         <Route path="studies/nieuw" element={<S13StudieRegistreren key={k} />} />
 

@@ -39,7 +39,7 @@ De rolwisselaar in de kopbalk wisselt van rol én van persona. Het menu past zic
 
 ## De drie demoflows
 
-1. **Sanne (Medewerker):** Mijn ontwikkeling → open het doel "Bevindingen helder presenteren aan de klant" → vul de SMART-omschrijving in, koppel "Communicatie en presenteren" en stuur ter akkoord → Ontdekken → open de training en schrijf je in voor de sessie van vandaag → Check in → scan de QR-code (simulatie) → vul de evaluatie in → de voortgang op het doel staat op 1 van 1.
+1. **Sanne (Medewerker):** Mijn ontwikkeling → open het doel "Bevindingen helder presenteren aan de klant" → vul de SMART-omschrijving in, koppel "Communicatie en presenteren" en stuur ter akkoord → Ontdekken → open de training en schrijf je in voor de sessie van vandaag → Check in → scan de QR-code (simulatie) → vul de evaluatie in → de voortgang op het doel staat op 1 van 1 → Bekijk je deelnamebewijs.
 2. **Mark (Leidinggevende):** Teamoverzicht toont twee teamleden die te laat zijn (Daan Mulder, Ruben Kok) → Wijs toe bij Daan → kies een item en wijs toe → Plan gesprek bij Daan → het signaal "Startgesprek niet gepland" verdwijnt. Op het scherm van Sanne (S15) geeft Mark akkoord op het doel uit flow 1.
 3. **Fatima (HR / L&O):** Toewijzingsregels → Maak een regel → het voorbeeld toont direct hoeveel personen eronder vallen → Activeer de regel. Daarna Studies en facturen → Geef vrij met override bij een aangehouden factuur → vul een reden in → de override staat in de audit trail.
 
@@ -65,6 +65,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | S14 | Teamoverzicht | `/team` | `S14Teamoverzicht.tsx` | PC-08, SM-09, RR-01, TW-03, LO-22 |
 | S15 | Teamlid | `/team/:persoonId` | `S15Teamlid.tsx` | PC-03, PC-08, SM-09, RR-01 |
 | S16 | Toewijzen | `/toewijzen` | `S16Toewijzen.tsx` | TW-01, TW-02, TW-03 |
+| S17 | Certificaat (aanvulling) | `/leerdossier/certificaat/:id` | `S17Certificaat.tsx` | LO-03, LO-16, LO-17, LO-19, LO-20 |
 | B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
 | B02 | Catalogusbeheer | `/beheer/catalogus` | `B02Catalogusbeheer.tsx` | LO-01 t/m LO-07 |
 | B03 | Events en sessies | `/beheer/events` | `B03Events.tsx` | LO-08 t/m LO-15 |
@@ -77,6 +78,9 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, PC-01, TW-03, LO-19, RR-06, NF-09 |
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
+| E03 | Bewijs controleren (aanvulling) | `/controleer`, `/controleer/:nummer` | `E03Controle.tsx` | geen eis in het ontwerp |
+
+S17 en E03 staan niet in het schermoverzicht van het ontwerpdocument. Ze zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -122,12 +126,24 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 - **Meldingen:** de knop Meldingen in de kopbalk toont herinneringen, escalaties, toewijzingen, akkoorden, feedbackverzoeken en studiesignalen van de gekozen persona.
 - **Wachtlijst:** bij een afmelding schuift de eerste op de wachtlijst door en krijgt een melding; docent en secretariaat horen van de afmelding.
 - **Leerlijn:** een leerlijn is afgerond zodra het afrondingscriterium is gehaald.
+- **Bewijzen:** bij elke afronding van een training, event, e-learning, bundel of leerlijn geeft het platform een bewijs uit met een eigen nummer, en krijgt de medewerker een melding. Zie hieronder.
+
+## Diploma's, certificaten en deelnamebewijzen
+
+- **Drie soorten:** een **diploma** voor een afgeronde leerlijn (met de afgeronde onderdelen), een **certificaat** na een kennistoets (met het resultaat) en een **deelnamebewijs** voor de rest. Een video, document of kennisbankartikel geeft alleen een regel in het dossier.
+- **Waar:** het leerdossier (S11) toont ze als galerij, met wat verloopt vooraan. De itempagina, de leerlijn, de check-in, het doel en het scherm van een teamlid linken naar het bewijs.
+- **Het blad (S17):** A4 liggend in huisstijl. Met "Druk af of bewaar als pdf" druk je alleen het blad af. Mentor, leidinggevende en HR kunnen een bewijs van hun medewerkers openen.
+- **Geldigheid:** een bewijs volgt de geldigheidsduur van het item. Het is geldig, verloopt binnenkort (30 dagen), is verlopen of is vervangen door een nieuwer bewijs.
+- **Controleren (E03):** elk bewijs heeft een nummer met een controlecode, bijvoorbeeld `VVU-2026-0004-LRXB`. Op `/#/controleer` ziet een derde zonder inlog of het bewijs echt en geldig is. Die ziet alleen de naam, het aanbod, de datum en de geldigheid.
+- **Externe certificaten:** een eigen upload staat in dezelfde galerij, zonder nummer en zonder controle.
+- **Afgeleid, niet opgeslagen:** een bewijs is geen eigen entiteit maar volgt uit het leerrecord (`src/state/certificaten.ts`).
 
 ## Wat is gesimuleerd
 
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
 - **AI-functies:** gelabeld als "AI-suggestie" (aanbod bij een doel in S03, pdf-extractie in B07). Er draait geen model.
 - **QR-check-in, bestandsuploads en het afronden van online content:** een knop bootst de terugkoppeling na.
+- **Bewijzen:** de pdf maak je met de afdrukfunctie van de browser; er wordt geen bestand opgeslagen. De controlecode wordt in de mock-up berekend uit de inhoud; in productie is dat een willekeurige code. Delen op LinkedIn toont alleen een melding. De controlepagina leest de data uit de browser: bewijzen uit de dummydata vind je overal, een bewijs dat je in de demo zelf haalt alleen in dezelfde browser.
 - **Rapportages (B01, B08):** losse geaggregeerde dummycijfers op organisatieniveau, niet berekend uit de persona's.
 - **Indiensttreding (B06):** een knop simuleert het AFAS-signaal: het zakelijke account wordt aan hetzelfde dossier gekoppeld en de onboarding wordt toegewezen.
 
@@ -148,6 +164,7 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Leerdoel | `itemIds`, `benodigdAantal`, `opmerkingLeidinggevende` | Koppeling met catalogusitems, telbaar afrondingscriterium, terugsturen met opmerking |
 | Catalogusitem | `discipline`, `alleenGroepId`, `evaluatieVerplicht`, `goedkeuringNodig`, `afrondingAantal` | Scope per discipline, groepsgebonden aanbod, LO-12, LO-22, LO-03 |
 | Leerrecord | `titel` | Externe certificaten hebben geen catalogusitem |
+| Leerrecord | `certificaatnummer`, `score` | Nummer van het uitgegeven bewijs en het toetsresultaat (LO-17, LO-20) |
 | Gesprek | `voorbereiding` | Voorbereidingsformulier (PC-04) |
 | Toewijzing | `bericht` | Bericht bij toewijzen (TW-02) |
 | Studie | `kostenPerJaar` | SM-01 |
@@ -171,4 +188,7 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 10. **Kleine groepen (RR-02):** hoe werkt de ondergrens van vijf personen voor een vestigingsleider of disciplineverantwoordelijke met een klein team?
 11. **Scope disciplineverantwoordelijke:** mag Lisa ook organisatiebreed aanbod toewijzen binnen haar discipline, zoals nu?
 12. **Huisstijl:** neem de ronde afwerking voor applicaties op in het design system, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
-13. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+13. **Ondertekening van een bewijs:** het blad noemt nu de eigenaar van het aanbod. Wie tekent een diploma of certificaat, en hoort er een handtekening of functie bij?
+14. **Controle door derden:** de controlepagina toont naam, aanbod, datum en geldigheid aan iedereen met het nummer. Is dat akkoord onder de AVG, of moet de medewerker het delen eerst aanzetten?
+15. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
+16. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

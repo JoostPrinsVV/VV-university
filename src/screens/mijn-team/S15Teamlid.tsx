@@ -8,6 +8,7 @@ import {
   actieveCyclus, competentieNaam, compliance, doelToon, doelVoortgang, faseLabel, functieNaam, itemVan, naamVan, pogingLabel, studieSignalen,
   teamVan, termijnLabel, termijnstatus, termijnToon, toewijzingenVan,
 } from '../../state/selectors';
+import { certificaatPad, heeftBewijs } from '../../state/certificaten';
 import { useApp } from '../../state/store';
 import { GESPREKSNAAM } from '../mijn-university/S05Gesprekken';
 
@@ -141,7 +142,10 @@ export function S15Teamlid() {
           {records.slice(0, 6).map((r) => (
             <li key={r.id}>
               <span>{r.titel}</span>
-              <span className="klein gedempt">{fmtDatum(r.datum)} · {r.duur} uur</span>
+              <span className="klein gedempt">
+                {fmtDatum(r.datum)} · {r.duur} uur
+                {heeftBewijs(r) && <> · <Link to={certificaatPad(r.id)}>Bekijk het bewijs</Link></>}
+              </span>
             </li>
           ))}
         </ul>

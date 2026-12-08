@@ -211,7 +211,7 @@ export interface Aanvraag extends Stempel {
   opmerking: string;
 }
 
-export type Notificatiesoort = 'herinnering' | 'escalatie' | 'toewijzing' | 'akkoord' | 'feedback' | 'sessie' | 'studie';
+export type Notificatiesoort = 'herinnering' | 'escalatie' | 'toewijzing' | 'akkoord' | 'feedback' | 'sessie' | 'studie' | 'certificaat';
 
 /** Melding in het platform; in productie ook via Teams en e-mail (TW-03, PC-08). */
 export interface Notificatie extends Stempel {
@@ -326,6 +326,10 @@ export interface Leerrecord extends Stempel {
   peRelevant: boolean;
   leerdoelId: Id | null;
   bewijsDocument: string | null;
+  /** Nummer van het bewijs dat V&V University uitgeeft; null bij een externe upload of een item zonder bewijs (LO-17). */
+  certificaatnummer: string | null;
+  /** Resultaat van de kennistoets in procenten, als het item een toets heeft (LO-20). */
+  score: number | null;
 }
 
 export type Studiestatus =

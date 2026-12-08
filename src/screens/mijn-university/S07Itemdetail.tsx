@@ -8,6 +8,7 @@ import { registreerAfronding, schrijfIn, vraagAkkoord, wisselInteresse, wisselKo
 import {
   actieveCyclus, afrondstatus, bezetting, competentieNaam, inschrijfToon, inschrijvingVan, itemVan, naamVan, sessieToon, wachtlijst, zichtbareItems,
 } from '../../state/selectors';
+import { certificaatPad, laatsteBewijs } from '../../state/certificaten';
 import { useApp } from '../../state/store';
 
 export function S07Itemdetail() {
@@ -40,6 +41,7 @@ export function S07Itemdetail() {
   const aanvraag = db.aanvragen.filter((a) => a.itemId === item.id && a.persoonId === ik.id).at(-1);
   const magInschrijven = !item.goedkeuringNodig || aanvraag?.status === 'akkoord';
   const toets = item.toets;
+  const bewijs = laatsteBewijs(db, ik.id, item.id);
 
   /** Kennistoets nakijken; bij een voldoende volgt de afronding (LO-20). */
   const leverToetsIn = () => {
@@ -49,9 +51,9 @@ export function S07Itemdetail() {
     const geslaagd = pct >= toets.normPct;
     setUitslag({ pct, geslaagd });
     if (geslaagd) {
-      muteer((d) => registreerAfronding(d, ik.id, item.id));
+      muteer((d) => registreerAfronding(d, ik.id, item.id, pct));
       setGestart(false);
-      meld(`Geslaagd met ${pct}%. Het item staat in je leerdossier.`);
+      meld(`Geslaagd met ${pct}%. Je certificaat staat klaar.`);
     }
   };
 
@@ -70,7 +72,14 @@ export function S07Itemdetail() {
       intro={m.omschrijving}
       eisen="LO-01, LO-06, LO-08, LO-09, LO-18, LO-20, LO-22"
       boven={<Omslag item={item} groot />}
-      acties={klaar && <Status toon={klaar.toon}>{klaar.label}</Status>}
+      acties={
+        (klaar || bewijs) && (
+          <>
+            {klaar && <Status toon={klaar.toon}>{klaar.label}</Status>}
+            {bewijs && <Button appearance="outline" onClick={() => navigate(certificaatPad(bewijs.id))}>Bekijk je bewijs</Button>}
+          </>
+        )
+      }
     >
       <div className="raster raster--zij">
         <div className="stapel">
@@ -188,7 +197,7 @@ export function S07Itemdetail() {
                     onClick={() => {
                       muteer((d) => registreerAfronding(d, ik.id, item.id));
                       setGestart(false);
-                      meld('Afgerond. Het item staat in je leerdossier.');
+                      meld(item.type === 'e-learning' || item.type === 'bundel' ? 'Afgerond. Je deelnamebewijs staat klaar.' : 'Afgerond. Het item staat in je leerdossier.');
                     }}
                   >
                     Rond af (simulatie van de terugkoppeling)
