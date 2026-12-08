@@ -60,6 +60,9 @@ export function AppShell() {
   const items = menu.flatMap((g) => g.items);
   const paden = items.map((i) => i.pad);
   const actief = paden.filter((p) => pathname === p || pathname.startsWith(`${p}/`)).sort((a, b) => b.length - a.length)[0];
+  // Zit je op een subpagina, dan licht het hoofditem erboven op en krijgt de subpagina een omlijning.
+  const actiefItem = items.find((i) => i.pad === actief);
+  const hoofdVanActief = actiefItem?.sub ? items.slice(0, items.indexOf(actiefItem)).reverse().find((i) => !i.sub)?.pad : undefined;
   const snel = ONDERBALK.flatMap((pad) => items.filter((i) => i.pad === pad)).slice(0, 3);
 
   return (
@@ -80,16 +83,15 @@ export function AppShell() {
                   </button>
                   <div className={`vouw${open ? '' : ' vouw--dicht'}`}>
                     <div className="zijmenu__links">
-                      {groep.items.map((item) => (
-                        <NavLink
-                          key={item.id}
-                          to={item.pad}
-                          className={`${item.sub ? 'sub' : ''}${actief === item.pad ? ' actief' : ''}`}
-                          aria-current={actief === item.pad ? 'page' : undefined}
-                        >
-                          {item.label}
-                        </NavLink>
-                      ))}
+                      {groep.items.map((item) => {
+                        const hier = actief === item.pad;
+                        const klasse = [item.sub ? 'sub' : '', hier && item.sub ? 'actief-sub' : '', (hier && !item.sub) || hoofdVanActief === item.pad ? 'actief' : ''];
+                        return (
+                          <NavLink key={item.id} to={item.pad} className={klasse.filter(Boolean).join(' ')} aria-current={hier ? 'page' : undefined}>
+                            {item.label}
+                          </NavLink>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

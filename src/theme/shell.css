@@ -44,6 +44,12 @@
 .zijmenu a:not(.woordmerk):hover { background: var(--menu-hover); padding-left: var(--space-6); }
 .zijmenu a.actief, .zijmenu a.actief:hover { background: var(--accent); color: var(--on-accent); font-weight: 700; padding-left: var(--space-4); }
 .zijmenu a.sub { margin-left: var(--space-4); font-size: 14px; }
+/* Subpagina waar je nu bent: omlijnd; het hoofditem erboven is turquoise */
+.zijmenu a.actief-sub, .zijmenu a.actief-sub:hover {
+  outline: 2px solid var(--accent); outline-offset: -2px;
+  background: transparent; font-weight: 700; padding-left: var(--space-4);
+}
+.zijmenu a.actief-sub:focus-visible { outline-color: var(--ink-inverse); }
 .zijmenu a:focus-visible, .zijmenu button:focus-visible { outline-color: var(--ink-inverse); border-radius: var(--radius-pill); }
 .zijmenu__ik {
   display: flex; align-items: center; gap: var(--space-3);
