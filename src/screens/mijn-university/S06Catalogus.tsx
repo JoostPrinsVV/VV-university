@@ -4,7 +4,7 @@ import { Button, Checkbox, Field, Input, Select, Tab, TabList } from '@fluentui/
 import { Label, Leeg, Pagina, Status } from '../../components/ui';
 import type { Catalogusitem, Itemtype } from '../../data';
 import { wisselInteresse } from '../../state/acties';
-import { competentieNaam, heeftAfgerond, zichtbareItems } from '../../state/selectors';
+import { afrondstatus, competentieNaam, zichtbareItems } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
 const TABS: { id: string; label: string; types: Itemtype[] }[] = [
@@ -94,7 +94,7 @@ export function S06Catalogus() {
 
       <div className="raster raster--3">
         {items.map((c) => {
-          const klaar = heeftAfgerond(db, ik.id, c.id);
+          const klaar = afrondstatus(db, ik.id, c.id);
           const sessies = db.sessies.filter((x) => x.itemId === c.id && x.status !== 'geannuleerd').length;
           const interesse = db.interesses.some((x) => x.itemId === c.id && x.persoonId === ik.id);
           const zonderData = c.type === 'training' && sessies === 0;
@@ -111,7 +111,7 @@ export function S06Catalogus() {
                 {c.competentieIds.map((k) => competentieNaam(db, k)).join(', ') || 'Algemeen'} · {c.metadata.duurUren} uur · {c.bron}
               </span>
               <div className="rij rij--tussen">
-                {klaar ? <Status toon="goed">Afgerond</Status> : zonderData ? <Status toon="neutraal">Nog geen data gepland</Status> : <span />}
+                {klaar ? <Status toon={klaar.toon}>{klaar.label}</Status> : zonderData ? <Status toon="neutraal">Nog geen data gepland</Status> : <span />}
                 {zonderData && (
                   <Button
                     size="small"

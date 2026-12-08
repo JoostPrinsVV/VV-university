@@ -5,7 +5,7 @@ import { Kaart, Label, Leeg, Pagina, Status } from '../../components/ui';
 import { fmtEuro, fmtMoment, isVandaag } from '../../lib/datum';
 import { registreerAfronding, schrijfIn, wisselInteresse, wisselKoppeling } from '../../state/acties';
 import {
-  actieveCyclus, bezetting, competentieNaam, heeftAfgerond, inschrijfToon, inschrijvingVan, itemVan, naamVan, sessieToon, wachtlijst, zichtbareItems,
+  actieveCyclus, afrondstatus, bezetting, competentieNaam, inschrijfToon, inschrijvingVan, itemVan, naamVan, sessieToon, wachtlijst, zichtbareItems,
 } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -26,7 +26,7 @@ export function S07Itemdetail() {
 
   const sessies = db.sessies.filter((x) => x.itemId === item.id).sort((a, b) => a.start.localeCompare(b.start));
   const metSessies = item.type === 'training' || item.type === 'event';
-  const klaar = heeftAfgerond(db, ik.id, item.id);
+  const klaar = afrondstatus(db, ik.id, item.id);
   const cyclus = actieveCyclus(db, ik.id);
   const doelen = cyclus ? db.leerdoelen.filter((d) => d.cyclusId === cyclus.id) : [];
   const interesse = db.interesses.some((x) => x.itemId === item.id && x.persoonId === ik.id);
@@ -51,7 +51,7 @@ export function S07Itemdetail() {
         <>
           <Label>{item.type}</Label>
           {item.verplicht && <Label verplicht>Verplicht</Label>}
-          {klaar && <Status toon="goed">Afgerond</Status>}
+          {klaar && <Status toon={klaar.toon}>{klaar.label}</Status>}
         </>
       }
     >
@@ -130,7 +130,7 @@ export function S07Itemdetail() {
               <p>
                 {item.bron === 'Intern' ? 'Dit item staat in V&V University.' : `Dit item staat bij ${item.bron}. Je start het hier; je voltooiing komt terug in je leerdossier.`}
               </p>
-              {klaar && <Status toon="goed">Je hebt dit item afgerond</Status>}
+              {klaar && <Status toon={klaar.toon}>{klaar.label}</Status>}
               <div className="rij">
                 <Button
                   appearance="primary"

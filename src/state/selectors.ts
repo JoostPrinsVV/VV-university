@@ -1,7 +1,7 @@
 import type {
   Catalogusitem, Cyclus, Db, Doelgroepcriteria, Criterium, Id, Inschrijving, Leerdoel, Persoon, Sessie, Studie, Toewijzing,
 } from '../data';
-import { dagenTot, maandenGeleden, VANDAAG } from '../lib/datum';
+import { dagenTot, fmtDatum, maandenGeleden, plusMaanden, VANDAAG } from '../lib/datum';
 
 export type Toon = 'goed' | 'let-op' | 'te-laat' | 'info' | 'neutraal';
 
@@ -66,6 +66,28 @@ function geldig(db: Db, itemId: Id | null, datum: string): boolean {
   const maanden = itemVan(db, itemId)?.geldigheidMaanden;
   if (!maanden) return true;
   return maandenGeleden(datum) < maanden;
+}
+
+/** Datum waarop de laatste afronding verloopt; null als het item niet verloopt of nooit is afgerond. */
+export function geldigTot(db: Db, persoonId: Id, itemId: Id): string | null {
+  const maanden = itemVan(db, itemId)?.geldigheidMaanden;
+  if (!maanden) return null;
+  const laatste = db.leerrecords
+    .filter((r) => r.persoonId === persoonId && r.bronType === 'item' && r.bronId === itemId)
+    .map((r) => r.datum)
+    .sort()
+    .pop();
+  return laatste ? plusMaanden(laatste, maanden) : null;
+}
+
+/** Status van een afronding, met de verloopdatum bij items met een geldigheidsduur (LO-19). */
+export function afrondstatus(db: Db, persoonId: Id, itemId: Id): { toon: Toon; label: string } | null {
+  if (!heeftAfgerond(db, persoonId, itemId)) return null;
+  const tot = geldigTot(db, persoonId, itemId);
+  if (!tot) return { toon: 'goed', label: 'Afgerond' };
+  return dagenTot(tot) <= 30
+    ? { toon: 'let-op', label: `Afgerond, verloopt op ${fmtDatum(tot)}` }
+    : { toon: 'goed', label: `Afgerond, geldig tot ${fmtDatum(tot)}` };
 }
 
 // ---------- Sessies ----------
