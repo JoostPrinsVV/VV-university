@@ -33,6 +33,8 @@ const ACCOUNT: Record<'privé' | 'zakelijk' | 'extern', string> = {
   extern: 'Extern account',
 };
 
+const TAALNAAM = { nl: 'Nederlands', en: 'English' } as const;
+
 const VELDEN = ['Naam', 'Functie', 'Team', 'Vestiging', 'Werkgever', 'Leidinggevende', 'Datum in dienst', 'PE-plicht', 'Iets anders'];
 
 function scopeTekst(r: Rolbezetting): string {
@@ -263,7 +265,7 @@ export function S18Profiel() {
       {tab === 'meldingen' && (
         <>
           <Kaart titel="Welke meldingen wil je krijgen?" extra={<span className="klein gedempt">{ongelezen} ongelezen</span>}>
-            <p className="gedempt">Kies per soort melding waar je die wilt ontvangen. Herinneringen en te-laatmeldingen horen bij verplichtingen en staan in het platform altijd aan.</p>
+            <p className="gedempt">Kies per soort melding waar je die wilt ontvangen. Alleen meldingen over afspraken en events staan altijd aan, zodat een uitnodiging of wijziging je altijd bereikt.</p>
             <Tabel koppen={['Melding', ...KANALEN.map((k) => k.naam)]}>
               {MELDSOORTEN.map((soort) => {
                 const vast = VERPLICHTE_MELDINGEN.includes(soort.id);
@@ -271,7 +273,7 @@ export function S18Profiel() {
                   <tr key={soort.id}>
                     <td>
                       <div className="stapel stapel--krap">
-                        <span className="rij"><span className="vet">{soort.naam}</span>{vast && <Label>Altijd aan in het platform</Label>}</span>
+                        <span className="rij"><span className="vet">{soort.naam}</span>{vast && <Label>Altijd aan</Label>}</span>
                         <span className="klein gedempt">{soort.uitleg}</span>
                       </div>
                     </td>
@@ -280,7 +282,7 @@ export function S18Profiel() {
                         <Switch
                           aria-label={`${soort.naam} via ${kanaal.naam.toLowerCase()}`}
                           checked={v.meldingen[soort.id][kanaal.id]}
-                          disabled={vast && kanaal.id === 'platform'}
+                          disabled={vast}
                           onChange={(_, d) => zetKanaal(soort.id, kanaal.id, d.checked)}
                         />
                       </td>
@@ -305,8 +307,9 @@ export function S18Profiel() {
         <>
           <Kaart titel="Taal en weergave">
             <div className="raster raster--2">
-              <Field label="Taal van de interface">
-                <Select value={v.taal} onChange={(_, d) => bewaar({ taal: d.value as Voorkeuren['taal'] })}>
+              <Field label="Taal van de interface" hint={intern ? 'Standaard volgt de taal je gegevens in AFAS. Je mag zelf iets anders kiezen.' : undefined}>
+                <Select value={v.taal ?? 'volg'} onChange={(_, d) => bewaar({ taal: d.value === 'volg' ? null : (d.value as 'nl' | 'en') })}>
+                  <option value="volg">{intern ? 'Volg AFAS' : 'Standaard'} ({TAALNAAM[ik.taal]})</option>
                   <option value="nl">Nederlands</option>
                   <option value="en">English</option>
                 </Select>
@@ -318,7 +321,7 @@ export function S18Profiel() {
                 </Select>
               </Field>
             </div>
-            {v.taal === 'en' && <Melding toon="let-op">Je voorkeur is bewaard. De Engelse interface is in de mock-up nog niet beschikbaar (NF-04); je ziet voorlopig Nederlands.</Melding>}
+            {(v.taal ?? ik.taal) === 'en' && <Melding toon="let-op">Je voorkeur is bewaard. De Engelse interface is in de mock-up nog niet beschikbaar (NF-04); je ziet voorlopig Nederlands.</Melding>}
             <Switch
               label="Minder beweging: toon schermen zonder animaties"
               checked={v.minderBeweging}
@@ -340,13 +343,27 @@ export function S18Profiel() {
           </Kaart>
 
           <Kaart titel="Events met lunch" variant="subtiel">
-            <Field label="Dieetwensen of allergieën" hint="Alleen zichtbaar voor de organisatie van een sessie met lunch. Laat het leeg als je geen wensen hebt.">
+            <p className="gedempt">Dit is vrijwillig. Je vult het alleen in als je dat zelf wilt, en je haalt het weg wanneer je wilt.</p>
+            <Field label="Dieetwensen of allergieën" hint="Alleen zichtbaar voor de organisatie van een sessie met lunch.">
               <Input
                 value={dieet}
                 onChange={(_, d) => setDieet(d.value)}
                 onBlur={() => dieet.trim() !== v.dieetwensen && bewaar({ dieetwensen: dieet.trim() })}
               />
             </Field>
+            {v.dieetwensen && (
+              <div>
+                <Button
+                  appearance="outline"
+                  onClick={() => {
+                    setDieet('');
+                    bewaar({ dieetwensen: '' });
+                  }}
+                >
+                  Verwijder je dieetwensen
+                </Button>
+              </div>
+            )}
           </Kaart>
         </>
       )}

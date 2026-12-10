@@ -218,7 +218,8 @@ export type Meldkanaal = 'platform' | 'teams' | 'eMail';
 /** Persoonlijke instellingen: van de medewerker zelf, niet uit AFAS. */
 export interface Voorkeuren extends Stempel {
   persoonId: Id;
-  taal: 'nl' | 'en';
+  /** Eigen taalkeuze; null volgt de taal uit AFAS (Persoon.taal). */
+  taal: 'nl' | 'en' | null;
   /** Per soort melding: via welke kanalen je die krijgt. */
   meldingen: Record<Notificatiesoort, Record<Meldkanaal, boolean>>;
   eMailRitme: 'direct' | 'dagelijks';

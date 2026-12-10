@@ -144,11 +144,13 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 Je opent het scherm (S18) door onderin het menu op je naam te klikken. Het heeft vier tabs.
 
 - **Profiel:** je basisgegevens uit AFAS (alleen-lezen), je accounts, je rollen met scope en je correctieverzoeken. Met "Vraag een correctie aan" gaat een verzoek naar HR; HR meldt het af op het beheerdashboard (B01) en je krijgt bericht.
-- **Meldingen:** per soort melding kies je het kanaal: in het platform, Teams en e-mail. Herinneringen en te-laatmeldingen staan in het platform altijd aan. Zet je een soort uit, dan maakt het platform die melding niet meer voor je aan.
-- **Voorkeuren:** taal, minder beweging, de standaardweergave van de catalogus, je leerinteresses en je dieetwensen. Interesses geven bij Ontdekken een rij "Past bij je interesses"; dieetwensen staan in de deelnemerslijst van een sessie met lunch (B03).
+- **Meldingen:** per soort melding kies je het kanaal: in het platform, Teams en e-mail. Alles is aan te passen, behalve meldingen over agenda-afspraken, gesprekken en events: die staan op elk kanaal aan. Zet je een soort uit, dan maakt het platform die melding niet meer voor je aan.
+- **Voorkeuren:** taal (volgt standaard AFAS, je mag zelf iets anders kiezen), minder beweging, de standaardweergave van de catalogus, je leerinteresses en je dieetwensen (vrijwillig, en zelf weer te verwijderen). Interesses geven bij Ontdekken een rij "Past bij je interesses"; dieetwensen staan in de deelnemerslijst van een sessie met lunch (B03).
 - **Privacy en gegevens:** wie wat van jou ziet (RR-01, RR-02), of derden je bewijzen mogen controleren (E03), een volledige export van je gegevens en de bewaartermijnen.
 
 Instellingen bewaar je direct, zonder knop. Ze staan los van AFAS in de entiteit `Voorkeuren`.
+
+**Besloten (december 2026):** dieetwensen mogen worden vastgelegd als de medewerker dat zelf wil; alle meldingen zijn aanpasbaar behalve die over agenda-afspraken, gesprekken en events; de taal volgt AFAS en is zelf aan te passen.
 
 ## Wat is gesimuleerd
 
@@ -205,8 +207,5 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 12. **Huisstijl:** neem de ronde afwerking voor applicaties op in het design system, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
 13. **Ondertekening van een bewijs:** het blad noemt nu de eigenaar van het aanbod. Wie tekent een diploma of certificaat, en hoort er een handtekening of functie bij?
 14. **Controle door derden:** de controlepagina toont naam, aanbod, datum en geldigheid aan iedereen met het nummer. De medewerker kan dat in zijn instellingen uitzetten; het staat standaard aan. Hoort de standaard onder de AVG aan of uit te staan?
-15. **Dieetwensen:** een dieetwens kan iets zeggen over gezondheid of geloof. Mag het platform dit vastleggen, en wie mag het zien?
-16. **Meldingen uitzetten:** welke meldingen mag een medewerker uitzetten, en welke zijn verplicht? Nu zijn alleen herinneringen en te-laatmeldingen vast.
-17. **Taal:** de taal staat in het datamodel bij Persoon (bron AFAS). Is de taal van de interface een eigen voorkeur, zoals nu, of volgt die AFAS?
-18. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
-19. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+15. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
+16. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

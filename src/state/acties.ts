@@ -1,6 +1,6 @@
 // Alle mutaties op de dummydata. Elke functie past de meegegeven db aan;
 // de store zorgt voor de kopie en het opslaan. Later te vervangen door API-aanroepen.
-import { standaardVoorkeuren, type Voorkeuren } from '../data';
+import { standaardVoorkeuren, VERPLICHTE_MELDINGEN, type Voorkeuren } from '../data';
 import type {
   Catalogusitem, Db, Factuur, Gesprekstype, Id, Inschrijving, Leerdoel, Rol, ScopeType, Sessie, Stempel, Studie,
   Studievak, Toewijzing, Toewijzingsregel,
@@ -421,6 +421,8 @@ export function bewaarVoorkeuren(db: Db, persoonId: Id, wijziging: Partial<Omit<
     db.voorkeuren.push(record);
   }
   Object.assign(record, wijziging, { gewijzigdOp: NU, gewijzigdDoor: persoonId });
+  // Meldingen over afspraken en events blijven op elk kanaal aan.
+  for (const soort of VERPLICHTE_MELDINGEN) record.meldingen[soort] = { platform: true, teams: true, eMail: true };
 }
 
 /** Verzoek om een gegeven uit AFAS te corrigeren; HR krijgt een melding en verwerkt het in AFAS (AVG). */
