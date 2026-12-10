@@ -384,19 +384,19 @@ export function S18Profiel() {
                   <li>
                     <div className="stapel stapel--krap">
                       <span className="vet">Je mentor{cyclus?.mentorId ? `: ${naamVan(db, cyclus.mentorId)}` : ''}</span>
-                      <span className="klein gedempt">Je doelen, voortgang, feedback en leerdossier.</span>
+                      <span className="klein gedempt">Je doelen, voortgang, feedback, leerdossier en bewijzen.</span>
                     </div>
                   </li>
                   <li>
                     <div className="stapel stapel--krap">
                       <span className="vet">Je leidinggevende{ik.leidinggevendeId ? `: ${naamVan(db, ik.leidinggevendeId)}` : ''}</span>
-                      <span className="klein gedempt">Je doelen, voortgang, feedback, leerdossier, verplichte items en de voortgang van je studie.</span>
+                      <span className="klein gedempt">Je doelen, voortgang, feedback, leerdossier, bewijzen, verplichte items en de voortgang van je studie.</span>
                     </div>
                   </li>
                   <li>
                     <div className="stapel stapel--krap">
                       <span className="vet">HR / L&amp;O</span>
-                      <span className="klein gedempt">Je leerdossier, verplichte items, studies en facturen, en de status van je cyclus. Niet de inhoud van je doelen en feedback.</span>
+                      <span className="klein gedempt">Je leerdossier, bewijzen, verplichte items, studies en facturen, en de status van je cyclus. Niet de inhoud van je doelen en feedback.</span>
                     </div>
                   </li>
                   <li>
@@ -415,23 +415,18 @@ export function S18Profiel() {
               )}
               <li>
                 <div className="stapel stapel--krap">
-                  <span className="vet">Collega's</span>
-                  <span className="klein gedempt">Niets. Wie jou feedback geeft, ziet alleen de eigen antwoorden.</span>
+                  <span className="vet">Collega's en derden</span>
+                  <span className="klein gedempt">Niets. Wie jou feedback geeft, ziet alleen de eigen antwoorden. Je bewijzen deel je alleen zelf, als afdruk of pdf.</span>
                 </div>
               </li>
             </ul>
           </Kaart>
 
-          <Kaart titel="Mogen derden je bewijzen controleren?">
-            <Switch
-              label="Laat een werkgever, opdrachtgever of toezichthouder mijn bewijzen controleren met het nummer"
-              checked={v.bewijsDeelbaar}
-              onChange={(_, d) => bewaar({ bewijsDeelbaar: d.checked })}
-            />
-            <p className="klein gedempt">
-              Je hebt {bewijzen.length} {bewijzen.length === 1 ? 'bewijs' : 'bewijzen'} met een nummer. Wie het nummer heeft, ziet op de <Link to="/controleer">controlepagina</Link> alleen je naam, het aanbod, de datum en de geldigheid.
-              {v.bewijsDeelbaar ? '' : ' Nu staat dit uit: de controlepagina meldt dat het bewijs niet wordt gedeeld.'}
+          <Kaart titel="Je bewijzen zijn afgeschermd">
+            <p>
+              Je hebt {bewijzen.length} {bewijzen.length === 1 ? 'bewijs' : 'bewijzen'} in je <Link to="/leerdossier">leerdossier</Link>. Alleen jij, je mentor, je leidinggevende en HR kunnen ze openen.
             </p>
+            <p className="klein gedempt">Er is geen openbare pagina waarop iemand een bewijs kan opzoeken. Wil je een bewijs aan een ander laten zien, dan druk je het zelf af of bewaar je het als pdf.</p>
           </Kaart>
 
           <Kaart titel="Je gegevens" variant="subtiel">

@@ -81,25 +81,12 @@
 .certkaart__titel { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .certkaart__tekst { display: grid; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
 
-/* Controlelink: een regel die je kunt selecteren */
+/* Bestandsnaam van een geüpload bewijs */
 .controlelink {
   display: block; padding: var(--space-3); border-radius: var(--radius-veld); background: var(--surface-subtle);
   font-size: 13px; line-height: 18px; overflow-wrap: anywhere; user-select: all;
 }
 
-/* Controlepagina voor derden: staat buiten de applicatie, zonder menu */
-.controle { min-height: 100vh; display: grid; align-content: start; justify-items: center; gap: var(--space-6); padding: var(--space-8) var(--space-4) var(--space-12); background: var(--surface-subtle); }
-.controle__kolom { width: min(640px, 100%); display: grid; gap: var(--space-6); animation: in-op var(--rustig) var(--ease) backwards; }
-.controle__merk { font-size: 18px; line-height: 26px; font-weight: 700; color: var(--ink); }
-.controle__merk span { font-weight: 400; color: var(--vv-petrolblauw-donker); }
-.controle__vorm { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-.controle__vorm > :first-child { flex: 1 1 260px; }
-.controle__uitslag { display: grid; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-kaart); background: var(--tint-goed); animation: in-op var(--rustig) var(--ease) backwards; }
-.controle__uitslag--let-op { background: var(--tint-let-op); }
-.controle__uitslag--te-laat { background: var(--tint-te-laat); }
-.controle__uitslag--neutraal { background: var(--surface); border: 1px solid var(--line); }
-.controle__oordeel { font-size: 22px; line-height: 30px; font-weight: 700; }
-.controle__demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-blok); border: 1px dashed var(--line); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 
 @media (max-width: 900px) {
   .certblad { border-radius: var(--radius-blok); }

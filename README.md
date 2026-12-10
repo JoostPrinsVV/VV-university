@@ -79,9 +79,8 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, PC-01, TW-03, LO-19, RR-06, NF-09 |
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
-| E03 | Bewijs controleren (aanvulling) | `/controleer`, `/controleer/:nummer` | `E03Controle.tsx` | geen eis in het ontwerp |
 
-S17, S18 en E03 staan niet in het schermoverzicht van het ontwerpdocument. S17 en E03 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen.
+S17 en S18 staan niet in het schermoverzicht van het ontwerpdocument. S17 is toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -133,10 +132,10 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 
 - **Drie soorten:** een **diploma** voor een afgeronde leerlijn (met de afgeronde onderdelen), een **certificaat** na een kennistoets (met het resultaat) en een **deelnamebewijs** voor de rest. Een video, document of kennisbankartikel geeft alleen een regel in het dossier.
 - **Waar:** het leerdossier (S11) toont ze als galerij, met wat verloopt vooraan. De itempagina, de leerlijn, de check-in, het doel en het scherm van een teamlid linken naar het bewijs.
-- **Het blad (S17):** A4 liggend in huisstijl. Met "Druk af of bewaar als pdf" druk je alleen het blad af. Mentor, leidinggevende en HR kunnen een bewijs van hun medewerkers openen.
+- **Het blad (S17):** A4 liggend in huisstijl. Met "Druk af of bewaar als pdf" druk je alleen het blad af.
 - **Geldigheid:** een bewijs volgt de geldigheidsduur van het item. Het is geldig, verloopt binnenkort (30 dagen), is verlopen of is vervangen door een nieuwer bewijs.
-- **Controleren (E03):** elk bewijs heeft een nummer met een controlecode, bijvoorbeeld `VVU-2026-0004-LRXB`. Op `/#/controleer` ziet een derde zonder inlog of het bewijs echt en geldig is. Die ziet alleen de naam, het aanbod, de datum en de geldigheid.
-- **Externe certificaten:** een eigen upload staat in dezelfde galerij, zonder nummer en zonder controle.
+- **Afgeschermd:** een bewijs is alleen zichtbaar voor de medewerker zelf, de mentor, de leidinggevende en HR (besloten december 2026). Collega's en andere beheerrollen krijgen "niet beschikbaar". Er is geen openbare pagina om een bewijs op te zoeken; de medewerker deelt een bewijs zelf als afdruk of pdf. Elk bewijs heeft wel een eigen nummer, bijvoorbeeld `VVU-2026-0004-LRXB`.
+- **Externe certificaten:** een eigen upload staat in dezelfde galerij, zonder nummer.
 - **Afgeleid, niet opgeslagen:** een bewijs is geen eigen entiteit maar volgt uit het leerrecord (`src/state/certificaten.ts`).
 
 ## Profiel en instellingen
@@ -146,7 +145,7 @@ Je opent het scherm (S18) door onderin het menu op je naam te klikken. Het heeft
 - **Profiel:** je basisgegevens uit AFAS (alleen-lezen), je accounts, je rollen met scope en je correctieverzoeken. Met "Vraag een correctie aan" gaat een verzoek naar HR; HR meldt het af op het beheerdashboard (B01) en je krijgt bericht.
 - **Meldingen:** per soort melding kies je het kanaal: in het platform, Teams en e-mail. Alles is aan te passen, behalve meldingen over agenda-afspraken, gesprekken en events: die staan op elk kanaal aan. Zet je een soort uit, dan maakt het platform die melding niet meer voor je aan.
 - **Voorkeuren:** taal (volgt standaard AFAS, je mag zelf iets anders kiezen), minder beweging, de standaardweergave van de catalogus, je leerinteresses en je dieetwensen (vrijwillig, en zelf weer te verwijderen). Interesses geven bij Ontdekken een rij "Past bij je interesses"; dieetwensen staan in de deelnemerslijst van een sessie met lunch (B03).
-- **Privacy en gegevens:** wie wat van jou ziet (RR-01, RR-02), of derden je bewijzen mogen controleren (E03), een volledige export van je gegevens en de bewaartermijnen.
+- **Privacy en gegevens:** wie wat van jou ziet (RR-01, RR-02), dat je bewijzen zijn afgeschermd, een volledige export van je gegevens en de bewaartermijnen.
 
 Instellingen bewaar je direct, zonder knop. Ze staan los van AFAS in de entiteit `Voorkeuren`.
 
@@ -157,7 +156,7 @@ Instellingen bewaar je direct, zonder knop. Ze staan los van AFAS in de entiteit
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
 - **AI-functies:** gelabeld als "AI-suggestie" (aanbod bij een doel in S03, pdf-extractie in B07). Er draait geen model.
 - **QR-check-in, bestandsuploads en het afronden van online content:** een knop bootst de terugkoppeling na.
-- **Bewijzen:** de pdf maak je met de afdrukfunctie van de browser; er wordt geen bestand opgeslagen. De controlecode wordt in de mock-up berekend uit de inhoud; in productie is dat een willekeurige code. Delen op LinkedIn toont alleen een melding. De controlepagina leest de data uit de browser: bewijzen uit de dummydata vind je overal, een bewijs dat je in de demo zelf haalt alleen in dezelfde browser.
+- **Bewijzen:** de pdf maak je met de afdrukfunctie van de browser; er wordt geen bestand opgeslagen. De controlecode in het nummer wordt in de mock-up berekend uit de inhoud; in productie is dat een willekeurige code.
 - **Rapportages (B01, B08):** losse geaggregeerde dummycijfers op organisatieniveau, niet berekend uit de persona's.
 - **Profiel en instellingen:** Teams en e-mail worden niet verstuurd, dus alleen het kanaal "in het platform" heeft effect. De Engelse interface bestaat nog niet; de taalkeuze wordt wel bewaard. Een correctie wordt niet echt in AFAS doorgevoerd.
 - **Indiensttreding (B06):** een knop simuleert het AFAS-signaal: het zakelijke account wordt aan hetzelfde dossier gekoppeld en de onboarding wordt toegewezen.
@@ -188,7 +187,7 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Toewijzingsregel | `naItemId` | Triggerketen: welk item de regel start (TW-07) |
 | Aanvraag | nieuwe entiteit | Akkoord van de leidinggevende per item (LO-22) |
 | Notificatie | nieuwe entiteit | Herinneringen, escalaties en signalen (TW-03, PC-08, SM-09) |
-| Voorkeuren | nieuwe entiteit | Persoonlijke instellingen per medewerker: taal, meldingen per kanaal, weergave, interesses, dieetwensen en het delen van bewijzen |
+| Voorkeuren | nieuwe entiteit | Persoonlijke instellingen per medewerker: taal, meldingen per kanaal, weergave, interesses en dieetwensen |
 | Correctieverzoek | nieuwe entiteit | Verzoek om een gegeven uit AFAS te corrigeren (AVG, correctierecht) |
 
 ## Open vragen uit het bouwen
@@ -206,6 +205,6 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 11. **Scope disciplineverantwoordelijke:** mag Lisa ook organisatiebreed aanbod toewijzen binnen haar discipline, zoals nu?
 12. **Huisstijl:** neem de ronde afwerking voor applicaties op in het design system, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
 13. **Ondertekening van een bewijs:** het blad noemt nu de eigenaar van het aanbod. Wie tekent een diploma of certificaat, en hoort er een handtekening of functie bij?
-14. **Controle door derden:** de controlepagina toont naam, aanbod, datum en geldigheid aan iedereen met het nummer. De medewerker kan dat in zijn instellingen uitzetten; het staat standaard aan. Hoort de standaard onder de AVG aan of uit te staan?
+14. **Echtheid voor derden:** bewijzen zijn afgeschermd en er is geen openbare controle. Hoe toont een medewerker de echtheid aan bij een nieuwe werkgever of toezichthouder: bevestigt HR het nummer op verzoek?
 15. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
 16. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

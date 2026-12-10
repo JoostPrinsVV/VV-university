@@ -11,7 +11,6 @@ import { B09Interesselijsten } from '../screens/beheer/B09Interesselijsten';
 import { B10Instellingen } from '../screens/beheer/B10Instellingen';
 import { E01Sessieportaal } from '../screens/extern/E01Sessieportaal';
 import { E02PreOnboarding } from '../screens/extern/E02PreOnboarding';
-import { E03Controle } from '../screens/extern/E03Controle';
 import { S14Teamoverzicht } from '../screens/mijn-team/S14Teamoverzicht';
 import { S15Teamlid } from '../screens/mijn-team/S15Teamlid';
 import { S16Toewijzen } from '../screens/mijn-team/S16Toewijzen';
@@ -45,10 +44,6 @@ export function AppRoutes() {
   const k = `${rol}-${ik.id}`;
   return (
     <Routes>
-      {/* Controlepagina voor derden: buiten de applicatie, zonder menu of inlog. */}
-      <Route path="controleer" element={<E03Controle />} />
-      <Route path="controleer/:nummer" element={<E03Controle />} />
-
       <Route element={<AppShell />}>
         <Route index element={<NaarStart />} />
 

@@ -27,7 +27,7 @@ function afgerondeStappen(db: Db, cert: Certificaat): string[] {
  * Het bewijs als blad op A4 liggend. Alle maten schalen mee met de breedte van het blad,
  * zodat het scherm, de afdruk en de pdf er hetzelfde uitzien.
  */
-export function Certificaatblad({ db, cert, controleAdres }: { db: Db; cert: Certificaat; controleAdres: string }) {
+export function Certificaatblad({ db, cert }: { db: Db; cert: Certificaat }) {
   const { record, item, soort } = cert;
   const stappen = afgerondeStappen(db, cert);
   const competenties = item?.competentieIds.map((k) => competentieNaam(db, k)) ?? [];
@@ -82,7 +82,6 @@ export function Certificaatblad({ db, cert, controleAdres }: { db: Db; cert: Cer
             <div className="certblad__nummer">
               <span className="certblad__klein">Nummer</span>
               <span className="certblad__code">{record.certificaatnummer}</span>
-              <span className="certblad__klein">Controleer op {controleAdres}</span>
             </div>
           </div>
         </div>

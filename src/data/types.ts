@@ -229,8 +229,6 @@ export interface Voorkeuren extends Stempel {
   interesseIds: Id[];
   /** Voor events met lunch; alleen zichtbaar voor de organisatie van de sessie. */
   dieetwensen: string;
-  /** Mogen derden je bewijzen controleren met het nummer (E03)? */
-  bewijsDeelbaar: boolean;
 }
 
 /** Verzoek om een gegeven uit AFAS te laten corrigeren (AVG, correctierecht). */

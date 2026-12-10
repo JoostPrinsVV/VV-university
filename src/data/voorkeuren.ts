@@ -42,7 +42,6 @@ export function standaardVoorkeuren(persoonId: string): Voorkeuren {
     catalogusWeergave: 'galerij',
     interesseIds: [],
     dieetwensen: '',
-    bewijsDeelbaar: true,
   };
 }
 

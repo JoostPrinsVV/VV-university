@@ -4,7 +4,7 @@ export const MET_BEWIJS = ['training', 'event', 'e-learning', 'bundel', 'leerlij
 const TEKENS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /**
- * Controlecode van vier tekens, zodat een certificaatnummer niet te raden is.
+ * Controlecode van vier tekens, zodat een nummer niet uit een ander nummer is af te leiden.
  * In de mock-up afgeleid van de inhoud; in productie een willekeurige code.
  */
 function controlecode(bron: string): string {
@@ -23,6 +23,3 @@ export function maakCertificaatnummer(volgnummer: number, datum: string, persoon
 
 /** Volgnummer uit een certificaatnummer; 0 als het geen geldig nummer is. */
 export const volgnummerVan = (nummer: string | null): number => Number(nummer?.split('-')[2]) || 0;
-
-/** Maakt invoer van een derde gelijk aan de opgeslagen vorm. */
-export const normaliseerNummer = (invoer: string): string => invoer.trim().toUpperCase().replace(/\s+/g, '');

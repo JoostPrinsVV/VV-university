@@ -1,6 +1,5 @@
 // Certificaten: afgeleid van de leerrecords, zodat er één bron van waarheid blijft (LO-16, LO-17).
 import type { Catalogusitem, Db, Id, Leerrecord, Persoon } from '../data';
-import { normaliseerNummer } from '../lib/certificaat';
 import { dagenTot, fmtDatum, plusMaanden } from '../lib/datum';
 import { itemVan, teamVan, type Toon } from './selectors';
 import type { DemoRol } from './store';
@@ -23,7 +22,6 @@ export interface Certificaat {
 const BINNENKORT = 30;
 
 export const certificaatPad = (recordId: Id): string => `/leerdossier/certificaat/${recordId}`;
-export const controlePad = (nummer: string): string => `/controleer/${nummer}`;
 
 /** Een record heeft een bewijs als V&V University er een uitgaf of als de medewerker er zelf een uploadde. */
 export const heeftBewijs = (record: Leerrecord): boolean => Boolean(record.certificaatnummer) || (record.bronType === 'extern' && Boolean(record.bewijsDocument));
@@ -55,13 +53,6 @@ export function certificatenVan(db: Db, persoonId: Id): Certificaat[] {
     .sort((a, b) => VOLGORDE[a.status] - VOLGORDE[b.status] || b.record.datum.localeCompare(a.record.datum));
 }
 
-/** Zoekt een bewijs op het nummer dat een derde invoert. */
-export function zoekCertificaat(db: Db, invoer: string): Certificaat | undefined {
-  const nummer = normaliseerNummer(invoer);
-  const record = nummer ? db.leerrecords.find((r) => r.certificaatnummer === nummer) : undefined;
-  return record ? certificaatVan(db, record) : undefined;
-}
-
 /** Laatste bewijs van een persoon voor een item, bijvoorbeeld voor de knop op de itempagina. */
 export function laatsteBewijs(db: Db, persoonId: Id, itemId: Id): Leerrecord | undefined {
   return db.leerrecords
@@ -70,12 +61,13 @@ export function laatsteBewijs(db: Db, persoonId: Id, itemId: Id): Leerrecord | u
     .pop();
 }
 
-const BEHEERROLLEN: DemoRol[] = ['hrLo', 'functioneelBeheerder'];
-
-/** Een bewijs is van de medewerker zelf; mentor, leidinggevende en HR kijken mee (RR-01). */
+/**
+ * Bewijzen zijn afgeschermd per medewerker: alleen de medewerker zelf, de mentor,
+ * de leidinggevende en HR zien een bewijs. Er is geen inzage voor collega's of derden.
+ */
 export function magCertificaatZien(db: Db, rol: DemoRol, ik: Persoon, record: Leerrecord): boolean {
   if (record.persoonId === ik.id) return true;
-  if (BEHEERROLLEN.includes(rol)) return true;
+  if (rol === 'hrLo') return true;
   if (rol === 'leidinggevende' || rol === 'mentor') return teamVan(db, ik.id, rol).some((p) => p.id === record.persoonId);
   return false;
 }
