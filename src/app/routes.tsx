@@ -9,6 +9,7 @@ import { B07StudiesFacturen } from '../screens/beheer/B07StudiesFacturen';
 import { B08Rapportages } from '../screens/beheer/B08Rapportages';
 import { B09Interesselijsten } from '../screens/beheer/B09Interesselijsten';
 import { B10Instellingen } from '../screens/beheer/B10Instellingen';
+import { B11Bewijzen } from '../screens/beheer/B11Bewijzen';
 import { E01Sessieportaal } from '../screens/extern/E01Sessieportaal';
 import { E02PreOnboarding } from '../screens/extern/E02PreOnboarding';
 import { S14Teamoverzicht } from '../screens/mijn-team/S14Teamoverzicht';
@@ -83,6 +84,7 @@ export function AppRoutes() {
         <Route path="beheer/rapportages" element={<B08Rapportages key={k} />} />
         <Route path="beheer/interesselijsten" element={<B09Interesselijsten key={k} />} />
         <Route path="beheer/instellingen" element={<B10Instellingen key={k} />} />
+        <Route path="beheer/bewijzen" element={<B11Bewijzen key={k} />} />
 
         {/* Extern */}
         <Route path="extern/sessie" element={<E01Sessieportaal key={k} />} />

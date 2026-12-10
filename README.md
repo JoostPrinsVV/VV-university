@@ -77,10 +77,11 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | B08 | Rapportages | `/beheer/rapportages` | `B08Rapportages.tsx` | RP-01 t/m RP-08, RR-02 |
 | B09 | Interesselijsten | `/beheer/interesselijsten` | `B09Interesselijsten.tsx` | LO-05 |
 | B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, PC-01, TW-03, LO-19, RR-06, NF-09 |
+| B11 | Bewijzen per medewerker (aanvulling) | `/beheer/bewijzen` | `B11Bewijzen.tsx` | LO-16, LO-17, LO-19, RR-01, CO-02 |
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
 
-S17 en S18 staan niet in het schermoverzicht van het ontwerpdocument. S17 is toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen.
+S17, S18 en B11 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -135,6 +136,7 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 - **Het blad (S17):** A4 liggend in huisstijl. Met "Druk af of bewaar als pdf" druk je alleen het blad af.
 - **Geldigheid:** een bewijs volgt de geldigheidsduur van het item. Het is geldig, verloopt binnenkort (30 dagen), is verlopen of is vervangen door een nieuwer bewijs.
 - **Afgeschermd:** een bewijs is alleen zichtbaar voor de medewerker zelf, de mentor, de leidinggevende en HR (besloten december 2026). Collega's en andere beheerrollen krijgen "niet beschikbaar". Er is geen openbare pagina om een bewijs op te zoeken; de medewerker deelt een bewijs zelf als afdruk of pdf. Elk bewijs heeft wel een eigen nummer, bijvoorbeeld `VVU-2026-0004-LRXB`.
+- **Overzicht voor HR (B11):** HR ziet onder Beheer alle bewijzen per medewerker, met wat verloopt vooraan. Zoeken kan op naam, aanbod of nummer; filteren op soort, geldigheid en team. Zo toont HR per medewerker aan wat is afgerond (CO-02). Andere rollen zien dit scherm niet.
 - **Externe certificaten:** een eigen upload staat in dezelfde galerij, zonder nummer.
 - **Afgeleid, niet opgeslagen:** een bewijs is geen eigen entiteit maar volgt uit het leerrecord (`src/state/certificaten.ts`).
 
@@ -205,6 +207,6 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 11. **Scope disciplineverantwoordelijke:** mag Lisa ook organisatiebreed aanbod toewijzen binnen haar discipline, zoals nu?
 12. **Huisstijl:** neem de ronde afwerking voor applicaties op in het design system, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
 13. **Ondertekening van een bewijs:** het blad noemt nu de eigenaar van het aanbod. Wie tekent een diploma of certificaat, en hoort er een handtekening of functie bij?
-14. **Echtheid voor derden:** bewijzen zijn afgeschermd en er is geen openbare controle. Hoe toont een medewerker de echtheid aan bij een nieuwe werkgever of toezichthouder: bevestigt HR het nummer op verzoek?
+14. **Echtheid voor derden:** bewijzen zijn afgeschermd en er is geen openbare controle. HR kan een bewijs op nummer opzoeken (B11). Bevestigt HR op verzoek de echtheid aan een nieuwe werkgever of toezichthouder, en hoe wordt dat vastgelegd?
 15. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
 16. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

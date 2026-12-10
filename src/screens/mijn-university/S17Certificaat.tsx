@@ -30,7 +30,7 @@ export function S17Certificaat() {
   const { item, soort } = cert;
   const eigen = record.persoonId === ik.id;
   const viaTeam = rol === 'leidinggevende' || rol === 'mentor';
-  const terug = eigen ? '/leerdossier' : viaTeam ? `/team/${record.persoonId}` : '/beheer';
+  const terug = eigen ? '/leerdossier' : viaTeam ? `/team/${record.persoonId}` : '/beheer/bewijzen';
   const nummer = record.certificaatnummer;
   const doel = db.leerdoelen.find((d) => d.id === record.leerdoelId);
   const woord = soort.toLowerCase();
@@ -106,7 +106,7 @@ export function S17Certificaat() {
 
       <Zweefbalk tekst={nummer ? `${soort} ${nummer}` : soort}>
         <Button appearance="outline" onClick={() => navigate(terug)}>
-          {eigen ? 'Terug naar je leerdossier' : viaTeam ? 'Terug naar het teamlid' : 'Terug naar het dashboard'}
+          {eigen ? 'Terug naar je leerdossier' : viaTeam ? 'Terug naar het teamlid' : 'Terug naar alle bewijzen'}
         </Button>
         {nummer && <Button className="primair" appearance="primary" onClick={() => window.print()}>Druk af of bewaar als pdf</Button>}
       </Zweefbalk>
