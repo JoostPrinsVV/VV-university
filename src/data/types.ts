@@ -213,6 +213,34 @@ export interface Aanvraag extends Stempel {
 
 export type Notificatiesoort = 'herinnering' | 'escalatie' | 'toewijzing' | 'akkoord' | 'feedback' | 'sessie' | 'studie' | 'certificaat';
 
+export type Meldkanaal = 'platform' | 'teams' | 'eMail';
+
+/** Persoonlijke instellingen: van de medewerker zelf, niet uit AFAS. */
+export interface Voorkeuren extends Stempel {
+  persoonId: Id;
+  taal: 'nl' | 'en';
+  /** Per soort melding: via welke kanalen je die krijgt. */
+  meldingen: Record<Notificatiesoort, Record<Meldkanaal, boolean>>;
+  eMailRitme: 'direct' | 'dagelijks';
+  minderBeweging: boolean;
+  catalogusWeergave: 'galerij' | 'lijst';
+  /** Competenties waarover je aanbevelingen wilt, los van je doelen. */
+  interesseIds: Id[];
+  /** Voor events met lunch; alleen zichtbaar voor de organisatie van de sessie. */
+  dieetwensen: string;
+  /** Mogen derden je bewijzen controleren met het nummer (E03)? */
+  bewijsDeelbaar: boolean;
+}
+
+/** Verzoek om een gegeven uit AFAS te laten corrigeren (AVG, correctierecht). */
+export interface Correctieverzoek extends Stempel {
+  persoonId: Id;
+  veld: string;
+  toelichting: string;
+  status: 'ingediend' | 'verwerkt';
+  datum: string;
+}
+
 /** Melding in het platform; in productie ook via Teams en e-mail (TW-03, PC-08). */
 export interface Notificatie extends Stempel {
   persoonId: Id;
@@ -422,6 +450,8 @@ export interface Db {
   facturen: Factuur[];
   aanvragen: Aanvraag[];
   notificaties: Notificatie[];
+  voorkeuren: Voorkeuren[];
+  correctieverzoeken: Correctieverzoek[];
   auditlog: Auditlog[];
   instellingen: Instellingen;
 }

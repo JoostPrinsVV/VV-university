@@ -159,3 +159,19 @@
   .shell { background: var(--surface); }
   .hoofd { margin-left: 0; }
 }
+
+/* Je naam onderin het menu opent je profiel en instellingen */
+.zijmenu a.zijmenu__ik, .zijmenu a.zijmenu__ik:hover {
+  display: flex; padding: var(--space-3); border-radius: var(--radius-blok); background: var(--menu-hover);
+  font-size: inherit; line-height: inherit;
+}
+.zijmenu a.zijmenu__ik:hover { background: var(--menu-lijn); }
+.zijmenu a.zijmenu__ik:hover .pijl { transform: translateX(2px) rotate(-45deg); }
+.zijmenu__naam { flex: 1; min-width: 0; }
+.zijmenu__ik .pijl { flex: none; margin-right: var(--space-1); opacity: 0.8; transition: transform var(--snel) var(--ease); }
+.zijmenu a.zijmenu__ik--actief, .zijmenu a.zijmenu__ik--actief:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Eigen instelling "minder beweging": hetzelfde effect als de systeeminstelling */
+.shell--rustig *, .shell--rustig *::before, .shell--rustig *::after {
+  animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}

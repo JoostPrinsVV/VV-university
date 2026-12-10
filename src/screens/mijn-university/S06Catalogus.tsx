@@ -6,7 +6,7 @@ import { Carrousel, Kaart, Label, Leeg, Pagina, Status, Zweefbalk } from '../../
 import type { Itemtype } from '../../data';
 import { wisselInteresse } from '../../state/acties';
 import {
-  actieveCyclus, afrondstatus, competentieNaam, heeftAfgerond, itemVan, matchendeItems, openTaken, zichtbareItems,
+  actieveCyclus, afrondstatus, competentieNaam, heeftAfgerond, itemVan, matchendeItems, openTaken, voorkeurenVan, zichtbareItems,
 } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -22,7 +22,8 @@ export function S06Catalogus() {
   const { db, ik, muteer, meld } = useApp();
   const [zoek, setZoek] = useState('');
   const [tab, setTab] = useState('alles');
-  const [weergave, setWeergave] = useState<'galerij' | 'lijst'>('galerij');
+  const voorkeur = voorkeurenVan(db, ik.id);
+  const [weergave, setWeergave] = useState<'galerij' | 'lijst'>(voorkeur.catalogusWeergave);
   const [competentie, setCompetentie] = useState('');
   const [discipline, setDiscipline] = useState('');
   const [taal, setTaal] = useState('');
@@ -64,6 +65,10 @@ export function S06Catalogus() {
     .flatMap((d) => matchendeItems(db, d.competentieId, ik).map((item) => ({ item, reden: `Past bij je doel: ${competentieNaam(db, d.competentieId)}` })))
     .filter((x, i, lijst) => !heeftAfgerond(db, ik.id, x.item.id) && lijst.findIndex((y) => y.item.id === x.item.id) === i);
   const paden = alle.filter((c) => c.type === 'leerlijn' || c.type === 'bundel');
+  // Eigen interesses uit je profiel (S18), los van je doelen.
+  const boeit = voorkeur.interesseIds
+    .flatMap((k) => matchendeItems(db, k, ik).map((item) => ({ item, reden: `Je interesse: ${competentieNaam(db, k)}` })))
+    .filter((x, i, lijst) => !heeftAfgerond(db, ik.id, x.item.id) && !past.some((y) => y.item.id === x.item.id) && lijst.findIndex((y) => y.item.id === x.item.id) === i);
 
   return (
     <Pagina
@@ -94,6 +99,11 @@ export function S06Catalogus() {
           {past.length > 0 && (
             <Carrousel titel="Past bij je doelen">
               {past.map(({ item, reden }) => <ItemKaart key={item.id} item={item} reden={reden} />)}
+            </Carrousel>
+          )}
+          {boeit.length > 0 && (
+            <Carrousel titel="Past bij je interesses" extra={<Link to="/profiel/voorkeuren" className="klein">Pas je interesses aan</Link>}>
+              {boeit.map(({ item, reden }) => <ItemKaart key={item.id} item={item} reden={reden} />)}
             </Carrousel>
           )}
           {paden.length > 0 && (

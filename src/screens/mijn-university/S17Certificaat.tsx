@@ -5,7 +5,7 @@ import { itemPad } from '../../components/ItemKaart';
 import { Kaart, Leeg, Melding, Pagina, Status, Zweefbalk } from '../../components/ui';
 import { fmtDatum } from '../../lib/datum';
 import { certificaatVan, controlePad, heeftBewijs, magCertificaatZien } from '../../state/certificaten';
-import { competentieNaam, naamVan } from '../../state/selectors';
+import { competentieNaam, naamVan, voorkeurenVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
 /** Adres van de controlepagina, zoals een derde het opent. */
@@ -33,6 +33,7 @@ export function S17Certificaat() {
   const link = nummer ? `${controleBasis()}/${nummer}` : null;
   const doel = db.leerdoelen.find((d) => d.id === record.leerdoelId);
   const woord = soort.toLowerCase();
+  const gedeeld = voorkeurenVan(db, record.persoonId).bewijsDeelbaar;
 
   const kopieer = () => {
     if (!link) return;
@@ -98,6 +99,12 @@ export function S17Certificaat() {
           {link && (
             <Kaart titel="Laat het controleren" variant="subtiel">
               <p className="klein gedempt">Een werkgever, opdrachtgever of toezichthouder controleert het bewijs zonder in te loggen. Die ziet alleen de naam, het aanbod, de datum en de geldigheid.</p>
+              {!gedeeld && (
+                <Melding toon="let-op">
+                  Delen met derden staat uit: de controlepagina toont dit bewijs niet.{' '}
+                  {eigen && <Link to="/profiel/privacy">Zet het aan bij je instellingen</Link>}
+                </Melding>
+              )}
               <span className="controlelink">{link}</span>
               <div className="rij">
                 <Button appearance="outline" onClick={kopieer}>Kopieer de controlelink</Button>

@@ -3,6 +3,7 @@ import { aanvragen, catalogus, evaluaties, inschrijvingen, interesses, leerlijns
 import { cycli, feedbackverzoeken, gesprekken, leerdoelen } from './ontwikkeling';
 import { facturen, studiedocumenten, studies, studievakken } from './studies';
 import type { Db } from './types';
+import { voorkeuren } from './voorkeuren';
 
 /** Verse kopie van alle dummydata; ook gebruikt door "Demo resetten". */
 export function startDb(): Db {
@@ -32,6 +33,8 @@ export function startDb(): Db {
     facturen,
     aanvragen,
     notificaties: [],
+    voorkeuren,
+    correctieverzoeken: [],
     auditlog: [
       { id: 'al-1', actorId: 'p-fatima', actie: 'Factuur vrijgegeven', entiteit: 'Factuur', entiteitId: 'fa-3', oudeWaarde: 'ontvangen', nieuweWaarde: 'vrijgegeven', tijdstip: '2026-11-28T10:14:00' },
       { id: 'al-2', actorId: 'p-iris', actie: 'Aanwezigheid gecorrigeerd', entiteit: 'Inschrijving', entiteitId: 'in-21', oudeWaarde: 'aanwezig', nieuweWaarde: 'afwezig', tijdstip: '2026-11-18T16:20:00' },
@@ -57,3 +60,4 @@ export function startDb(): Db {
 }
 
 export * from './types';
+export { MELDSOORTEN, standaardVoorkeuren, VERPLICHTE_MELDINGEN } from './voorkeuren';

@@ -66,6 +66,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | S15 | Teamlid | `/team/:persoonId` | `S15Teamlid.tsx` | PC-03, PC-08, SM-09, RR-01 |
 | S16 | Toewijzen | `/toewijzen` | `S16Toewijzen.tsx` | TW-01, TW-02, TW-03 |
 | S17 | Certificaat (aanvulling) | `/leerdossier/certificaat/:id` | `S17Certificaat.tsx` | LO-03, LO-16, LO-17, LO-19, LO-20 |
+| S18 | Profiel en instellingen (aanvulling) | `/profiel`, `/profiel/:tab` | `S18Profiel.tsx` | RR-01, RR-03, TW-03, NF-04, NF-05, NF-10, AVG |
 | B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
 | B02 | Catalogusbeheer | `/beheer/catalogus` | `B02Catalogusbeheer.tsx` | LO-01 t/m LO-07 |
 | B03 | Events en sessies | `/beheer/events` | `B03Events.tsx` | LO-08 t/m LO-15 |
@@ -80,7 +81,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
 | E03 | Bewijs controleren (aanvulling) | `/controleer`, `/controleer/:nummer` | `E03Controle.tsx` | geen eis in het ontwerp |
 
-S17 en E03 staan niet in het schermoverzicht van het ontwerpdocument. Ze zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen.
+S17, S18 en E03 staan niet in het schermoverzicht van het ontwerpdocument. S17 en E03 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -138,6 +139,17 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 - **Externe certificaten:** een eigen upload staat in dezelfde galerij, zonder nummer en zonder controle.
 - **Afgeleid, niet opgeslagen:** een bewijs is geen eigen entiteit maar volgt uit het leerrecord (`src/state/certificaten.ts`).
 
+## Profiel en instellingen
+
+Je opent het scherm (S18) door onderin het menu op je naam te klikken. Het heeft vier tabs.
+
+- **Profiel:** je basisgegevens uit AFAS (alleen-lezen), je accounts, je rollen met scope en je correctieverzoeken. Met "Vraag een correctie aan" gaat een verzoek naar HR; HR meldt het af op het beheerdashboard (B01) en je krijgt bericht.
+- **Meldingen:** per soort melding kies je het kanaal: in het platform, Teams en e-mail. Herinneringen en te-laatmeldingen staan in het platform altijd aan. Zet je een soort uit, dan maakt het platform die melding niet meer voor je aan.
+- **Voorkeuren:** taal, minder beweging, de standaardweergave van de catalogus, je leerinteresses en je dieetwensen. Interesses geven bij Ontdekken een rij "Past bij je interesses"; dieetwensen staan in de deelnemerslijst van een sessie met lunch (B03).
+- **Privacy en gegevens:** wie wat van jou ziet (RR-01, RR-02), of derden je bewijzen mogen controleren (E03), een volledige export van je gegevens en de bewaartermijnen.
+
+Instellingen bewaar je direct, zonder knop. Ze staan los van AFAS in de entiteit `Voorkeuren`.
+
 ## Wat is gesimuleerd
 
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
@@ -145,6 +157,7 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 - **QR-check-in, bestandsuploads en het afronden van online content:** een knop bootst de terugkoppeling na.
 - **Bewijzen:** de pdf maak je met de afdrukfunctie van de browser; er wordt geen bestand opgeslagen. De controlecode wordt in de mock-up berekend uit de inhoud; in productie is dat een willekeurige code. Delen op LinkedIn toont alleen een melding. De controlepagina leest de data uit de browser: bewijzen uit de dummydata vind je overal, een bewijs dat je in de demo zelf haalt alleen in dezelfde browser.
 - **Rapportages (B01, B08):** losse geaggregeerde dummycijfers op organisatieniveau, niet berekend uit de persona's.
+- **Profiel en instellingen:** Teams en e-mail worden niet verstuurd, dus alleen het kanaal "in het platform" heeft effect. De Engelse interface bestaat nog niet; de taalkeuze wordt wel bewaard. Een correctie wordt niet echt in AFAS doorgevoerd.
 - **Indiensttreding (B06):** een knop simuleert het AFAS-signaal: het zakelijke account wordt aan hetzelfde dossier gekoppeld en de onboarding wordt toegewezen.
 
 ## Niet gebouwd
@@ -173,6 +186,8 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Toewijzingsregel | `naItemId` | Triggerketen: welk item de regel start (TW-07) |
 | Aanvraag | nieuwe entiteit | Akkoord van de leidinggevende per item (LO-22) |
 | Notificatie | nieuwe entiteit | Herinneringen, escalaties en signalen (TW-03, PC-08, SM-09) |
+| Voorkeuren | nieuwe entiteit | Persoonlijke instellingen per medewerker: taal, meldingen per kanaal, weergave, interesses, dieetwensen en het delen van bewijzen |
+| Correctieverzoek | nieuwe entiteit | Verzoek om een gegeven uit AFAS te corrigeren (AVG, correctierecht) |
 
 ## Open vragen uit het bouwen
 
@@ -189,6 +204,9 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 11. **Scope disciplineverantwoordelijke:** mag Lisa ook organisatiebreed aanbod toewijzen binnen haar discipline, zoals nu?
 12. **Huisstijl:** neem de ronde afwerking voor applicaties op in het design system, en lever het officiële logo en een statuskleur voor "binnenkort verlopen" aan.
 13. **Ondertekening van een bewijs:** het blad noemt nu de eigenaar van het aanbod. Wie tekent een diploma of certificaat, en hoort er een handtekening of functie bij?
-14. **Controle door derden:** de controlepagina toont naam, aanbod, datum en geldigheid aan iedereen met het nummer. Is dat akkoord onder de AVG, of moet de medewerker het delen eerst aanzetten?
-15. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
-16. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+14. **Controle door derden:** de controlepagina toont naam, aanbod, datum en geldigheid aan iedereen met het nummer. De medewerker kan dat in zijn instellingen uitzetten; het staat standaard aan. Hoort de standaard onder de AVG aan of uit te staan?
+15. **Dieetwensen:** een dieetwens kan iets zeggen over gezondheid of geloof. Mag het platform dit vastleggen, en wie mag het zien?
+16. **Meldingen uitzetten:** welke meldingen mag een medewerker uitzetten, en welke zijn verplicht? Nu zijn alleen herinneringen en te-laatmeldingen vast.
+17. **Taal:** de taal staat in het datamodel bij Persoon (bron AFAS). Is de taal van de interface een eigen voorkeur, zoals nu, of volgt die AFAS?
+18. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
+19. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

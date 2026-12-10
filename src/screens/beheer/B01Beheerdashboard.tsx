@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
+import { Button } from '@fluentui/react-components';
 import { Kaart, Kpi, Pagina, Staaf, Status } from '../../components/ui';
 import { compliance as complianceCijfers, gebruik } from '../../data/rapportage';
-import { fmtMoment, VANDAAG } from '../../lib/datum';
-import { bezetting, studieActueel, type Toon } from '../../state/selectors';
+import { fmtDatum, fmtMoment, VANDAAG } from '../../lib/datum';
+import { verwerkCorrectie } from '../../state/acties';
+import { bezetting, naamVan, studieActueel, type Toon } from '../../state/selectors';
 import { beheerScope, bewerkbaarInScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 export function B01Beheerdashboard() {
-  const { db, ik, rol } = useApp();
+  const { db, ik, rol, muteer, meld } = useApp();
   const scope = beheerScope(rol, ik);
   const hr = rol === 'hrLo';
   // De directie ziet de cijfers, maar heeft geen eigen werkvoorraad.
@@ -23,6 +25,8 @@ export function B01Beheerdashboard() {
   const nietActueel = db.studies.filter((x) => !studieActueel(db, x));
   const nieuweStudies = db.studies.filter((x) => x.status === 'aangevraagd');
   const teReviewen = db.catalogus.filter((c) => c.status === 'gepubliceerd' && c.reviewdatum < VANDAAG && metSignalen && bewerkbaarInScope(scope, c.discipline));
+  // Correctieverzoeken uit het profiel (S18): HR voert ze door in AFAS.
+  const correcties = hr ? db.correctieverzoeken.filter((c) => c.status === 'ingediend') : [];
   const teValideren = db.studiedocumenten.filter((x) => x.type === 'voortgang' && !x.gevalideerdDoor && db.studies.find((s) => s.id === x.studieId)?.contractpartij === 'werkgever');
 
   const signalen: { tekst: string; naar: string; toon: Toon }[] = [
@@ -52,6 +56,32 @@ export function B01Beheerdashboard() {
         <Kpi waarde={`${gebruik.zelfGestartPct}%`} label="Zelf gestarte activiteiten" naar="/beheer/rapportages" />
         <Kpi waarde={sessiesDezeMaand.length} label="Sessies deze maand" naar="/beheer/events" />
       </div>
+
+      {correcties.length > 0 && (
+        <Kaart titel="Correctieverzoeken" extra={<span className="klein gedempt">{correcties.length} open</span>}>
+          <p className="gedempt">Medewerkers vragen hier een correctie van hun gegevens uit AFAS. Voer de wijziging door in AFAS en meld het verzoek daarna af.</p>
+          <ul className="regels">
+            {correcties.map((c) => (
+              <li key={c.id}>
+                <div className="stapel stapel--krap">
+                  <span className="vet">{naamVan(db, c.persoonId)}: {c.veld}</span>
+                  <span className="klein gedempt">{fmtDatum(c.datum)} · {c.toelichting}</span>
+                </div>
+                <Button
+                  size="small"
+                  appearance="outline"
+                  onClick={() => {
+                    muteer((d) => verwerkCorrectie(d, c.id, ik.id));
+                    meld('Het verzoek is afgemeld. De medewerker krijgt een melding.');
+                  }}
+                >
+                  Verwerkt in AFAS
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Kaart>
+      )}
 
       <div className="raster raster--2">
         <Kaart titel="Signalen" extra={<span className="klein gedempt">{signalen.length} open</span>}>

@@ -484,3 +484,18 @@ a.herocijfer:hover { background: var(--menu-lijn); color: var(--ink-inverse); tr
   .paginakop--hero { padding-left: calc(var(--space-6) + 10px + var(--space-4)); }
   .paginakop--hero::before { left: var(--space-6); top: var(--space-6); bottom: var(--space-6); }
 }
+
+/* ------------------------------------------------------------------
+   Profiel en instellingen
+   ------------------------------------------------------------------ */
+.profielkop { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.profielkop .avatar { width: 72px; height: 72px; font-size: 24px; }
+.keuzechip {
+  padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); cursor: pointer;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; line-height: 20px;
+  transition: background-color var(--snel), color var(--snel), border-color var(--snel), transform var(--snel) var(--ease);
+}
+.keuzechip:hover { border-color: var(--accent); transform: translateY(-2px); }
+.keuzechip:active { transform: scale(0.96); }
+.keuzechip[aria-pressed="true"] { background: var(--surface-inverse); border-color: var(--surface-inverse); color: var(--ink-inverse); font-weight: 700; }
+.tabel td .fui-Switch { margin: calc(var(--space-1) * -1) 0; }

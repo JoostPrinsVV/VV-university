@@ -4,7 +4,7 @@ import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Select } fr
 import { Avatar } from '../components/ui';
 import { DEMO_ROLLEN, useApp, type DemoRol } from '../state/store';
 import { fmtDatum, VANDAAG } from '../lib/datum';
-import { functieNaam } from '../state/selectors';
+import { functieNaam, voorkeurenVan } from '../state/selectors';
 import { Meldingen } from './Meldingen';
 import { menuVoor } from './navigatie';
 import { Zoekpalet } from './Zoekpalet';
@@ -24,6 +24,8 @@ export function AppShell() {
   const [zoeken, setZoeken] = useState(false);
   const menu = menuVoor(rol);
   const start = DEMO_ROLLEN.find((r) => r.id === rol)!.start;
+  const opProfiel = pathname === '/profiel' || pathname.startsWith('/profiel/');
+  const rustig = voorkeurenVan(db, ik.id).minderBeweging;
 
   // Elk scherm begint bovenaan; op een smal scherm sluit de lade na een keuze.
   useEffect(() => {
@@ -66,7 +68,7 @@ export function AppShell() {
   const snel = ONDERBALK.flatMap((pad) => items.filter((i) => i.pad === pad)).slice(0, 3);
 
   return (
-    <div className={`shell${menuOpen ? '' : ' shell--menu-dicht'}${eisen ? '' : ' shell--zonder-eisen'}`}>
+    <div className={`shell${menuOpen ? '' : ' shell--menu-dicht'}${eisen ? '' : ' shell--zonder-eisen'}${rustig ? ' shell--rustig' : ''}`}>
       <aside className="zijmenu">
         <div className="zijmenu__binnen">
           <Link to={start} className="woordmerk">
@@ -98,13 +100,19 @@ export function AppShell() {
               );
             })}
           </nav>
-          <div className="zijmenu__ik">
+          <Link
+            to="/profiel"
+            className={`zijmenu__ik${opProfiel ? ' zijmenu__ik--actief' : ''}`}
+            aria-current={opProfiel ? 'page' : undefined}
+            aria-label={`${ik.naam}: open je profiel en instellingen`}
+          >
             <Avatar naam={ik.naam} />
-            <div>
+            <div className="zijmenu__naam">
               <div className="vet">{ik.naam}</div>
               <div className="klein">{ik.functieId ? functieNaam(db, ik) : DEMO_ROLLEN.find((r) => r.id === rol)!.label}</div>
             </div>
-          </div>
+            <span className="pijl pijl--rechts" aria-hidden="true" />
+          </Link>
         </div>
       </aside>
       <div className="shell__overlay" aria-hidden="true" onClick={() => setMenuOpen(false)} />
@@ -144,7 +152,7 @@ export function AppShell() {
               <MenuList>
                 <MenuItem disabled>Mock-up · demodatum {fmtDatum(VANDAAG)}</MenuItem>
                 <MenuItem onClick={() => setEisen((e) => !e)}>{eisen ? 'Verberg de eisen-ID’s' : 'Toon de eisen-ID’s'}</MenuItem>
-                <MenuItem onClick={() => meld('Engels is in de mock-up nog niet beschikbaar (NF-04).', 'info')}>Wissel naar Engels</MenuItem>
+                <MenuItem onClick={() => navigate('/profiel/voorkeuren')}>Taal en voorkeuren</MenuItem>
                 <MenuItem
                   onClick={() => {
                     reset();

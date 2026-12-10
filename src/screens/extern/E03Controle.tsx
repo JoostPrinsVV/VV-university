@@ -5,7 +5,7 @@ import { Melding } from '../../components/ui';
 import { normaliseerNummer } from '../../lib/certificaat';
 import { fmtDatum } from '../../lib/datum';
 import { controlePad, zoekCertificaat, type Certificaat } from '../../state/certificaten';
-import { naamVan } from '../../state/selectors';
+import { naamVan, voorkeurenVan } from '../../state/selectors';
 import { DEMO_ROLLEN, useApp } from '../../state/store';
 
 const OORDEEL: Record<Certificaat['status'], string> = {
@@ -26,7 +26,10 @@ export function E03Controle() {
   const [invoer, setInvoer] = useState(nummer ?? '');
   // Het veld volgt het adres, ook als iemand een andere controlelink opent.
   useEffect(() => setInvoer(nummer ?? ''), [nummer]);
-  const cert = nummer ? zoekCertificaat(db, nummer) : undefined;
+  const gevonden = nummer ? zoekCertificaat(db, nummer) : undefined;
+  // De houder bepaalt of derden een bewijs mogen controleren (S18).
+  const gedeeld = gevonden ? voorkeurenVan(db, gevonden.record.persoonId).bewijsDeelbaar : false;
+  const cert = gedeeld ? gevonden : undefined;
   const start = DEMO_ROLLEN.find((r) => r.id === rol)!.start;
 
   const controleer = () => {
@@ -58,7 +61,13 @@ export function E03Controle() {
           </form>
         </section>
 
-        {nummer && !cert && (
+        {gevonden && !gedeeld && (
+          <Melding toon="let-op">
+            Dit bewijs bestaat, maar de houder deelt het niet met derden. Vraag de houder om het delen aan te zetten.
+          </Melding>
+        )}
+
+        {nummer && !gevonden && (
           <Melding toon="te-laat">
             We vinden geen bewijs met het nummer {normaliseerNummer(nummer)}. Controleer het nummer, of vraag de houder om de controlelink.
           </Melding>

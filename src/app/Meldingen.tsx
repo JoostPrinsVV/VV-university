@@ -62,7 +62,19 @@ export function Meldingen() {
           ))}
         </ul>
         {mijn.length > 12 && <p className="klein gedempt">En nog {mijn.length - 12} oudere meldingen.</p>}
-        <p className="klein gedempt">In het platform krijg je deze meldingen ook via Teams en e-mail.</p>
+        <p className="klein gedempt">
+          In het platform krijg je deze meldingen ook via Teams en e-mail.{' '}
+          <a
+            href="#/profiel/meldingen"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/profiel/meldingen');
+              setOpen(false);
+            }}
+          >
+            Stel je meldingen in
+          </a>
+        </p>
       </PopoverSurface>
     </Popover>
   );

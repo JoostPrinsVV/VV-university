@@ -33,7 +33,7 @@ export const DEMO_ROLLEN: { id: DemoRol; label: string; persoonId: string; start
 
 export const TOASTER = 'meldingen';
 // Verhoog het versienummer als de vorm van de data verandert; oude demostanden worden dan genegeerd.
-const SLEUTEL = 'vv-university-mockup-v3';
+const SLEUTEL = 'vv-university-mockup-v4';
 
 /** Beginstand: de dummydata na één dagelijkse verwerking, zodat de eerste meldingen klaarstaan. */
 function beginstand(): Db {

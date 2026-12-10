@@ -1,6 +1,7 @@
 // Automatisch gedrag van het platform: meldingen, regels en de dagelijkse verwerking.
 // In productie draait dit als achtergrondtaak (Azure Functions); in de mock-up in de browser.
 import type { Db, Id, Notificatiesoort, Persoon, Regeltrigger, Toewijzingsregel } from '../data';
+import { VERPLICHTE_MELDINGEN } from '../data';
 import { dagenTot, fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
 import { doelgroep, geldigTot, heeftAfgerond, inDienst, itemVan, naamVan, studieActueel } from './selectors';
 
@@ -11,6 +12,9 @@ const itemPad = (db: Db, itemId: Id): string =>
 export function notificeer(db: Db, persoonId: Id, soort: Notificatiesoort, tekst: string, link: string | null, sleutel?: string): boolean {
   const id = sleutel ?? `n-${Math.random().toString(36).slice(2, 9)}`;
   if (db.notificaties.some((n) => n.id === id)) return false;
+  // Wie een soort melding heeft uitgezet, krijgt die niet; verplichte meldingen gaan altijd door.
+  const voorkeur = db.voorkeuren.find((v) => v.persoonId === persoonId);
+  if (voorkeur && !VERPLICHTE_MELDINGEN.includes(soort) && !voorkeur.meldingen[soort].platform) return false;
   db.notificaties.unshift({ id, aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, soort, tekst, link, datum: NU, gelezen: false });
   return true;
 }

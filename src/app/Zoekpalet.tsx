@@ -28,15 +28,17 @@ export function Zoekpalet({ open, sluit }: { open: boolean; sluit: () => void })
 
   const resultaten = useMemo<Resultaat[]>(() => {
     const t = term.trim().toLowerCase();
-    const schermen = menuVoor(rol)
-      .flatMap((g) => g.items.map((i) => ({ groep: 'Schermen', titel: i.label, detail: g.titel, pad: i.pad })))
+    const schermen = [
+      ...menuVoor(rol).flatMap((g) => g.items.map((i) => ({ groep: 'Schermen', titel: i.label, detail: g.titel, pad: i.pad }))),
+      { groep: 'Schermen', titel: 'Profiel en instellingen', detail: ik.naam, pad: '/profiel' },
+    ]
       .filter((r) => !t || r.titel.toLowerCase().includes(t));
     const magOntdekken = menuVoor(rol).some((g) => g.items.some((i) => i.pad === '/ontdekken'));
     const aanbod = !magOntdekken ? [] : zichtbareItems(db, ik)
       .filter((c) => t && `${c.titel} ${c.metadata.omschrijving}`.toLowerCase().includes(t))
       .slice(0, 7)
       .map((c) => ({ groep: 'Aanbod', titel: c.titel, detail: c.type, pad: c.type === 'leerlijn' ? `/ontdekken/leerlijn/${c.id}` : `/ontdekken/item/${c.id}` }));
-    return [...schermen.slice(0, t ? 5 : 8), ...aanbod];
+    return [...schermen.slice(0, t ? 5 : 9), ...aanbod];
   }, [db, ik, rol, term]);
 
   const kies = (r: Resultaat | undefined) => {

@@ -7,7 +7,7 @@ import { Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
 import type { Sessie } from '../../data';
 import { dagenTot, fmtDatum, fmtMoment, NU } from '../../lib/datum';
 import { bewaarSessie, nieuwId, voegExternToe, zetAanwezigheid } from '../../state/acties';
-import { bezetting, inschrijfToon, itemVan, naamVan, sessieToon, wachtlijst } from '../../state/selectors';
+import { bezetting, inschrijfToon, itemVan, naamVan, sessieToon, voorkeurenVan, wachtlijst } from '../../state/selectors';
 import { beheerScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
@@ -127,7 +127,7 @@ export function B03Events() {
           <h3 className="vet">Deelnemers ({bezetting(db, gekozen.id)} van {gekozen.capaciteit})</h3>
           {deelnemers.length === 0 && <Leeg>Nog geen inschrijvingen.</Leeg>}
           {deelnemers.length > 0 && (
-            <Tabel koppen={['Naam', 'Team', 'Status', 'Aanwezig', 'Afmeldreden']}>
+            <Tabel koppen={['Naam', 'Team', 'Status', 'Aanwezig', 'Afmeldreden', ...(gekozen.logistiek.lunch ? ['Dieetwensen'] : [])]}>
               {deelnemers.map((i) => {
                 const p = db.personen.find((x) => x.id === i.persoonId);
                 return (
@@ -145,6 +145,7 @@ export function B03Events() {
                       )}
                     </td>
                     <td>{i.afmeldreden ?? ''}</td>
+                    {gekozen.logistiek.lunch && <td>{p ? voorkeurenVan(db, p.id).dieetwensen : ''}</td>}
                   </tr>
                 );
               })}

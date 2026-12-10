@@ -1,6 +1,7 @@
 import type {
   Catalogusitem, Cyclus, Db, Doelgroepcriteria, Criterium, Id, Inschrijving, Leerdoel, Persoon, Sessie, Studie, Toewijzing,
 } from '../data';
+import { standaardVoorkeuren, type Voorkeuren } from '../data';
 import { dagenTot, fmtDatum, maandenGeleden, plusMaanden, VANDAAG } from '../lib/datum';
 
 export type Toon = 'goed' | 'let-op' | 'te-laat' | 'info' | 'neutraal';
@@ -10,6 +11,10 @@ export const naamVan = (db: Db, id: Id | null | undefined): string => persoonVan
 export const itemVan = (db: Db, id: Id | null | undefined): Catalogusitem | undefined => db.catalogus.find((c) => c.id === id);
 export const competentieNaam = (db: Db, id: Id): string => db.competenties.find((k) => k.id === id)?.naam ?? id;
 export const functieNaam = (db: Db, p: Persoon): string => db.functies.find((f) => f.id === p.functieId)?.naam ?? 'Extern';
+
+/** Persoonlijke instellingen; wie nog niets heeft gewijzigd, krijgt de standaard. */
+export const voorkeurenVan = (db: Db, persoonId: Id): Voorkeuren =>
+  db.voorkeuren.find((v) => v.persoonId === persoonId) ?? standaardVoorkeuren(persoonId);
 
 /** Medewerkers die in dienst zijn op de demodatum. */
 export const inDienst = (db: Db): Persoon[] =>

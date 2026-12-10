@@ -29,6 +29,7 @@ import { S11Leerdossier } from '../screens/mijn-university/S11Leerdossier';
 import { S12Studies } from '../screens/mijn-university/S12Studies';
 import { S13StudieRegistreren } from '../screens/mijn-university/S13StudieRegistreren';
 import { S17Certificaat } from '../screens/mijn-university/S17Certificaat';
+import { S18Profiel } from '../screens/mijn-university/S18Profiel';
 import { DEMO_ROLLEN, useApp } from '../state/store';
 import { AppShell } from './AppShell';
 
@@ -67,6 +68,9 @@ export function AppRoutes() {
         <Route path="leerdossier/certificaat/:id" element={<S17Certificaat key={k} />} />
         <Route path="studies" element={<S12Studies key={k} />} />
         <Route path="studies/nieuw" element={<S13StudieRegistreren key={k} />} />
+
+        <Route path="profiel" element={<S18Profiel key={k} />} />
+        <Route path="profiel/:tab" element={<S18Profiel key={k} />} />
 
         {/* Mijn team */}
         <Route path="team" element={<S14Teamoverzicht key={k} />} />

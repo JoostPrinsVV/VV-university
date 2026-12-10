@@ -1,5 +1,6 @@
 // Alle mutaties op de dummydata. Elke functie past de meegegeven db aan;
 // de store zorgt voor de kopie en het opslaan. Later te vervangen door API-aanroepen.
+import { standaardVoorkeuren, type Voorkeuren } from '../data';
 import type {
   Catalogusitem, Db, Factuur, Gesprekstype, Id, Inschrijving, Leerdoel, Rol, ScopeType, Sessie, Stempel, Studie,
   Studievak, Toewijzing, Toewijzingsregel,
@@ -408,4 +409,37 @@ export function bewaarReflectie(db: Db, doelId: Id, reflectie: string) {
 export function bewaarInstellingen(db: Db, velden: Partial<Db['instellingen']>, door: Id) {
   Object.assign(db.instellingen, velden);
   log(db, door, 'Instellingen gewijzigd', 'Instellingen', 'instellingen', null, JSON.stringify(velden));
+}
+
+// ---------- Profiel en persoonlijke instellingen ----------
+
+/** Bewaart een wijziging in de persoonlijke instellingen; de eerste keer ontstaat het record. */
+export function bewaarVoorkeuren(db: Db, persoonId: Id, wijziging: Partial<Omit<Voorkeuren, keyof Stempel | 'persoonId'>>) {
+  let record = db.voorkeuren.find((v) => v.persoonId === persoonId);
+  if (!record) {
+    record = { ...standaardVoorkeuren(persoonId), aangemaaktOp: NU };
+    db.voorkeuren.push(record);
+  }
+  Object.assign(record, wijziging, { gewijzigdOp: NU, gewijzigdDoor: persoonId });
+}
+
+/** Verzoek om een gegeven uit AFAS te corrigeren; HR krijgt een melding en verwerkt het in AFAS (AVG). */
+export function vraagCorrectie(db: Db, persoonId: Id, veld: string, toelichting: string) {
+  const id = nieuwId('cv');
+  db.correctieverzoeken.unshift({ ...stempel(id, persoonId), persoonId, veld, toelichting, status: 'ingediend', datum: VANDAAG });
+  log(db, persoonId, 'Correctie aangevraagd', 'Persoon', persoonId, veld, toelichting);
+  for (const hr of db.rolbezettingen.filter((r) => r.rol === 'hrLo')) {
+    notificeer(db, hr.persoonId, 'akkoord', `${naamVan(db, persoonId)} vraagt een correctie van ${veld.toLowerCase()} in AFAS.`, '/beheer');
+  }
+}
+
+/** HR heeft de correctie in AFAS doorgevoerd; de aanvrager krijgt bericht. */
+export function verwerkCorrectie(db: Db, verzoekId: Id, actorId: Id) {
+  const verzoek = db.correctieverzoeken.find((c) => c.id === verzoekId);
+  if (!verzoek || verzoek.status === 'verwerkt') return;
+  verzoek.status = 'verwerkt';
+  verzoek.gewijzigdOp = NU;
+  verzoek.gewijzigdDoor = actorId;
+  log(db, actorId, 'Correctie verwerkt in AFAS', 'Persoon', verzoek.persoonId, 'ingediend', verzoek.veld);
+  notificeer(db, verzoek.persoonId, 'akkoord', `Je correctie van ${verzoek.veld.toLowerCase()} is verwerkt in AFAS.`, '/profiel');
 }
