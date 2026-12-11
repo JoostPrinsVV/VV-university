@@ -2,7 +2,7 @@
 // de store zorgt voor de kopie en het opslaan. Later te vervangen door API-aanroepen.
 import { standaardVoorkeuren, VERPLICHTE_MELDINGEN, type Voorkeuren } from '../data';
 import type {
-  Catalogusitem, Db, Factuur, Gesprekstype, Id, Inschrijving, Leerdoel, Rol, ScopeType, Sessie, Stempel, Studie,
+  Catalogusitem, Competentie, Db, Factuur, Functie, Gesprekstype, Id, Inschrijving, Leerdoel, Loopbaanprofiel, Niveau, Rol, ScopeType, Sessie, Stempel, Studie,
   Studievak, Toewijzing, Toewijzingsregel,
 } from '../data';
 import { maakCertificaatnummer, MET_BEWIJS, volgnummerVan } from '../lib/certificaat';
@@ -444,4 +444,55 @@ export function verwerkCorrectie(db: Db, verzoekId: Id, actorId: Id) {
   verzoek.gewijzigdDoor = actorId;
   log(db, actorId, 'Correctie verwerkt in AFAS', 'Persoon', verzoek.persoonId, 'ingediend', verzoek.veld);
   notificeer(db, verzoek.persoonId, 'akkoord', `Je correctie van ${verzoek.veld.toLowerCase()} is verwerkt in AFAS.`, '/profiel');
+}
+
+// ---------- Functie en loopbaan ----------
+
+function loopbaanrecord(db: Db, persoonId: Id): Loopbaanprofiel {
+  let record = db.loopbaanprofielen.find((p) => p.persoonId === persoonId);
+  if (!record) {
+    record = { ...stempel(nieuwId('lp'), persoonId), persoonId, doelFunctieId: null, inschattingen: [] };
+    db.loopbaanprofielen.push(record);
+  }
+  record.gewijzigdOp = NU;
+  record.gewijzigdDoor = persoonId;
+  return record;
+}
+
+/** De medewerker schat zichzelf in op een competentie; met niveau null vervalt de inschatting. Vrijwillig, en geen beoordeling. */
+export function bewaarInschatting(db: Db, persoonId: Id, competentieId: Id, niveau: Niveau | null, toelichting: string) {
+  const record = loopbaanrecord(db, persoonId);
+  record.inschattingen = record.inschattingen.filter((i) => i.competentieId !== competentieId);
+  if (niveau) record.inschattingen.push({ competentieId, niveau, toelichting: toelichting.trim(), datum: VANDAAG });
+}
+
+/** Legt de functie vast waar de medewerker naartoe wil; null volgt weer het pad. */
+export function kiesRichting(db: Db, persoonId: Id, functieId: Id | null) {
+  loopbaanrecord(db, persoonId).doelFunctieId = functieId;
+}
+
+/** Zet een tekst onder de voorbereiding van een gesprek, zonder wat er al staat te overschrijven. */
+export function vulVoorbereidingAan(db: Db, gesprekId: Id, tekst: string) {
+  const gesprek = db.gesprekken.find((g) => g.id === gesprekId);
+  if (!gesprek) return;
+  gesprek.voorbereiding = [gesprek.voorbereiding.trim(), tekst].filter(Boolean).join('\n\n');
+}
+
+/** HR beheert per functie de niveaus, het pad en de overige eisen (B12). */
+export function bewaarFunctieprofiel(db: Db, functie: Functie, door: Id) {
+  const index = db.functies.findIndex((f) => f.id === functie.id);
+  if (index < 0) return;
+  // De lijst met competenties volgt uit de niveaus, in de vaste volgorde.
+  const competentieIds = db.competenties.map((k) => k.id).filter((k) => k in functie.niveaus);
+  db.functies[index] = { ...functie, competentieIds, gewijzigdOp: NU, gewijzigdDoor: door };
+  log(db, door, 'Functieprofiel gewijzigd', 'Functie', functie.id, null, `${competentieIds.length} competenties, ${functie.eisen.length} overige eisen`);
+}
+
+export function bewaarNiveaubeschrijvingen(db: Db, competentieId: Id, beschrijvingen: Competentie['niveaubeschrijvingen'], door: Id) {
+  const competentie = db.competenties.find((k) => k.id === competentieId);
+  if (!competentie) return;
+  competentie.niveaubeschrijvingen = beschrijvingen;
+  competentie.gewijzigdOp = NU;
+  competentie.gewijzigdDoor = door;
+  log(db, door, 'Niveaubeschrijvingen gewijzigd', 'Competentie', competentieId, null, null);
 }

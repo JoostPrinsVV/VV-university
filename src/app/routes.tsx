@@ -10,6 +10,7 @@ import { B08Rapportages } from '../screens/beheer/B08Rapportages';
 import { B09Interesselijsten } from '../screens/beheer/B09Interesselijsten';
 import { B10Instellingen } from '../screens/beheer/B10Instellingen';
 import { B11Bewijzen } from '../screens/beheer/B11Bewijzen';
+import { B12Functies } from '../screens/beheer/B12Functies';
 import { E01Sessieportaal } from '../screens/extern/E01Sessieportaal';
 import { E02PreOnboarding } from '../screens/extern/E02PreOnboarding';
 import { S14Teamoverzicht } from '../screens/mijn-team/S14Teamoverzicht';
@@ -30,6 +31,7 @@ import { S12Studies } from '../screens/mijn-university/S12Studies';
 import { S13StudieRegistreren } from '../screens/mijn-university/S13StudieRegistreren';
 import { S17Certificaat } from '../screens/mijn-university/S17Certificaat';
 import { S18Profiel } from '../screens/mijn-university/S18Profiel';
+import { S19Loopbaan } from '../screens/mijn-university/S19Loopbaan';
 import { DEMO_ROLLEN, useApp } from '../state/store';
 import { AppShell } from './AppShell';
 
@@ -52,6 +54,8 @@ export function AppRoutes() {
         <Route path="start" element={<S01Start key={k} />} />
         <Route path="ontwikkeling" element={<S02Ontwikkeling key={k} />} />
         <Route path="ontwikkeling/doel/:id" element={<S03DoelBewerken key={k} />} />
+        <Route path="ontwikkeling/loopbaan" element={<S19Loopbaan key={k} />} />
+        <Route path="ontwikkeling/loopbaan/:tab" element={<S19Loopbaan key={k} />} />
         <Route path="ontwikkeling/feedback" element={<S04Feedback key={k} />} />
         <Route path="ontwikkeling/gesprekken" element={<S05Gesprekken key={k} />} />
         <Route path="ontdekken" element={<S06Catalogus key={k} />} />
@@ -85,6 +89,7 @@ export function AppRoutes() {
         <Route path="beheer/interesselijsten" element={<B09Interesselijsten key={k} />} />
         <Route path="beheer/instellingen" element={<B10Instellingen key={k} />} />
         <Route path="beheer/bewijzen" element={<B11Bewijzen key={k} />} />
+        <Route path="beheer/functies" element={<B12Functies key={k} />} />
 
         {/* Extern */}
         <Route path="extern/sessie" element={<E01Sessieportaal key={k} />} />

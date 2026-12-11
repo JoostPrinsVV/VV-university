@@ -3,6 +3,7 @@ import { Button } from '@fluentui/react-components';
 import { Kaart, Label, Leeg, Melding, Pagina, Ring, Status } from '../../components/ui';
 import { fmtDatum } from '../../lib/datum';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, FASEN, naamVan } from '../../state/selectors';
+import { doelfunctieVan, functieVan, LOOPBAAN_PAD } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
 
 export function S02Ontwikkeling() {
@@ -22,6 +23,8 @@ export function S02Ontwikkeling() {
   const faseIndex = FASEN.findIndex((f) => f.id === cyclus.fase);
   const gesprekken = db.gesprekken.filter((g) => g.cyclusId === cyclus.id);
   const vorige = db.cycli.find((c) => c.persoonId === ik.id && c.jaar === cyclus.jaar - 1);
+  const functie = functieVan(db, ik.functieId);
+  const stap = doelfunctieVan(db, ik);
   const openFeedback = db.feedbackverzoeken.filter((f) => f.aanvragerId === ik.id && f.status === 'open').length;
 
   return (
@@ -91,6 +94,20 @@ export function S02Ontwikkeling() {
           })}
         </div>
       </div>
+
+      {functie && (
+        <Link to={LOOPBAAN_PAD} className="kaart kaart--klik">
+          <div className="rij rij--tussen">
+            <span className="subheading">Je functie en loopbaan</span>
+            <Label>{functie.loopbaanniveau}</Label>
+          </div>
+          <span>
+            {functie.naam}: {functie.competentieIds.length} competenties.{' '}
+            {stap.functie ? `${stap.vastgelegd ? 'Je richting' : 'Volgende stap in je pad'}: ${stap.functie.naam}.` : 'Voor je functie is geen pad vastgelegd.'}
+          </span>
+          <span className="klein gedempt">Bekijk wat je functie vraagt en leg een volgende functie ernaast.</span>
+        </Link>
+      )}
 
       {vorige && (
         <Kaart titel={`Vorige cyclus ${vorige.jaar}`} variant="subtiel">

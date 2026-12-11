@@ -50,17 +50,51 @@ export interface Identiteit extends Stempel {
   geldigTot: string | null;
 }
 
+/** Niveau van een competentie: 1 basis, 2 zelfstandig, 3 ervaren, 4 richtinggevend. */
+export type Niveau = 1 | 2 | 3 | 4;
+
+/** Wat een functie vraagt naast competenties: een studie, een titel of een training. */
+export interface Functieeis {
+  id: Id;
+  soort: 'studie' | 'titel' | 'training';
+  omschrijving: string;
+  /** Bij soort training: het catalogusitem dat afgerond moet zijn. */
+  itemId: Id | null;
+  /** Bij soort studie: de niveaus uit Studie.niveau die hieraan voldoen. */
+  studieNiveaus: string[];
+}
+
 export interface Functie extends Stempel {
   naam: string;
   discipline: string;
   loopbaanniveau: string;
+  /** Volgt uit de sleutels van `niveaus`; blijft staan voor de koppeling met doelen en regels. */
   competentieIds: Id[];
+  omschrijving: string;
+  /** Verwacht niveau per competentie. */
+  niveaus: Record<Id, Niveau>;
+  /** Volgende functie in het loopbaanpad; null aan het einde of zonder pad. */
+  volgendeFunctieId: Id | null;
+  eisen: Functieeis[];
 }
 
 export interface Competentie extends Stempel {
   naam: string;
   omschrijving: string;
   gedragsindicatoren: string[];
+  /** Wat je laat zien op niveau 1 tot en met 4. */
+  niveaubeschrijvingen: [string, string, string, string];
+}
+
+/**
+ * Wat een medewerker zelf vastlegt bij functie en loopbaan: de richting en de eigen inschatting.
+ * Zichtbaar voor de medewerker, de mentor en de leidinggevende; geen beoordeling (die blijft in AFAS).
+ */
+export interface Loopbaanprofiel extends Stempel {
+  persoonId: Id;
+  /** Functie die de medewerker als richting heeft vastgelegd; null volgt het pad. */
+  doelFunctieId: Id | null;
+  inschattingen: { competentieId: Id; niveau: Niveau; toelichting: string; datum: string }[];
 }
 
 export type ScopeType = 'eigen' | 'mentees' | 'team' | 'vestiging' | 'discipline' | 'alle';
@@ -451,6 +485,7 @@ export interface Db {
   notificaties: Notificatie[];
   voorkeuren: Voorkeuren[];
   correctieverzoeken: Correctieverzoek[];
+  loopbaanprofielen: Loopbaanprofiel[];
   auditlog: Auditlog[];
   instellingen: Instellingen;
 }

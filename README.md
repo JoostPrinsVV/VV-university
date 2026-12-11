@@ -67,6 +67,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | S16 | Toewijzen | `/toewijzen` | `S16Toewijzen.tsx` | TW-01, TW-02, TW-03 |
 | S17 | Certificaat (aanvulling) | `/leerdossier/certificaat/:id` | `S17Certificaat.tsx` | LO-03, LO-16, LO-17, LO-19, LO-20 |
 | S18 | Profiel en instellingen (aanvulling) | `/profiel`, `/profiel/:tab` | `S18Profiel.tsx` | RR-01, RR-03, TW-03, NF-04, NF-05, NF-10, AVG |
+| S19 | Functie en loopbaan (aanvulling) | `/ontwikkeling/loopbaan`, `/ontwikkeling/loopbaan/:tab` | `S19Loopbaan.tsx` | PC-02, PC-04, PC-07, LO-02, RR-01 |
 | B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
 | B02 | Catalogusbeheer | `/beheer/catalogus` | `B02Catalogusbeheer.tsx` | LO-01 t/m LO-07 |
 | B03 | Events en sessies | `/beheer/events` | `B03Events.tsx` | LO-08 t/m LO-15 |
@@ -78,10 +79,11 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | B09 | Interesselijsten | `/beheer/interesselijsten` | `B09Interesselijsten.tsx` | LO-05 |
 | B10 | Instellingen en integraties | `/beheer/instellingen` | `B10Instellingen.tsx` | TO-01 t/m TO-08, PC-01, TW-03, LO-19, RR-06, NF-09 |
 | B11 | Bewijzen per medewerker (aanvulling) | `/beheer/bewijzen` | `B11Bewijzen.tsx` | LO-16, LO-17, LO-19, RR-01, CO-02 |
+| B12 | Functies en competenties (aanvulling) | `/beheer/functies` | `B12Functies.tsx` | PC-02, TW-04, RR-06 |
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
 
-S17, S18 en B11 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen.
+S17, S18, S19, B11 en B12 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen; S19 en B12 voor het functieprofiel en het loopbaanpad.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -153,6 +155,25 @@ Instellingen bewaar je direct, zonder knop. Ze staan los van AFAS in de entiteit
 
 **Besloten (december 2026):** dieetwensen mogen worden vastgelegd als de medewerker dat zelf wil; alle meldingen zijn aanpasbaar behalve die over agenda-afspraken, gesprekken en events; de taal volgt AFAS en is zelf aan te passen.
 
+## Functieprofiel en loopbaanpad
+
+Je opent het scherm (S19) onder Mijn ontwikkeling, bij Functie en loopbaan.
+
+- **Uitgangspunt:** het platform beoordeelt niet. Er is geen score van de leidinggevende, geen percentage "klaar voor de volgende stap", geen rangorde en geen AI die inschat. De beoordeling en de ontwikkelscores blijven in AFAS (PC-07). Het scherm is een hulpmiddel voor het gesprek.
+- **Je loopbaanpad:** de functies van je discipline op een rij, met jouw plek erop. Een stap aanklikken legt die functie naast de jouwe.
+- **Mijn functie:** per competentie het niveau dat je functie vraagt (basis, zelfstandig, ervaren of richtinggevend), wat je op dat niveau laat zien, en wat jij ermee doet: je doelen, wat je hebt afgerond en je eigen inschatting. De inschatting is vrijwillig en zelf weer te verwijderen.
+- **Volgende stap:** je legt een functie naast de jouwe, standaard de volgende in je pad. Je ziet wat erbij komt, wat zwaarder wordt, wat gelijk blijft en wat de functie niet vraagt, met passend aanbod en "Maak hier een doel van". Daaronder staan de overige eisen (studie, titel, training) met je status uit Mijn studies, je leerdossier en AFAS.
+- **Richting:** rondkijken wordt niet bewaard. Pas als je een functie vastlegt als je richting, zien je mentor en leidinggevende die.
+- **Naar het gesprek:** "Zet in je gespreksvoorbereiding" zet de vergelijking in de voorbereiding van je eerstvolgende gesprek (S05).
+- **Mentor en leidinggevende:** het scherm van een teamlid (S15) toont hetzelfde profiel, alleen-lezen: het pad, de richting, de eigen inschatting, de doelen en wat is afgerond.
+- **Zichtbaarheid:** functieprofielen zijn open voor iedereen. De eigen inschatting en de richting zijn er voor de medewerker, de mentor en de leidinggevende; HR ziet ze niet.
+- **Koppelingen:** bij een doel (S03) kies je ook een competentie uit je volgende stap, en de catalogus (S06) heeft een rij "Past bij je volgende stap".
+- **Beheer (B12):** HR beheert per functie het niveau per competentie, de volgende stap in het pad en de overige eisen, en per competentie de beschrijving van de vier niveaus. Functienamen, disciplines en loopbaanniveaus komen uit AFAS. Andere rollen zien dit scherm niet.
+- **Fictief:** de niveaus, paden, eisen en niveaubeschrijvingen in de mock-up zijn verzonnen. Vervang ze door het functiehuis van Visser & Visser.
+- **Bewust niet:** geen ervaringsjaren als eis, geen promotieaanvraag of -besluit, geen teamvergelijking en geen rapportage per persoon.
+
+**Besloten (december 2026):** de mock-up krijgt fictieve niveaus die HR later vervangt; een medewerker mag zichzelf inschatten, vrijwillig en zichtbaar voor mentor en leidinggevende; het pad toont de lijn omhoog en elke andere functie is ernaast te leggen; overige eisen zijn studie, titel en training, zonder ervaringsjaren.
+
 ## Wat is gesimuleerd
 
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
@@ -189,6 +210,9 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Toewijzingsregel | `naItemId` | Triggerketen: welk item de regel start (TW-07) |
 | Aanvraag | nieuwe entiteit | Akkoord van de leidinggevende per item (LO-22) |
 | Notificatie | nieuwe entiteit | Herinneringen, escalaties en signalen (TW-03, PC-08, SM-09) |
+| Functie | `omschrijving`, `niveaus`, `volgendeFunctieId`, `eisen` | Verwacht niveau per competentie, het loopbaanpad en de overige eisen (studie, titel, training) |
+| Competentie | `niveaubeschrijvingen` | Wat je laat zien op elk van de vier niveaus |
+| Loopbaanprofiel | nieuwe entiteit | De richting en de eigen inschatting per competentie, van de medewerker zelf |
 | Voorkeuren | nieuwe entiteit | Persoonlijke instellingen per medewerker: taal, meldingen per kanaal, weergave, interesses en dieetwensen |
 | Correctieverzoek | nieuwe entiteit | Verzoek om een gegeven uit AFAS te corrigeren (AVG, correctierecht) |
 
@@ -209,4 +233,7 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 13. **Ondertekening van een bewijs:** het blad noemt nu de eigenaar van het aanbod. Wie tekent een diploma of certificaat, en hoort er een handtekening of functie bij?
 14. **Echtheid voor derden:** bewijzen zijn afgeschermd en er is geen openbare controle. HR kan een bewijs op nummer opzoeken (B11). Bevestigt HR op verzoek de echtheid aan een nieuwe werkgever of toezichthouder, en hoe wordt dat vastgelegd?
 15. **Bewijs en PE:** moet een deelnamebewijs voldoen aan een vast format voor de PE-verantwoording (NBA), en hoe lang blijft een verlopen of vervangen bewijs zichtbaar?
-16. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+16. **Functiehuis:** heeft Visser & Visser functies met competentieniveaus, en kloppen vier niveaus en deze namen? Wie beheert het functiehuis: HR in het platform, of komt het uit AFAS?
+17. **Functie en loopbaan langs de OR en de AI Act:** het scherm rekent niets uit en weegt niet mee in beoordeling of promotie. Leg het toch voor aan de ondernemingsraad (CO-05) en toets of de AI Act van toepassing is zodra er een teambeeld of AI-suggesties bij komen.
+18. **Titel uit AFAS:** de eis "ingeschreven als RA of AA" volgt nu uit de PE-plicht. Staat de titel als eigen gegeven in AFAS?
+19. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

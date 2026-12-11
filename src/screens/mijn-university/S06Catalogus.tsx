@@ -8,6 +8,7 @@ import { wisselInteresse } from '../../state/acties';
 import {
   actieveCyclus, afrondstatus, competentieNaam, heeftAfgerond, itemVan, matchendeItems, openTaken, voorkeurenVan, zichtbareItems,
 } from '../../state/selectors';
+import { doelfunctieVan, groeicompetenties } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
 
 const TABS: { id: string; label: string; types: Itemtype[] }[] = [
@@ -69,6 +70,11 @@ export function S06Catalogus() {
   const boeit = voorkeur.interesseIds
     .flatMap((k) => matchendeItems(db, k, ik).map((item) => ({ item, reden: `Je interesse: ${competentieNaam(db, k)}` })))
     .filter((x, i, lijst) => !heeftAfgerond(db, ik.id, x.item.id) && !past.some((y) => y.item.id === x.item.id) && lijst.findIndex((y) => y.item.id === x.item.id) === i);
+  // Wat de volgende functie meer vraagt dan je huidige (S19).
+  const stapfunctie = doelfunctieVan(db, ik).functie;
+  const stap = groeicompetenties(db, ik)
+    .flatMap((k) => matchendeItems(db, k, ik).map((item) => ({ item, reden: `Volgende stap: ${competentieNaam(db, k)}` })))
+    .filter((x, i, lijst) => !heeftAfgerond(db, ik.id, x.item.id) && ![...past, ...boeit].some((y) => y.item.id === x.item.id) && lijst.findIndex((y) => y.item.id === x.item.id) === i);
 
   return (
     <Pagina
@@ -104,6 +110,11 @@ export function S06Catalogus() {
           {boeit.length > 0 && (
             <Carrousel titel="Past bij je interesses" extra={<Link to="/profiel/voorkeuren" className="klein">Pas je interesses aan</Link>}>
               {boeit.map(({ item, reden }) => <ItemKaart key={item.id} item={item} reden={reden} />)}
+            </Carrousel>
+          )}
+          {stap.length > 0 && stapfunctie && (
+            <Carrousel titel={`Past bij je volgende stap: ${stapfunctie.naam}`} extra={<Link to="/ontwikkeling/loopbaan/stap" className="klein">Bekijk de vergelijking</Link>}>
+              {stap.map(({ item, reden }) => <ItemKaart key={item.id} item={item} reden={reden} />)}
             </Carrousel>
           )}
           {paden.length > 0 && (

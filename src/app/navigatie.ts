@@ -30,6 +30,7 @@ export const MENU: Menugroep[] = [
     items: [
       { id: 'S01', label: 'Start', pad: '/start', rollen: INTERN },
       { id: 'S02', label: 'Mijn ontwikkeling', pad: '/ontwikkeling', rollen: INTERN },
+      { id: 'S19', label: 'Functie en loopbaan', pad: '/ontwikkeling/loopbaan', rollen: INTERN, sub: true },
       { id: 'S04', label: 'Feedback', pad: '/ontwikkeling/feedback', rollen: INTERN, sub: true },
       { id: 'S05', label: 'Gesprekken', pad: '/ontwikkeling/gesprekken', rollen: INTERN, sub: true },
       { id: 'S06', label: 'Ontdekken', pad: '/ontdekken', rollen: INTERN },
@@ -54,6 +55,7 @@ export const MENU: Menugroep[] = [
       { id: 'B09', label: 'Interesselijsten', pad: '/beheer/interesselijsten', rollen: AANBOD },
       { id: 'B04', label: 'Toewijzingsregels', pad: '/beheer/toewijzingsregels', rollen: INRICHTING },
       { id: 'B05', label: 'Rollen en groepen', pad: '/beheer/rollen-en-groepen', rollen: INRICHTING },
+      { id: 'B12', label: 'Functies en competenties', pad: '/beheer/functies', rollen: BEHEER },
       { id: 'B06', label: 'Onboarding', pad: '/beheer/onboarding', rollen: BEHEER },
       { id: 'B07', label: 'Studies en facturen', pad: '/beheer/studies', rollen: BEHEER },
       { id: 'B11', label: 'Bewijzen', pad: '/beheer/bewijzen', rollen: BEHEER },

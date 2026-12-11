@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Field, Textarea } from '@fluentui/react-components';
+import { Eisenlijst, Looppad, Niveaumeter } from '../../components/Loopbaan';
 import { Kaart, Label, Leeg, Pagina, Status, Tabel, Voortgang } from '../../components/ui';
+import { niveauNaam } from '../../data';
 import { fmtDatum } from '../../lib/datum';
 import { beoordeelDoel } from '../../state/acties';
 import {
@@ -9,6 +11,7 @@ import {
   teamVan, termijnLabel, termijnstatus, termijnToon, toewijzingenVan,
 } from '../../state/selectors';
 import { certificaatPad, heeftBewijs } from '../../state/certificaten';
+import { competentiebeeld, doelfunctieVan, functieVan, loopbaanpad, loopbaanprofielVan, magLoopbaanZien, vergelijkFuncties } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
 import { GESPREKSNAAM } from '../mijn-university/S05Gesprekken';
 
@@ -37,6 +40,13 @@ export function S15Teamlid() {
   const records = db.leerrecords.filter((r) => r.persoonId === persoon.id).sort((a, b) => b.datum.localeCompare(a.datum));
   const studies = db.studies.filter((x) => x.persoonId === persoon.id);
   const comp = compliance(db, persoon.id);
+  // Functie en loopbaan: alleen voor de mentor en de leidinggevende van deze medewerker.
+  const functie = magLoopbaanZien(db, rol, ik, persoon.id) ? functieVan(db, persoon.functieId) : undefined;
+  const loopbaan = functie ? loopbaanpad(db, functie.id) : [];
+  const richting = doelfunctieVan(db, persoon);
+  const verschillen = functie && richting.functie ? vergelijkFuncties(db, functie, richting.functie) : [];
+  const namen = (soort: 'nieuw' | 'zwaarder') => verschillen.filter((v) => v.soort === soort).map((v) => competentieNaam(db, v.competentieId)).join(', ');
+  const voornaam = persoon.naam.split(' ')[0];
 
   const beoordeel = (doelId: string, akkoord: boolean) => {
     muteer((d) => beoordeelDoel(d, doelId, akkoord, opmerking[doelId] ?? '', ik.id));
@@ -48,7 +58,7 @@ export function S15Teamlid() {
       id="S15"
       titel={persoon.naam}
       intro={`${functieNaam(db, persoon)}, ${persoon.team}. ${cyclus ? `Cyclus ${cyclus.jaar}: ${faseLabel(cyclus.fase)}.` : 'Nog geen cyclus gestart.'}`}
-      eisen="PC-03, PC-08, SM-09, RR-01"
+      eisen="PC-03, PC-04, PC-08, SM-09, RR-01"
       acties={
         <>
           <Status toon={comp.toon}>{comp.label}</Status>
@@ -89,6 +99,56 @@ export function S15Teamlid() {
           );
         })}
       </Kaart>
+
+      {functie && (
+        <Kaart inklapbaar titel="Functie en loopbaan" extra={<Label>{functie.loopbaanniveau} · {functie.discipline}</Label>}>
+          {loopbaan.length > 1 && <Looppad pad={loopbaan} huidigId={functie.id} richtingId={loopbaanprofielVan(db, persoon.id)?.doelFunctieId} richtingLabel={`Richting van ${voornaam}`} />}
+          <span>
+            {richting.functie
+              ? richting.vastgelegd
+                ? `${voornaam} heeft ${richting.functie.naam} vastgelegd als richting.`
+                : `${voornaam} heeft geen richting vastgelegd. De volgende stap in het pad is ${richting.functie.naam}.`
+              : 'Voor deze functie is geen pad vastgelegd.'}
+          </span>
+          <Tabel koppen={['Competentie', 'Functie vraagt', 'Eigen inschatting', 'Doel in deze cyclus', 'Afgerond']}>
+            {functie.competentieIds.map((id) => {
+              const beeld = competentiebeeld(db, persoon, id);
+              return (
+                <tr key={id}>
+                  <td className="vet">{competentieNaam(db, id)}</td>
+                  <td>
+                    <div>{niveauNaam(functie.niveaus[id])}</div>
+                    <Niveaumeter niveau={functie.niveaus[id]} label="Functie vraagt" />
+                  </td>
+                  <td>
+                    {beeld.inschatting ? (
+                      <>
+                        <div>{niveauNaam(beeld.inschatting.niveau)}</div>
+                        {beeld.inschatting.toelichting && <div className="klein gedempt">{beeld.inschatting.toelichting}</div>}
+                      </>
+                    ) : (
+                      <span className="gedempt">Niet ingevuld</span>
+                    )}
+                  </td>
+                  <td>{beeld.doelen.map((d) => d.titel).join(', ') || <span className="gedempt">Geen doel</span>}</td>
+                  <td className="getal">{beeld.afgerond.length}</td>
+                </tr>
+              );
+            })}
+          </Tabel>
+          {richting.functie && (
+            <div className="kaart kaart--subtiel">
+              <span className="vet">Wat {richting.functie.naam} meer vraagt</span>
+              {namen('nieuw') && <span className="klein">Komt erbij: {namen('nieuw')}</span>}
+              {namen('zwaarder') && <span className="klein">Wordt zwaarder: {namen('zwaarder')}</span>}
+              <Eisenlijst db={db} functie={richting.functie} persoon={persoon} />
+            </div>
+          )}
+          <span className="klein gedempt">
+            Een hulpmiddel voor het gesprek. De inschatting is van {voornaam} zelf; de beoordeling en de ontwikkelscores staan in AFAS.
+          </span>
+        </Kaart>
+      )}
 
       <div className="raster raster--2">
         <Kaart inklapbaar titel="Feedback">

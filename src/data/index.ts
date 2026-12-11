@@ -1,5 +1,6 @@
 import { competenties, functies, groepen, identiteiten, personen, rolbezettingen } from './basis';
 import { aanvragen, catalogus, evaluaties, inschrijvingen, interesses, leerlijnstappen, leerrecords, sessies, toewijzingen, toewijzingsregels } from './leren';
+import { loopbaanprofielen } from './loopbaan';
 import { cycli, feedbackverzoeken, gesprekken, leerdoelen } from './ontwikkeling';
 import { facturen, studiedocumenten, studies, studievakken } from './studies';
 import type { Db } from './types';
@@ -35,6 +36,7 @@ export function startDb(): Db {
     notificaties: [],
     voorkeuren,
     correctieverzoeken: [],
+    loopbaanprofielen,
     auditlog: [
       { id: 'al-1', actorId: 'p-fatima', actie: 'Factuur vrijgegeven', entiteit: 'Factuur', entiteitId: 'fa-3', oudeWaarde: 'ontvangen', nieuweWaarde: 'vrijgegeven', tijdstip: '2026-11-28T10:14:00' },
       { id: 'al-2', actorId: 'p-iris', actie: 'Aanwezigheid gecorrigeerd', entiteit: 'Inschrijving', entiteitId: 'in-21', oudeWaarde: 'aanwezig', nieuweWaarde: 'afwezig', tijdstip: '2026-11-18T16:20:00' },
@@ -60,4 +62,5 @@ export function startDb(): Db {
 }
 
 export * from './types';
+export { NIVEAUS, niveauNaam } from './loopbaan';
 export { MELDSOORTEN, standaardVoorkeuren, VERPLICHTE_MELDINGEN } from './voorkeuren';

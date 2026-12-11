@@ -171,7 +171,7 @@ export function S18Profiel() {
               {intern && (
                 <>
                   <dt>Functie</dt><dd>{functieNaam(db, ik)}</dd>
-                  <dt>Loopbaanniveau</dt><dd>{functie?.loopbaanniveau ?? 'Niet bekend'}</dd>
+                  <dt>Loopbaanniveau</dt><dd>{functie?.loopbaanniveau ?? 'Niet bekend'}{functie && inDienst && <> · <Link to="/ontwikkeling/loopbaan">Bekijk je functie en loopbaanpad</Link></>}</dd>
                   <dt>Discipline</dt><dd>{ik.discipline}</dd>
                   <dt>Team</dt><dd>{ik.team}</dd>
                   <dt>Vestiging</dt><dd>{ik.vestiging}</dd>

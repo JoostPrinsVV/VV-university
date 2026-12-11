@@ -499,3 +499,18 @@ a.herocijfer:hover { background: var(--menu-lijn); color: var(--ink-inverse); tr
 .keuzechip:active { transform: scale(0.96); }
 .keuzechip[aria-pressed="true"] { background: var(--surface-inverse); border-color: var(--surface-inverse); color: var(--ink-inverse); font-weight: 700; }
 .tabel td .fui-Switch { margin: calc(var(--space-1) * -1) 0; }
+
+/* ------------------------------------------------------------------
+   Functie en loopbaan: niveau als vier korte pilaren, het pad als stappen
+   ------------------------------------------------------------------ */
+.niveau { display: inline-flex; gap: 4px; align-items: center; }
+.niveau > span { width: 28px; height: 8px; border-radius: var(--radius-pill); background: var(--surface-subtle); }
+.kaart .kaart .niveau > span { background: var(--line); }
+.niveau > span.vol, .kaart .kaart .niveau > span.vol { background: var(--accent); }
+.niveau > span.erbij, .kaart .kaart .niveau > span.erbij { background: var(--surface-inverse); }
+.niveau--eigen > span.vol, .kaart .kaart .niveau--eigen > span.vol { background: var(--vv-petrolblauw); }
+
+.looppad__stap { display: grid; gap: var(--space-1); justify-items: start; text-align: left; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+button.looppad__stap { cursor: pointer; border-radius: var(--radius-blok); transition: transform var(--snel) var(--ease); }
+button.looppad__stap:hover { transform: translateY(-2px); }
+button.looppad__stap:hover strong, button.looppad__stap[aria-pressed="true"] strong { text-decoration: underline; text-underline-offset: 3px; }

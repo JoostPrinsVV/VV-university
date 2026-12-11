@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Checkbox, Field, Input, Select, Slider, Textarea } from '@fluentui/react-components';
 import { AiLabel, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang, Zweefbalk } from '../../components/ui';
 import type { Leerdoel } from '../../data';
@@ -7,6 +7,7 @@ import { fmtDatum, NU } from '../../lib/datum';
 import { bewaarDoel, nieuwId } from '../../state/acties';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, heeftAfgerond, itemVan, matchendeItems } from '../../state/selectors';
 import { certificaatPad, heeftBewijs } from '../../state/certificaten';
+import { doelfunctieVan, groeicompetenties } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
 
 export function S03DoelBewerken() {
@@ -16,6 +17,11 @@ export function S03DoelBewerken() {
   const cyclus = actieveCyclus(db, ik.id);
   const functie = db.functies.find((f) => f.id === ik.functieId);
   const bestaand = db.leerdoelen.find((d) => d.id === id);
+  // Vanuit Functie en loopbaan (S19) kom je binnen met een competentie in de link.
+  const [zoek] = useSearchParams();
+  const gevraagd = db.competenties.find((k) => k.id === zoek.get('competentie'))?.id;
+  const doelfunctie = doelfunctieVan(db, ik).functie;
+  const uitStap = groeicompetenties(db, ik).filter((k) => !functie?.competentieIds.includes(k));
 
   const [doel, setDoel] = useState<Leerdoel>(
     () =>
@@ -25,7 +31,7 @@ export function S03DoelBewerken() {
         gewijzigdOp: NU,
         gewijzigdDoor: ik.id,
         cyclusId: cyclus?.id ?? '',
-        competentieId: functie?.competentieIds[0] ?? '',
+        competentieId: gevraagd ?? functie?.competentieIds[0] ?? '',
         titel: '',
         smartOmschrijving: '',
         status: 'concept',
@@ -70,7 +76,7 @@ export function S03DoelBewerken() {
     <Pagina
       id="S03"
       titel={bestaand ? 'Maak je doel concreet' : 'Kies een doel voor dit jaar'}
-      intro="Kies een competentie uit je functie, beschrijf je doel SMART en koppel de activiteiten die je erbij gaat volgen."
+      intro="Kies een competentie uit je functie of je volgende stap, beschrijf je doel SMART en koppel de activiteiten die je erbij gaat volgen."
       eisen="PC-02, PC-03, PC-09, LO-02, LO-18"
       acties={<Status toon={doelToon(doel.status)}>{doel.status}</Status>}
     >
@@ -86,11 +92,23 @@ export function S03DoelBewerken() {
 
       <div className="raster raster--zij">
         <Kaart titel="Je doel">
-          <Field label="Competentie" hint="Uit de competenties van je functie. Kies er bij voorkeur één of twee per jaar.">
+          <Field label="Competentie" hint={<>Uit je functie of uit je volgende stap. Kies er bij voorkeur één of twee per jaar. <Link to="/ontwikkeling/loopbaan">Bekijk wat je functie vraagt</Link></>}>
             <Select value={doel.competentieId} disabled={vergrendeld} onChange={(_, d) => zet({ competentieId: d.value })}>
-              {functie.competentieIds.map((k) => (
-                <option key={k} value={k}>{competentieNaam(db, k)}</option>
-              ))}
+              <optgroup label="Uit je functie">
+                {functie.competentieIds.map((k) => (
+                  <option key={k} value={k}>{competentieNaam(db, k)}</option>
+                ))}
+              </optgroup>
+              {uitStap.length > 0 && (
+                <optgroup label={`Komt erbij als ${doelfunctie?.naam ?? 'volgende stap'}`}>
+                  {uitStap.map((k) => (
+                    <option key={k} value={k}>{competentieNaam(db, k)}</option>
+                  ))}
+                </optgroup>
+              )}
+              {![...functie.competentieIds, ...uitStap].includes(doel.competentieId) && (
+                <option value={doel.competentieId}>{competentieNaam(db, doel.competentieId)}</option>
+              )}
             </Select>
           </Field>
           <Field label="Titel van je doel" required>
