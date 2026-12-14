@@ -69,6 +69,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | S18 | Profiel en instellingen (aanvulling) | `/profiel`, `/profiel/:tab` | `S18Profiel.tsx` | RR-01, RR-03, TW-03, NF-04, NF-05, NF-10, AVG |
 | S19 | Functie en loopbaan (aanvulling) | `/ontwikkeling/loopbaan`, `/ontwikkeling/loopbaan/:tab` | `S19Loopbaan.tsx` | PC-02, PC-04, PC-07, LO-02, RR-01 |
 | S20 | Zelfreflectie (aanvulling) | `/ontwikkeling/reflectie` | `S20Zelfreflectie.tsx` | PC-06, PC-08, PC-10, RR-01 |
+| B13 | Cyclus en mentoren (aanvulling) | `/beheer/cyclus` | `B13Cyclusbeheer.tsx` | PC-01, PC-03, RR-01, RR-03, RR-06 |
 | B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
 | B02 | Catalogusbeheer | `/beheer/catalogus` | `B02Catalogusbeheer.tsx` | LO-01 t/m LO-07 |
 | B03 | Events en sessies | `/beheer/events` | `B03Events.tsx` | LO-08 t/m LO-15 |
@@ -84,7 +85,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
 
-S17, S18, S19, S20, B11 en B12 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen; S19 en B12 voor het functieprofiel en het loopbaanpad; S20 voor de zelfreflectie in de cyclus.
+S17, S18, S19, S20, B11, B12 en B13 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen; S19 en B12 voor het functieprofiel en het loopbaanpad; S20 voor de zelfreflectie in de cyclus; B13 voor de mentoren en de jaarovergang.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -191,6 +192,7 @@ De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een
 | Eindfeedback | Medewerker | Aan minimaal drie collega's gevraagd |
 | Zelfreflectie voor het evaluatiegesprek | Medewerker | Ingediend |
 | Evaluatiegesprek | Medewerker, mentor, leidinggevende | Verslag vastgelegd en bevestigd |
+| Uitkomst per leerdoel | Leidinggevende | Elk doel is behaald of niet behaald |
 | Beoordeling | Leidinggevende, in AFAS | Status uit AFAS (in de mock-up een knop bij het evaluatiegesprek) |
 
 - **Verslag:** de mentor of leidinggevende legt het verslag vast op het scherm van het teamlid (S15). De medewerker bevestigt het bij Gesprekken (S05). Een gewijzigd verslag vraagt opnieuw om bevestiging. Wie in het platform geen mentor of leidinggevende heeft, legt het verslag zelf vast.
@@ -200,6 +202,12 @@ De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een
 - **In beeld:** een stap komt in beeld als de termijn binnen 60 dagen valt. Daarvoor staat hij op "Later", zonder taak en zonder signaal.
 - **Instellen (B10):** HR stelt in hoeveel mentorgesprekken er zijn en wanneer, het aantal feedbackgevers, hoeveel dagen vóór het gesprek de voorbereiding klaar moet zijn, en of zelfreflectie, feedback en de bevestiging van het verslag verplicht zijn.
 - **Overzicht voor HR (B08):** per stap het aantal medewerkers dat klaar, open of te laat is, zonder namen.
+- **Uitkomst per leerdoel (S15):** na het evaluatiegesprek legt de leidinggevende per doel vast of het is behaald, met een toelichting. Daarna ligt het doel vast voor de medewerker. Een doel dat niet is behaald, kan mee naar de volgende cyclus en komt daar terug als concept. De mentor leest mee.
+- **Mentor (S15, B13):** HR of de leidinggevende koppelt een mentor. De nieuwe mentor ziet vanaf dat moment de lopende cyclus, de vorige niet meer. Geplande gesprekken gaan mee; vastgelegde verslagen blijven zoals ze waren. De leidinggevende volgt uit AFAS.
+- **Jaarovergang (B13):** HR start het nieuwe cyclusjaar. De termijnen schuiven een jaar op en iedereen in dienst krijgt een cyclus; de mentor en de doelen die meegaan, gaan mee. Een klaargezette cyclus gaat lopen als het startgesprek in beeld komt, tot die tijd blijft de vorige de actieve cyclus.
+- **Instroom (B13, B06):** wie instroomt terwijl de cyclus loopt, krijgt een eigen termijn voor het startgesprek (30 dagen) en de doelen (60 dagen). Stappen met een termijn vóór de instroom vervallen.
+- **Afsluiten door HR (B13):** HR kan een cyclus met een reden afsluiten, bijvoorbeeld bij uitdiensttreding. Open stappen vervallen; doelen, feedback en verslagen blijven bewaard.
+- **Wat HR ziet:** per medewerker de fase en de begeleiders, niet de inhoud van doelen, feedback, reflecties of verslagen.
 
 **Besloten (december 2026):** de regels hierboven zijn een voorstel waarmee is gebouwd, omdat de echte regels nog niet zijn aangeleverd. Het platform waarschuwt en signaleert en houdt geen gesprek tegen.
 
@@ -219,7 +227,7 @@ De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een
 - **Automatisch gedrag:** herevaluatie bij een functie-, team- of vestigingswijziging uit AFAS (RR-04) en het sluiten van toewijzingen bij uitdienst. Meldingen gaan niet echt via Teams of e-mail.
 - **Losse eisen:** berekening van terugbetaling bij uitdienst (SM-03, de voorwaarden staan nog niet vast), het echte ondertekenen van de studieovereenkomst (SM-02) en de kostenimpact van een afmelding (LO-14).
 - **Rapportages:** de cijfers in B01 en B08, ook het effectrapport, zijn dummycijfers en worden niet uit de data berekend. Alleen de tabel met verplichte stappen in de cyclus (B08, Compliance) is geteld uit de demodata.
-- **Cyclus:** uitzonderingen per groep op de cyclusregels (PC-01), het starten van een nieuw cyclusjaar door HR en een eigen vragenlijst per zelfreflectie of feedbackronde.
+- **Cyclus:** uitzonderingen per groep op de cyclusregels (PC-01), een eigen vragenlijst per zelfreflectie of feedbackronde, een doel bijstellen na akkoord met een nieuw akkoord, waarneming als een leidinggevende afwezig is, en het volgen van een nieuwe leidinggevende uit AFAS.
 - **Niet-functioneel:** Engels (NF-04) is een placeholder; toegankelijkheid (NF-05) is niet getoetst; er zijn geen geautomatiseerde tests.
 
 ## Aanvullingen op het datamodel
@@ -235,7 +243,8 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Gesprek | `voorbereiding`, `vastgelegdDoor`, `bevestigdOp`; type `mentor` | Voorbereidingsformulier (PC-04), verslag door de begeleider met bevestiging door de medewerker, tussentijds mentorgesprek |
 | Feedbackverzoek | `ronde`, `herinnerdOp` | Tussentijdse ronde en eindronde (PC-05); herinnering door de aanvrager |
 | Zelfreflectie | nieuwe entiteit | Vaste vragen vóór het voortgangs- en het evaluatiegesprek (PC-10) |
-| Cyclus | `beoordelingAfgerond` | Status van de beoordeling uit AFAS (PC-07) |
+| Cyclus | `beoordelingAfgerond`, `startdatum`, `afsluitreden` | Status van de beoordeling uit AFAS (PC-07); instroom tijdens het jaar; afsluiten door HR |
+| Leerdoel | `afgeslotenOp`, `uitkomstToelichting`, `meenemen`, `voortgezetVan` | Uitkomst na het evaluatiegesprek en een doel dat meegaat naar de volgende cyclus |
 | Toewijzing | `bericht` | Bericht bij toewijzen (TW-02) |
 | Studie | `kostenPerJaar` | SM-01 |
 | Instellingen | nieuwe entiteit, met `cyclusJaar`, `cyclusTermijnen` en `cyclusregels` | Termijnen en drempels uit B10; cyclus per jaar en wat daarin verplicht is (PC-01, PC-08) |
@@ -272,4 +281,7 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 19. **Regels van de cyclus:** hoeveel mentorgesprekken per jaar en wanneer, hoeveel feedbackgevers per ronde, en zijn zelfreflectie en de bevestiging van het verslag verplicht? Er is gebouwd met een voorstel: twee mentorgesprekken, drie feedbackgevers, alles verplicht.
 20. **Wie legt het verslag vast:** nu de mentor of de leidinggevende, met bevestiging door de medewerker. Klopt dat voor elk gesprek, ook als mentor en leidinggevende beiden aanschuiven?
 21. **Zelfreflectie voor iedereen (PC-10):** het ontwerp noemt dit een open discussiepunt. In de mock-up geldt de zelfreflectie voor alle medewerkers, naast het reflectieverslag voor PE-plichtigen.
-22. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+22. **Wie legt de uitkomst van een doel vast:** nu de leidinggevende, na het evaluatiegesprek. Klopt dat, en hoort een niet-behaald doel standaard mee te gaan naar het volgende jaar?
+23. **Wie koppelt de mentor:** nu HR en de leidinggevende. Mag een medewerker zelf een mentor voorstellen, en is er een maximum aan mentees per mentor?
+24. **Instroom tijdens het jaar:** de termijnen van 30 en 60 dagen na instroom zijn een voorstel. Vanaf welk moment in het jaar start iemand pas in de volgende cyclus?
+25. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

@@ -101,7 +101,7 @@ export function S02Ontwikkeling() {
                 </div>
                 <span className="klein">{d.afrondingscriterium}: {v.gedaan} van {v.nodig}</span>
                 <span className="klein gedempt">
-                  {d.itemIds.length} gekoppelde {d.itemIds.length === 1 ? 'activiteit' : 'activiteiten'}{d.isPeDoel ? ' · PE-doel' : ''}
+                  {d.itemIds.length} gekoppelde {d.itemIds.length === 1 ? 'activiteit' : 'activiteiten'}{d.isPeDoel ? ' · PE-doel' : ''}{d.voortgezetVan ? ' · meegenomen uit je vorige cyclus' : ''}
                 </span>
                 {d.opmerkingLeidinggevende && <span className="klein">Opmerking leidinggevende: {d.opmerkingLeidinggevende}</span>}
               </Link>

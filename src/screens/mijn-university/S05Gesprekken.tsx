@@ -5,7 +5,7 @@ import { Kaart, Leeg, Melding, Pagina, Status, Voortgang } from '../../component
 import type { Gesprek, Gesprekstype } from '../../data';
 import { dagenTot, fmtDatum, plusDagen, VANDAAG } from '../../lib/datum';
 import { bevestigVerslag, bewaarVoorbereiding, legVerslagVast, planGesprek } from '../../state/acties';
-import { cyclusstappen, GESPREKSNAAM, REFLECTIE_PAD, verslagBevestigd, zonderBegeleider, type Cyclusstap } from '../../state/cyclus';
+import { cyclusstappen, GESPREKSNAAM, isAfgesloten, REFLECTIE_PAD, verslagBevestigd, zonderBegeleider, type Cyclusstap } from '../../state/cyclus';
 import { actieveCyclus, doelVoortgang, naamVan, type Toon } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -132,6 +132,27 @@ export function S05Gesprekken() {
                     Zelfreflectie: {reflectie.detail.toLowerCase()}. {reflectie.status === 'klaar' && <Link to={REFLECTIE_PAD}>Lees je reflectie</Link>}
                   </span>
                 )}
+              </div>
+            )}
+
+            {g.type === 'eind' && doelen.some(isAfgesloten) && (
+              <div className="kaart kaart--subtiel">
+                <span className="vet">Uitkomst per leerdoel</span>
+                {doelen.filter(isAfgesloten).map((d) => (
+                  <div className="stapel stapel--krap" key={d.id}>
+                    <div className="rij rij--tussen">
+                      <span>{d.titel}</span>
+                      <Status toon={d.status === 'afgerond' ? 'goed' : 'te-laat'}>{d.status === 'afgerond' ? 'Behaald' : 'Niet behaald'}</Status>
+                    </div>
+                    {(d.uitkomstToelichting || d.meenemen) && (
+                      <span className="klein gedempt">
+                        {d.uitkomstToelichting}
+                        {d.meenemen ? ` Dit doel gaat als concept mee naar ${gesprekCyclus.jaar + 1}.` : ''}
+                      </span>
+                    )}
+                  </div>
+                ))}
+                <span className="klein gedempt">Vastgelegd door je leidinggevende na het gesprek. De beoordeling zelf staat in AFAS.</span>
               </div>
             )}
 

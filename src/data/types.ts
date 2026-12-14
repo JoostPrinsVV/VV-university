@@ -148,6 +148,10 @@ export interface Cyclus extends Stempel {
   leidinggevendeId: Id | null;
   /** Komt uit AFAS (PC-07): het platform toont alleen of de beoordeling is afgerond. */
   beoordelingAfgerond: boolean;
+  /** Voor wie later instroomt: de dag waarop de cyclus voor deze medewerker begint. Stappen met een eerdere termijn vervallen. */
+  startdatum: string | null;
+  /** Gevuld als HR de cyclus met de hand heeft afgesloten, bijvoorbeeld bij uitdiensttreding. */
+  afsluitreden: string | null;
 }
 
 export type Leerdoelstatus = 'concept' | 'ter akkoord' | 'akkoord' | 'afgerond' | 'niet behaald';
@@ -168,6 +172,13 @@ export interface Leerdoel extends Stempel {
   /** n:m met Catalogusitem. */
   itemIds: Id[];
   opmerkingLeidinggevende: string;
+  /** Uitkomst na het evaluatiegesprek: de status wordt 'afgerond' of 'niet behaald'. */
+  afgeslotenOp: string | null;
+  uitkomstToelichting: string;
+  /** Een doel dat niet is behaald, kan mee naar de volgende cyclus. */
+  meenemen: boolean;
+  /** Het doel uit de vorige cyclus waar dit doel het vervolg op is. */
+  voortgezetVan: Id | null;
 }
 
 /** Feedback vraag je twee keer per cyclus: vóór het voortgangsgesprek en vóór het evaluatiegesprek. */

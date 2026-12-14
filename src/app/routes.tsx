@@ -11,6 +11,7 @@ import { B09Interesselijsten } from '../screens/beheer/B09Interesselijsten';
 import { B10Instellingen } from '../screens/beheer/B10Instellingen';
 import { B11Bewijzen } from '../screens/beheer/B11Bewijzen';
 import { B12Functies } from '../screens/beheer/B12Functies';
+import { B13Cyclusbeheer } from '../screens/beheer/B13Cyclusbeheer';
 import { E01Sessieportaal } from '../screens/extern/E01Sessieportaal';
 import { E02PreOnboarding } from '../screens/extern/E02PreOnboarding';
 import { S14Teamoverzicht } from '../screens/mijn-team/S14Teamoverzicht';
@@ -92,6 +93,7 @@ export function AppRoutes() {
         <Route path="beheer/instellingen" element={<B10Instellingen key={k} />} />
         <Route path="beheer/bewijzen" element={<B11Bewijzen key={k} />} />
         <Route path="beheer/functies" element={<B12Functies key={k} />} />
+        <Route path="beheer/cyclus" element={<B13Cyclusbeheer key={k} />} />
 
         {/* Extern */}
         <Route path="extern/sessie" element={<E01Sessieportaal key={k} />} />

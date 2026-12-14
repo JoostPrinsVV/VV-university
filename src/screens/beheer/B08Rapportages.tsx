@@ -105,7 +105,7 @@ export function B08Rapportages() {
                 </Tabel>
               )}
               <span className="klein gedempt">
-                Geteld uit de persona&rsquo;s van de mock-up, zonder namen. Wie een stap open heeft staan, zien alleen de mentor en de leidinggevende.
+                Geteld uit de persona&rsquo;s van de mock-up, zonder namen. Welke stap bij wie openstaat, zien alleen de mentor en de leidinggevende; HR ziet per medewerker alleen de fase (Cyclus en mentoren).
               </span>
             </Kaart>
           )}

@@ -3,7 +3,9 @@ import type {
 } from '../data';
 import { standaardVoorkeuren, type Voorkeuren } from '../data';
 import { dagenTot, fmtDatum, maandenGeleden, plusMaanden, VANDAAG } from '../lib/datum';
-import { cyclussignalen } from './cyclus';
+import { actieveCyclus, cyclussignalen } from './cyclus';
+
+export { actieveCyclus };
 
 export type Toon = 'goed' | 'let-op' | 'te-laat' | 'info' | 'neutraal';
 
@@ -30,10 +32,6 @@ export function teamVan(db: Db, persoonId: Id, als: 'mentor' | 'leidinggevende')
 }
 
 // ---------- Cyclus en doelen ----------
-
-export function actieveCyclus(db: Db, persoonId: Id): Cyclus | undefined {
-  return db.cycli.filter((c) => c.persoonId === persoonId).sort((a, b) => b.jaar - a.jaar)[0];
-}
 
 export const doelenVan = (db: Db, persoonId: Id): Leerdoel[] => {
   const ids = new Set(db.cycli.filter((c) => c.persoonId === persoonId).map((c) => c.id));

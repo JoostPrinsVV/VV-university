@@ -53,8 +53,29 @@ export function termijnVan(db: Db, cyclus: Cyclus, fase: Cyclusfase): string {
   return verschuifJaar(db.instellingen.cyclusTermijnen[fase], cyclus.jaar - db.instellingen.cyclusJaar);
 }
 
+/** Een cyclus loopt vanaf het moment dat het startgesprek in beeld komt. HR kan een volgend jaar eerder klaarzetten. */
+export const isGestart = (db: Db, cyclus: Cyclus): boolean => dagenTot(termijnVan(db, cyclus, 'start')) <= VENSTER_DAGEN;
+
+/** Het jaar van de cyclus die nu loopt. Is het ingestelde jaar alleen klaargezet, dan loopt het jaar ervoor nog. */
+export const lopendJaar = (db: Db): number =>
+  dagenTot(db.instellingen.cyclusTermijnen.start) <= VENSTER_DAGEN ? db.instellingen.cyclusJaar : db.instellingen.cyclusJaar - 1;
+
+/** De cyclus waar de medewerker nu in zit: de nieuwste die loopt. */
+export function actieveCyclus(db: Db, persoonId: Id): Cyclus | undefined {
+  const cycli = db.cycli.filter((c) => c.persoonId === persoonId).sort((a, b) => b.jaar - a.jaar);
+  return cycli.find((c) => isGestart(db, c)) ?? cycli[cycli.length - 1];
+}
+
+/** Cycli die lopen en nog niet zijn afgesloten, de oudste eerst. */
 export const openCycli = (db: Db, persoonId: Id): Cyclus[] =>
-  db.cycli.filter((c) => c.persoonId === persoonId && c.fase !== 'afgerond').sort((a, b) => a.jaar - b.jaar);
+  db.cycli.filter((c) => c.persoonId === persoonId && c.fase !== 'afgerond' && isGestart(db, c)).sort((a, b) => a.jaar - b.jaar);
+
+/** Na de uitkomst van het evaluatiegesprek ligt een doel vast. */
+export const isAfgesloten = (doel: { status: string }): boolean => doel.status === 'afgerond' || doel.status === 'niet behaald';
+
+/** Wie later instroomt, krijgt een eigen termijn voor het startgesprek en de doelen. */
+const INSTROOM_START_DAGEN = 30;
+const INSTROOM_DOELEN_DAGEN = 60;
 
 /** Zonder mentor en leidinggevende in het platform legt de medewerker het verslag zelf vast. */
 export const zonderBegeleider = (cyclus: Cyclus): boolean => !cyclus.mentorId && !cyclus.leidinggevendeId;
@@ -71,7 +92,13 @@ export function cyclusstappen(db: Db, cyclus: Cyclus): Cyclusstap[] {
   const statusVan = (klaar: boolean, termijn: string, looptAl: boolean): Stapstatus =>
     klaar ? 'klaar' : dagenTot(termijn) < 0 ? 'te laat' : !looptAl && dagenTot(termijn) > VENSTER_DAGEN ? 'later' : 'open';
 
+  // Instroom tijdens het jaar: wat vóór de eigen startdatum had moeten gebeuren, vervalt.
+  const vanaf = cyclus.startdatum;
+  const eigenTermijn = (termijn: string, dagenNaStart: number): string =>
+    vanaf && plusDagen(vanaf, dagenNaStart) > termijn ? plusDagen(vanaf, dagenNaStart) : termijn;
+
   const voeg = (stap: Omit<Cyclusstap, 'cyclusId' | 'jaar'>) => {
+    if (vanaf && stap.termijn < vanaf) return;
     // Wat klaar is of later komt, vraagt nu niets.
     const stil = stap.status === 'klaar' || stap.status === 'later';
     stappen.push({ ...stap, cyclusId: cyclus.id, jaar: cyclus.jaar, actie: stil ? null : stap.actie, signalen: stil || !stap.verplicht ? [] : stap.signalen });
@@ -140,15 +167,16 @@ export function cyclusstappen(db: Db, cyclus: Cyclus): Cyclusstap[] {
   };
 
   // 1. Startgesprek.
-  gesprekstap('start', 'start', 'start', GESPREKSNAAM.start, termijnVan(db, cyclus, 'start'), gesprekVan('start'));
+  gesprekstap('start', 'start', 'start', GESPREKSNAAM.start, eigenTermijn(termijnVan(db, cyclus, 'start'), INSTROOM_START_DAGEN), gesprekVan('start'));
 
   // 2. Doelen: opgesteld door de medewerker, akkoord van de leidinggevende.
   const doelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus.id);
   const concept = doelen.filter((d) => d.status === 'concept');
   const terAkkoord = doelen.filter((d) => d.status === 'ter akkoord');
+  const afgesloten = doelen.filter(isAfgesloten);
   const akkoord = doelen.length - concept.length - terAkkoord.length;
   const startGepland = gesprekken.some((g) => g.type === 'start' && g.datum);
-  const doelentermijn = termijnVan(db, cyclus, 'doelen');
+  const doelentermijn = eigenTermijn(termijnVan(db, cyclus, 'doelen'), INSTROOM_DOELEN_DAGEN);
   voeg({
     id: 'doelen', fase: 'doelen', soort: 'doelen', label: 'Leerdoelen opgesteld en akkoord', termijn: doelentermijn, verplicht: true,
     status: statusVan(doelen.length > 0 && akkoord === doelen.length, doelentermijn, doelen.length > 0),
@@ -191,8 +219,20 @@ export function cyclusstappen(db: Db, cyclus: Cyclus): Cyclusstap[] {
   reflectiestap('eind', 'eind', plusDagen(eindtermijn, -regels.voorbereidingDagen));
   gesprekstap('eind', 'eind', 'eind', GESPREKSNAAM.eind, eindtermijn, gesprekVan('eind'));
 
-  // 5. De beoordeling zelf blijft in AFAS (PC-07).
+  // 5. Na het evaluatiegesprek legt de leidinggevende per doel de uitkomst vast: behaald of niet behaald.
+  const eindgesprek = gesprekVan('eind');
   const eindKlaar = stappen[stappen.length - 1].status === 'klaar';
+  const gehouden = !!eindgesprek && (!!eindgesprek.verslag || (!!eindgesprek.datum && dagenTot(eindgesprek.datum) < 0));
+  const open = doelen.length - afgesloten.length;
+  voeg({
+    id: 'uitkomst', fase: 'eind', soort: 'doelen', label: 'Uitkomst per leerdoel', termijn: eindtermijn, verplicht: true,
+    status: statusVan(open === 0, eindtermijn, gehouden),
+    detail: !doelen.length ? 'Geen doelen in deze cyclus' : open ? `${afgesloten.length} van ${doelen.length} vastgelegd` : `${afgesloten.filter((d) => d.status === 'afgerond').length} van ${doelen.length} behaald`,
+    actie: null,
+    signalen: gehouden ? ['Uitkomst per leerdoel nog vastleggen'] : [],
+  });
+
+  // 6. De beoordeling zelf blijft in AFAS (PC-07).
   const sluittermijn = termijnVan(db, cyclus, 'afgerond');
   voeg({
     id: 'beoordeling', fase: 'eind', soort: 'beoordeling', label: 'Beoordeling in AFAS', termijn: sluittermijn, verplicht: true,

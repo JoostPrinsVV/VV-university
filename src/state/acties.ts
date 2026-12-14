@@ -2,14 +2,14 @@
 // de store zorgt voor de kopie en het opslaan. Later te vervangen door API-aanroepen.
 import { standaardVoorkeuren, VERPLICHTE_MELDINGEN, type Voorkeuren } from '../data';
 import type {
-  Catalogusitem, Competentie, Db, Factuur, Feedbackronde, Functie, Gesprekstype, Id, Inschrijving, Leerdoel, Loopbaanprofiel, Niveau, Reflectiemoment, Rol, ScopeType,
+  Catalogusitem, Competentie, Cyclus, Cyclusfase, Db, Factuur, Feedbackronde, Functie, Gesprekstype, Id, Inschrijving, Leerdoel, Loopbaanprofiel, Niveau, Reflectiemoment, Rol, ScopeType,
   Sessie, Stempel, Studie, Studievak, Toewijzing, Toewijzingsregel,
 } from '../data';
 import { maakCertificaatnummer, MET_BEWIJS, volgnummerVan } from '../lib/certificaat';
 import { fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
 import { notificeer, verwerkGebeurtenis } from './automatisering';
-import { GESPREKKEN_PAD, GESPREKSNAAM, RONDENAAM } from './cyclus';
-import { bezetting, heeftAfgerond, naamVan, studieActueel } from './selectors';
+import { GESPREKKEN_PAD, GESPREKSNAAM, isGestart, RONDENAAM, termijnVan } from './cyclus';
+import { bezetting, heeftAfgerond, inDienst, naamVan, studieActueel } from './selectors';
 
 export const nieuwId = (prefix: string): Id => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -190,6 +190,142 @@ export function geefFeedback(db: Db, verzoekId: Id, antwoorden: string[]) {
   verzoek.antwoorden = antwoorden;
   verzoek.status = 'beantwoord';
   notificeer(db, verzoek.aanvragerId, 'feedback', `Je hebt feedback ontvangen van ${naamVan(db, verzoek.gevraagdAanId)}.`, '/ontwikkeling/feedback');
+}
+
+/**
+ * Na het evaluatiegesprek legt de leidinggevende per doel de uitkomst vast. Met 'akkoord' gaat een doel weer open.
+ * Een doel dat niet is behaald, kan mee naar de volgende cyclus: daar komt het terug als concept.
+ */
+export function sluitDoelAf(db: Db, doelId: Id, uitkomst: 'afgerond' | 'niet behaald' | 'akkoord', toelichting: string, meenemen: boolean, door: Id) {
+  const doel = db.leerdoelen.find((d) => d.id === doelId);
+  const cyclus = db.cycli.find((c) => c.id === doel?.cyclusId);
+  if (!doel || !cyclus || cyclus.fase === 'afgerond') return;
+  const oud = doel.status;
+  doel.status = uitkomst;
+  doel.afgeslotenOp = uitkomst === 'akkoord' ? null : VANDAAG;
+  doel.uitkomstToelichting = uitkomst === 'akkoord' ? '' : toelichting;
+  doel.meenemen = uitkomst === 'niet behaald' && meenemen;
+  doel.gewijzigdOp = NU;
+  doel.gewijzigdDoor = door;
+  // Gaat het doel toch niet mee, dan vervalt het vervolg zolang de medewerker er nog niets mee heeft gedaan.
+  if (!doel.meenemen) db.leerdoelen = db.leerdoelen.filter((d) => !(d.voortgezetVan === doel.id && d.status === 'concept'));
+  neemDoelenMee(db, cyclus.persoonId);
+  log(db, door, 'Uitkomst leerdoel vastgelegd', 'Leerdoel', doel.id, oud, uitkomst);
+  if (uitkomst !== 'akkoord') {
+    notificeer(db, cyclus.persoonId, 'akkoord', `De uitkomst van je doel "${doel.titel}" is vastgelegd: ${uitkomst === 'afgerond' ? 'behaald' : 'niet behaald'}${doel.meenemen ? `, het gaat mee naar ${cyclus.jaar + 1}` : ''}.`, GESPREKKEN_PAD);
+  }
+}
+
+/** Zet de doelen die meegaan klaar in de volgende cyclus, zodra die er is. Geeft het aantal nieuwe doelen terug. */
+function neemDoelenMee(db: Db, persoonId: Id): number {
+  const cycli = db.cycli.filter((c) => c.persoonId === persoonId);
+  let aantal = 0;
+  for (const doel of [...db.leerdoelen]) {
+    const cyclus = cycli.find((c) => c.id === doel.cyclusId);
+    if (!cyclus || doel.status !== 'niet behaald' || !doel.meenemen) continue;
+    if (db.leerdoelen.some((d) => d.voortgezetVan === doel.id)) continue;
+    const volgende = cycli.find((c) => c.jaar === cyclus.jaar + 1);
+    if (!volgende) continue;
+    db.leerdoelen.push({
+      ...doel, ...stempel(nieuwId('ld'), 'systeem'), cyclusId: volgende.id, status: 'concept', voortgang: 0, reflectie: '',
+      opmerkingLeidinggevende: '', afgeslotenOp: null, uitkomstToelichting: '', meenemen: false, voortgezetVan: doel.id,
+    });
+    aantal++;
+  }
+  return aantal;
+}
+
+// ---------- Cyclusbeheer door HR: mentor, klaarzetten, jaarovergang (PC-01, RR-03) ----------
+
+/**
+ * Koppelt een mentor aan de lopende cycli van een medewerker. De nieuwe mentor ziet vanaf dat moment de doelen,
+ * feedback, reflecties en verslagen; de vorige niet meer. Geplande gesprekken gaan mee, vastgelegde verslagen blijven.
+ */
+export function wijsMentorToe(db: Db, persoonId: Id, mentorId: Id | null, door: Id) {
+  if (mentorId === persoonId) return;
+  const cycli = db.cycli.filter((c) => c.persoonId === persoonId && c.fase !== 'afgerond' && c.mentorId !== mentorId);
+  if (!cycli.length) return;
+  const vorigen = new Set<Id>();
+  for (const cyclus of cycli) {
+    const vorige = cyclus.mentorId;
+    if (vorige) vorigen.add(vorige);
+    cyclus.mentorId = mentorId;
+    cyclus.gewijzigdOp = NU;
+    cyclus.gewijzigdDoor = door;
+    for (const gesprek of db.gesprekken.filter((g) => g.cyclusId === cyclus.id && !g.verslag)) {
+      if (gesprek.type === 'mentor') {
+        if (mentorId) gesprek.deelnemers = [persoonId, mentorId];
+        continue;
+      }
+      const zonderVorige = gesprek.deelnemers.filter((p) => p !== vorige || p === cyclus.leidinggevendeId);
+      gesprek.deelnemers = [...new Set(mentorId ? [...zonderVorige, mentorId] : zonderVorige)];
+    }
+  }
+  const naam = naamVan(db, persoonId);
+  log(db, door, 'Mentor gewijzigd', 'Cyclus', cycli[0].id, [...vorigen].map((p) => naamVan(db, p)).join(', ') || 'geen', mentorId ? naamVan(db, mentorId) : 'geen');
+  notificeer(db, persoonId, 'toewijzing', mentorId ? `${naamVan(db, mentorId)} is nu je mentor.` : 'Je hebt op dit moment geen mentor.', '/ontwikkeling');
+  if (mentorId) notificeer(db, mentorId, 'toewijzing', `Je bent nu mentor van ${naam}. Je ziet de doelen, feedback, reflecties en verslagen van de lopende cyclus.`, `/team/${persoonId}`);
+  for (const vorige of vorigen) if (vorige !== mentorId) notificeer(db, vorige, 'toewijzing', `Je bent geen mentor meer van ${naam}.`, '/team');
+}
+
+/** Maakt een cyclus aan. De mentor gaat mee uit de vorige cyclus; de leidinggevende komt uit AFAS. */
+function maakCyclus(db: Db, persoonId: Id, jaar: number, door: Id): Cyclus | undefined {
+  const persoon = db.personen.find((p) => p.id === persoonId);
+  if (!persoon || db.cycli.some((c) => c.persoonId === persoonId && c.jaar === jaar)) return undefined;
+  const vorige = db.cycli.filter((c) => c.persoonId === persoonId).sort((a, b) => b.jaar - a.jaar)[0];
+  const cyclus: Cyclus = {
+    ...stempel(nieuwId('cy'), door), persoonId, jaar, fase: 'start', mentorId: vorige?.mentorId ?? null,
+    leidinggevendeId: persoon.leidinggevendeId, beoordelingAfgerond: false, startdatum: null, afsluitreden: null,
+  };
+  // Loopt de cyclus al, dan stroomt de medewerker vandaag in: eerdere stappen vervallen, het startgesprek krijgt een eigen termijn.
+  if (isGestart(db, cyclus)) cyclus.startdatum = VANDAAG;
+  db.cycli.push(cyclus);
+  neemDoelenMee(db, persoonId);
+  return cyclus;
+}
+
+/** Zet voor één medewerker de cyclus van het jaar klaar, bijvoorbeeld bij indiensttreding. */
+export function zetCyclusKlaar(db: Db, persoonId: Id, jaar: number, door: Id): boolean {
+  const cyclus = maakCyclus(db, persoonId, jaar, door);
+  if (!cyclus) return false;
+  if (door !== 'systeem') log(db, door, 'Cyclus klaargezet', 'Cyclus', cyclus.id, null, String(jaar));
+  notificeer(db, persoonId, 'toewijzing', `Je cyclus ${jaar} staat klaar. Plan je startgesprek vóór ${fmtDatum(cyclus.startdatum ? plusDagen(cyclus.startdatum, 30) : termijnVan(db, cyclus, 'start'))}.`, GESPREKKEN_PAD);
+  return true;
+}
+
+/**
+ * De jaarovergang: de termijnen en de mentorgesprekken schuiven een jaar op en iedereen in dienst krijgt een cyclus
+ * voor het nieuwe jaar. Mentor en doelen die meegaan, gaan mee. De lopende cyclus loopt gewoon door tot hij is afgerond.
+ */
+export function startCyclusjaar(db: Db, door: Id): { jaar: number; cycli: number } {
+  const inst = db.instellingen;
+  const plusJaar = (iso: string) => `${Number(iso.slice(0, 4)) + 1}${iso.slice(4)}`;
+  const jaar = inst.cyclusJaar + 1;
+  inst.cyclusJaar = jaar;
+  for (const fase of Object.keys(inst.cyclusTermijnen) as Cyclusfase[]) inst.cyclusTermijnen[fase] = plusJaar(inst.cyclusTermijnen[fase]);
+  inst.cyclusregels.mentorgesprekken = inst.cyclusregels.mentorgesprekken.map(plusJaar);
+  let cycli = 0;
+  for (const persoon of inDienst(db)) {
+    const cyclus = maakCyclus(db, persoon.id, jaar, door);
+    if (!cyclus) continue;
+    cycli++;
+    notificeer(db, persoon.id, 'toewijzing', `HR heeft de cyclus ${jaar} klaargezet. Je startgesprek plan je vóór ${fmtDatum(termijnVan(db, cyclus, 'start'))}.`, '/ontwikkeling');
+  }
+  log(db, door, 'Cyclusjaar gestart', 'Instellingen', 'instellingen', String(jaar - 1), `${jaar}: ${cycli} cycli klaargezet`);
+  return { jaar, cycli };
+}
+
+/** HR sluit een cyclus met de hand af, bijvoorbeeld bij uitdiensttreding. Open stappen vervallen. */
+export function sluitCyclusAf(db: Db, cyclusId: Id, reden: string, door: Id) {
+  const cyclus = db.cycli.find((c) => c.id === cyclusId);
+  if (!cyclus || cyclus.fase === 'afgerond') return;
+  const oud = cyclus.fase;
+  cyclus.fase = 'afgerond';
+  cyclus.afsluitreden = reden;
+  cyclus.gewijzigdOp = NU;
+  cyclus.gewijzigdDoor = door;
+  log(db, door, 'Cyclus afgesloten door HR', 'Cyclus', cyclus.id, oud, `afgerond: ${reden}`);
+  notificeer(db, cyclus.persoonId, 'akkoord', `HR heeft je cyclus ${cyclus.jaar} afgesloten: ${reden}`, '/ontwikkeling');
 }
 
 // ---------- Akkoord op een item (LO-22) ----------

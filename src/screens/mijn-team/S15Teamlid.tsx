@@ -1,21 +1,72 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Field, Textarea } from '@fluentui/react-components';
+import { Button, Checkbox, Field, Input, Select, Textarea } from '@fluentui/react-components';
 import { Stappenlijst } from '../../components/Cyclus';
 import { Eisenlijst, Looppad, Niveaumeter } from '../../components/Loopbaan';
 import { Kaart, Label, Leeg, Pagina, Status, Tabel, Voortgang } from '../../components/ui';
-import { niveauNaam } from '../../data';
+import { niveauNaam, type Leerdoel } from '../../data';
 import { REFLECTIEVRAGEN } from '../../data/ontwikkeling';
 import { dagenTot, fmtDatum } from '../../lib/datum';
-import { beoordeelDoel, legVerslagVast, zetBeoordelingAfgerond } from '../../state/acties';
-import { cyclusstappen, GESPREKSNAAM, openCycli, RONDENAAM, verslagBevestigd } from '../../state/cyclus';
+import { beoordeelDoel, legVerslagVast, sluitDoelAf, wijsMentorToe, zetBeoordelingAfgerond } from '../../state/acties';
+import { cyclusstappen, GESPREKSNAAM, isAfgesloten, openCycli, RONDENAAM, verslagBevestigd } from '../../state/cyclus';
 import {
-  actieveCyclus, competentieNaam, compliance, doelToon, doelVoortgang, faseLabel, functieNaam, itemVan, naamVan, pogingLabel, studieSignalen,
+  actieveCyclus, competentieNaam, compliance, doelToon, doelVoortgang, faseLabel, functieNaam, inDienst, itemVan, naamVan, pogingLabel, studieSignalen,
   teamVan, termijnLabel, termijnstatus, termijnToon, toewijzingenVan,
 } from '../../state/selectors';
 import { certificaatPad, heeftBewijs } from '../../state/certificaten';
 import { competentiebeeld, doelfunctieVan, functieVan, loopbaanpad, loopbaanprofielVan, magLoopbaanZien, vergelijkFuncties } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
+
+type Uitkomst = 'akkoord' | 'afgerond' | 'niet behaald';
+
+/** De uitkomst van één leerdoel na het evaluatiegesprek. De leidinggevende legt vast; de mentor leest mee. */
+function Doeluitkomst({ doel, jaar, magVastleggen }: { doel: Leerdoel; jaar: number; magVastleggen: boolean }) {
+  const { db, ik, muteer, meld } = useApp();
+  const [keuze, setKeuze] = useState<Uitkomst>(isAfgesloten(doel) ? (doel.status as Uitkomst) : 'akkoord');
+  const [toelichting, setToelichting] = useState(doel.uitkomstToelichting);
+  const [meenemen, setMeenemen] = useState(doel.meenemen);
+  const v = doelVoortgang(db, doel);
+  const nogNietAkkoord = doel.status === 'concept' || doel.status === 'ter akkoord';
+  const gewijzigd = keuze !== (isAfgesloten(doel) ? doel.status : 'akkoord') || toelichting !== doel.uitkomstToelichting || (keuze === 'niet behaald' && meenemen !== doel.meenemen);
+
+  return (
+    <div className="stapel stapel--krap">
+      <div className="rij rij--tussen">
+        <span>{doel.titel} <span className="klein gedempt">· {v.gedaan} van {v.nodig} activiteiten</span></span>
+        <Status toon={doelToon(doel.status)}>{doel.status === 'afgerond' ? 'Behaald' : doel.status === 'niet behaald' ? 'Niet behaald' : nogNietAkkoord ? doel.status : 'Nog open'}</Status>
+      </div>
+      {!magVastleggen && isAfgesloten(doel) && (
+        <span className="klein gedempt">{doel.uitkomstToelichting}{doel.meenemen ? ` Gaat mee naar ${jaar + 1}.` : ''}</span>
+      )}
+      {magVastleggen && nogNietAkkoord && <span className="klein gedempt">Dit doel heeft nog geen akkoord; een uitkomst leg je vast na het akkoord.</span>}
+      {magVastleggen && !nogNietAkkoord && (
+        <div className="rij rij--boven">
+          <Field label="Uitkomst">
+            <Select aria-label={`Uitkomst van ${doel.titel}`} value={keuze} onChange={(_, d) => setKeuze(d.value as Uitkomst)}>
+              <option value="akkoord">Nog open</option>
+              <option value="afgerond">Behaald</option>
+              <option value="niet behaald">Niet behaald</option>
+            </Select>
+          </Field>
+          <Field label="Toelichting" style={{ flex: 1, minWidth: 200 }}>
+            <Input value={toelichting} disabled={keuze === 'akkoord'} onChange={(_, d) => setToelichting(d.value)} />
+          </Field>
+          {keuze === 'niet behaald' && <Checkbox label={`Neem mee naar ${jaar + 1}`} checked={meenemen} onChange={(_, d) => setMeenemen(d.checked === true)} />}
+          <Button
+            appearance="outline"
+            disabled={!gewijzigd}
+            onClick={() => {
+              muteer((d) => sluitDoelAf(d, doel.id, keuze, toelichting.trim(), meenemen, ik.id));
+              meld(keuze === 'akkoord' ? 'Het doel staat weer open.' : `De uitkomst is vastgelegd${keuze === 'niet behaald' && meenemen ? `; het doel gaat als concept mee naar ${jaar + 1}` : ''}.`);
+            }}
+          >
+            Leg de uitkomst vast
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function S15Teamlid() {
   const { persoonId } = useParams();
@@ -75,6 +126,33 @@ export function S15Teamlid() {
         </>
       }
     >
+      <Kaart titel="Begeleiding" variant="subtiel">
+        <div className="rij rij--boven">
+          <Field label="Leidinggevende" hint="Uit AFAS">
+            <span>{naamVan(db, persoon.leidinggevendeId)}</span>
+          </Field>
+          <Field label="Mentor" hint={alsMentor ? undefined : 'Een nieuwe mentor ziet de lopende cyclus; de vorige niet meer.'}>
+            {alsMentor || !cyclus ? (
+              <span>{cyclus?.mentorId ? naamVan(db, cyclus.mentorId) : 'Geen mentor'}</span>
+            ) : (
+              <Select
+                aria-label={`Mentor van ${persoon.naam}`}
+                value={cyclus.mentorId ?? ''}
+                onChange={(_, d) => {
+                  muteer((x) => wijsMentorToe(x, persoon.id, d.value || null, ik.id));
+                  meld(d.value ? `${naamVan(db, d.value)} is nu mentor van ${voornaam}. Beiden krijgen een melding.` : `${voornaam} heeft nu geen mentor.`);
+                }}
+              >
+                <option value="">Geen mentor</option>
+                {inDienst(db).filter((p) => p.id !== persoon.id).map((p) => (
+                  <option key={p.id} value={p.id}>{p.naam}</option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+      </Kaart>
+
       {openCycli(db, persoon.id).map((c) => {
         const stappen = cyclusstappen(db, c);
         const klaar = stappen.filter((s) => s.status === 'klaar').length;
@@ -272,6 +350,22 @@ export function S15Teamlid() {
                   )
                 )}
               </div>
+              {g.type === 'eind' && gesprekCyclus && (
+                <div className="stapel">
+                  <div>
+                    <div className="vet">Uitkomst per leerdoel</div>
+                    <div className="klein gedempt">
+                      {alsMentor
+                        ? 'De leidinggevende legt na het gesprek per doel vast of het is behaald.'
+                        : `Leg na het gesprek per doel vast of het is behaald. ${voornaam} krijgt een melding. Een doel dat niet is behaald, kan als concept mee naar ${gesprekCyclus.jaar + 1}.`}
+                    </div>
+                  </div>
+                  {db.leerdoelen.filter((d) => d.cyclusId === gesprekCyclus.id).length === 0 && <span className="klein gedempt">Geen doelen in deze cyclus.</span>}
+                  {db.leerdoelen.filter((d) => d.cyclusId === gesprekCyclus.id).map((d) => (
+                    <Doeluitkomst key={`${d.id}-${d.status}`} doel={d} jaar={gesprekCyclus.jaar} magVastleggen={!alsMentor && gesprekCyclus.fase !== 'afgerond'} />
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}

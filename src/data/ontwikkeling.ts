@@ -2,7 +2,7 @@ import { s } from './basis';
 import type { Cyclus, Feedbackronde, Feedbackverzoek, Gesprek, Leerdoel, Reflectiemoment, Zelfreflectie } from './types';
 
 const cyclus = (id: string, persoonId: string, jaar: number, fase: Cyclus['fase'], mentorId: string | null, leidinggevendeId: string | null = 'p-mark'): Cyclus => ({
-  ...s(id), persoonId, jaar, fase, mentorId, leidinggevendeId, beoordelingAfgerond: false,
+  ...s(id), persoonId, jaar, fase, mentorId, leidinggevendeId, beoordelingAfgerond: false, startdatum: null, afsluitreden: null,
 });
 
 export const cycli: Cyclus[] = [
@@ -34,6 +34,10 @@ const doel = (d: Partial<Leerdoel> & Pick<Leerdoel, 'id' | 'cyclusId' | 'compete
   isPeDoel: false,
   itemIds: [],
   opmerkingLeidinggevende: '',
+  afgeslotenOp: null,
+  uitkomstToelichting: '',
+  meenemen: false,
+  voortgezetVan: null,
   ...d,
 });
 

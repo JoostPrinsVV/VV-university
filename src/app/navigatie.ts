@@ -57,6 +57,7 @@ export const MENU: Menugroep[] = [
       { id: 'B04', label: 'Toewijzingsregels', pad: '/beheer/toewijzingsregels', rollen: INRICHTING },
       { id: 'B05', label: 'Rollen en groepen', pad: '/beheer/rollen-en-groepen', rollen: INRICHTING },
       { id: 'B12', label: 'Functies en competenties', pad: '/beheer/functies', rollen: BEHEER },
+      { id: 'B13', label: 'Cyclus en mentoren', pad: '/beheer/cyclus', rollen: BEHEER },
       { id: 'B06', label: 'Onboarding', pad: '/beheer/onboarding', rollen: BEHEER },
       { id: 'B07', label: 'Studies en facturen', pad: '/beheer/studies', rollen: BEHEER },
       { id: 'B11', label: 'Bewijzen', pad: '/beheer/bewijzen', rollen: BEHEER },

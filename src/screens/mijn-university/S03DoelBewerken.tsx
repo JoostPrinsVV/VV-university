@@ -5,6 +5,7 @@ import { AiLabel, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang, Zweefb
 import type { Leerdoel } from '../../data';
 import { fmtDatum, NU } from '../../lib/datum';
 import { bewaarDoel, nieuwId } from '../../state/acties';
+import { isAfgesloten } from '../../state/cyclus';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, heeftAfgerond, itemVan, matchendeItems } from '../../state/selectors';
 import { certificaatPad, heeftBewijs } from '../../state/certificaten';
 import { doelfunctieVan, groeicompetenties } from '../../state/loopbaan';
@@ -42,6 +43,10 @@ export function S03DoelBewerken() {
         isPeDoel: false,
         itemIds: [],
         opmerkingLeidinggevende: '',
+        afgeslotenOp: null,
+        uitkomstToelichting: '',
+        meenemen: false,
+        voortgezetVan: null,
       },
   );
 
@@ -61,7 +66,9 @@ export function S03DoelBewerken() {
   // Voorbeeld van een latere AI-suggestie: aanbod dat niet op competentie matcht maar wel bij het doel past.
   const aiSuggestie = db.catalogus.find((c) => c.id === 'c-boost' && !doel.itemIds.includes(c.id) && doel.competentieId === 'k-communicatie');
   const compleet = doel.titel.trim() && doel.smartOmschrijving.trim();
-  const vergrendeld = doel.status === 'ter akkoord';
+  const afgesloten = isAfgesloten(doel);
+  const vergrendeld = doel.status === 'ter akkoord' || afgesloten;
+  const vorigDoel = db.leerdoelen.find((d) => d.id === doel.voortgezetVan);
 
   const zetAantal = (n: number) =>
     zet({ benodigdAantal: n, afrondingscriterium: `${n === 1 ? 'Eén' : n} van de gekoppelde activiteiten afgerond` });
@@ -83,7 +90,16 @@ export function S03DoelBewerken() {
       {!bestaand && aantalDoelen >= 2 && (
         <Melding toon="let-op">Je hebt al {aantalDoelen} doelen in deze cyclus. Eén of twee doelen werkt het best.</Melding>
       )}
-      {vergrendeld && (
+      {afgesloten && (
+        <Melding toon={doel.status === 'afgerond' ? 'goed' : 'let-op'}>
+          Dit doel is op {fmtDatum(doel.afgeslotenOp)} afgesloten als {doel.status === 'afgerond' ? 'behaald' : 'niet behaald'}. {doel.uitkomstToelichting}
+          {doel.meenemen ? ' Het gaat als concept mee naar je volgende cyclus.' : ''}
+        </Melding>
+      )}
+      {vorigDoel && doel.status === 'concept' && (
+        <Melding toon="info">Dit doel gaat verder op je doel uit je vorige cyclus. Pas het aan waar nodig en stuur het opnieuw ter akkoord.</Melding>
+      )}
+      {vergrendeld && !afgesloten && (
         <Melding toon="info">Dit doel ligt ter akkoord bij je leidinggevende. Je kunt het weer aanpassen als het is beoordeeld.</Melding>
       )}
       {doel.opmerkingLeidinggevende && (
@@ -216,9 +232,9 @@ export function S03DoelBewerken() {
         </div>
       </div>
 
-      <Zweefbalk tekst={vergrendeld ? 'Dit doel ligt ter akkoord' : compleet ? 'Klaar om te versturen' : 'Vul de titel en de SMART-omschrijving in'}>
+      <Zweefbalk tekst={afgesloten ? 'Dit doel is afgesloten' : vergrendeld ? 'Dit doel ligt ter akkoord' : compleet ? 'Klaar om te versturen' : 'Vul de titel en de SMART-omschrijving in'}>
         <Button onClick={() => navigate('/ontwikkeling')}>Annuleer</Button>
-        <Button disabled={!doel.titel.trim()} onClick={() => opslaan(doel.status)}>Sla op</Button>
+        <Button disabled={!doel.titel.trim() || afgesloten} onClick={() => opslaan(doel.status)}>Sla op</Button>
         <Button className="primair" disabled={!compleet || vergrendeld} onClick={() => opslaan('ter akkoord')}>
           {doel.status === 'akkoord' ? 'Stuur opnieuw ter akkoord' : 'Stuur ter akkoord'}
         </Button>

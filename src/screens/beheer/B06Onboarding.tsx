@@ -1,8 +1,9 @@
 import { Button, Checkbox, Field, Input } from '@fluentui/react-components';
 import { Kaart, Label, Pagina, Status, Tabel, Voortgang } from '../../components/ui';
 import { fmtDatum, fmtTermijn, NU, VANDAAG } from '../../lib/datum';
-import { nieuwId } from '../../state/acties';
+import { nieuwId, zetCyclusKlaar } from '../../state/acties';
 import { verwerkGebeurtenis } from '../../state/automatisering';
+import { lopendJaar } from '../../state/cyclus';
 import { heeftAfgerond, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -30,7 +31,8 @@ export function B06Onboarding() {
       d.rolbezettingen = d.rolbezettingen.filter((r) => !(r.persoonId === persoonId && r.rol === 'nieuweMedewerker'));
       // De gebeurtenis start alle actieve regels met de trigger "indiensttreding" (TW-08).
       verwerkGebeurtenis(d, 'indiensttreding', persoonId);
-      d.cycli.push({ id: nieuwId('cy'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, jaar: 2027, fase: 'start', mentorId: null, leidinggevendeId: p.leidinggevendeId, beoordelingAfgerond: false });
+      // De cyclus die loopt, en een volgend jaar als HR dat al heeft klaargezet.
+      for (let jaar = lopendJaar(d); jaar <= d.instellingen.cyclusJaar; jaar++) zetCyclusKlaar(d, persoonId, jaar, 'systeem');
     });
     meld('Indiensttreding verwerkt: zakelijk account gekoppeld aan hetzelfde dossier, onboarding en verplichte basis toegewezen.');
   };
