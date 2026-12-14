@@ -3,6 +3,7 @@ import type {
 } from '../data';
 import { standaardVoorkeuren, type Voorkeuren } from '../data';
 import { dagenTot, fmtDatum, maandenGeleden, plusMaanden, VANDAAG } from '../lib/datum';
+import { cyclussignalen } from './cyclus';
 
 export type Toon = 'goed' | 'let-op' | 'te-laat' | 'info' | 'neutraal';
 
@@ -179,16 +180,7 @@ export const pogingLabel = (poging: number): string => (poging <= 1 ? 'Eerste ka
 // ---------- Signalen voor teamoverzicht en takenlijst (PC-08, SM-09) ----------
 
 export function signalenVoor(db: Db, persoonId: Id): string[] {
-  const signalen: string[] = [];
-  const cyclus = actieveCyclus(db, persoonId);
-  if (cyclus) {
-    const doelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus.id);
-    const gesprekken = db.gesprekken.filter((g) => g.cyclusId === cyclus.id);
-    if (!gesprekken.some((g) => g.type === 'start' && g.datum)) signalen.push('Startgesprek niet gepland');
-    else if (!doelen.length) signalen.push('Doelen nog niet opgesteld');
-    if (doelen.some((d) => d.status === 'ter akkoord')) signalen.push('Akkoord op doel open');
-    if (doelen.some((d) => d.status === 'concept')) signalen.push('Doel nog in concept');
-  }
+  const signalen: string[] = cyclussignalen(db, persoonId);
   if (db.feedbackverzoeken.some((f) => f.gevraagdAanId === persoonId && f.status === 'open')) signalen.push('Feedbackverzoek open');
   for (const studie of db.studies.filter((x) => x.persoonId === persoonId)) signalen.push(...studieSignalen(db, studie));
   return signalen;
@@ -197,7 +189,7 @@ export function signalenVoor(db: Db, persoonId: Id): string[] {
 export const FASEN: { id: Cyclus['fase']; label: string; periode: string }[] = [
   { id: 'start', label: 'Startgesprek', periode: 'december' },
   { id: 'doelen', label: 'Doelen', periode: 'akkoord vóór 31 januari' },
-  { id: 'feedback', label: 'Feedback', periode: 'april tot september' },
+  { id: 'feedback', label: 'Tussentijdse feedback', periode: 'april en mei' },
   { id: 'voortgang', label: 'Voortgangsgesprek', periode: 'juni' },
   { id: 'eind', label: 'Eindfeedback en evaluatie', periode: 'november en december' },
   { id: 'afgerond', label: 'Afgerond', periode: 'beoordeling in AFAS' },

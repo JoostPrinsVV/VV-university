@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Toast, ToastTitle, useToastController } from '@fluentui/react-components';
 import { startDb, type Db, type Persoon } from '../data';
 import { dagelijkseVerwerking } from './automatisering';
+import { werkFasenBij } from './cyclus';
 
 export type DemoRol =
   | 'medewerker'
@@ -33,11 +34,12 @@ export const DEMO_ROLLEN: { id: DemoRol; label: string; persoonId: string; start
 
 export const TOASTER = 'meldingen';
 // Verhoog het versienummer als de vorm van de data verandert; oude demostanden worden dan genegeerd.
-const SLEUTEL = 'vv-university-mockup-v6';
+const SLEUTEL = 'vv-university-mockup-v7';
 
 /** Beginstand: de dummydata na één dagelijkse verwerking, zodat de eerste meldingen klaarstaan. */
 function beginstand(): Db {
   const db = startDb();
+  werkFasenBij(db);
   dagelijkseVerwerking(db);
   return db;
 }
@@ -83,6 +85,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStaat((huidig) => {
       const db = structuredClone(huidig.db);
       actie(db);
+      // De fase van een cyclus volgt uit de stappen die klaar zijn.
+      werkFasenBij(db);
       return { ...huidig, db };
     });
   }, []);

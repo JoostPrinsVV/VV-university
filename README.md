@@ -50,10 +50,10 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | ID | Scherm | Route | Component | Eisen |
 | --- | --- | --- | --- | --- |
 | S01 | Start | `/start` | `S01Start.tsx` | LO-16, LO-19, PC-08, TW-02 |
-| S02 | Mijn ontwikkeling | `/ontwikkeling` | `S02Ontwikkeling.tsx` | PC-01 t/m PC-06 |
+| S02 | Mijn ontwikkeling | `/ontwikkeling` | `S02Ontwikkeling.tsx` | PC-01 t/m PC-06, PC-08 |
 | S03 | Doel bewerken | `/ontwikkeling/doel/:id` (`nieuw` voor een nieuw doel) | `S03DoelBewerken.tsx` | PC-02, PC-03, PC-09, LO-02, LO-18 |
-| S04 | Feedback | `/ontwikkeling/feedback` | `S04Feedback.tsx` | PC-05, RR-01 |
-| S05 | Gesprekken | `/ontwikkeling/gesprekken` | `S05Gesprekken.tsx` | PC-04, PC-06, PC-07, SM-10 |
+| S04 | Feedback | `/ontwikkeling/feedback` | `S04Feedback.tsx` | PC-05, PC-08, RR-01 |
+| S05 | Gesprekken | `/ontwikkeling/gesprekken` | `S05Gesprekken.tsx` | PC-04, PC-06, PC-07, PC-08, SM-10 |
 | S06 | Catalogus | `/ontdekken` | `S06Catalogus.tsx` | LO-01 t/m LO-06 |
 | S07 | Itemdetail | `/ontdekken/item/:id` | `S07Itemdetail.tsx` | LO-01, LO-06, LO-08, LO-09, LO-18, LO-20, LO-22 |
 | S08 | Leerlijn | `/ontdekken/leerlijn/:id` | `S08Leerlijn.tsx` | LO-03, TW-07 |
@@ -68,6 +68,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | S17 | Certificaat (aanvulling) | `/leerdossier/certificaat/:id` | `S17Certificaat.tsx` | LO-03, LO-16, LO-17, LO-19, LO-20 |
 | S18 | Profiel en instellingen (aanvulling) | `/profiel`, `/profiel/:tab` | `S18Profiel.tsx` | RR-01, RR-03, TW-03, NF-04, NF-05, NF-10, AVG |
 | S19 | Functie en loopbaan (aanvulling) | `/ontwikkeling/loopbaan`, `/ontwikkeling/loopbaan/:tab` | `S19Loopbaan.tsx` | PC-02, PC-04, PC-07, LO-02, RR-01 |
+| S20 | Zelfreflectie (aanvulling) | `/ontwikkeling/reflectie` | `S20Zelfreflectie.tsx` | PC-06, PC-08, PC-10, RR-01 |
 | B01 | Beheerdashboard | `/beheer` | `B01Beheerdashboard.tsx` | RP-01 t/m RP-04 |
 | B02 | Catalogusbeheer | `/beheer/catalogus` | `B02Catalogusbeheer.tsx` | LO-01 t/m LO-07 |
 | B03 | Events en sessies | `/beheer/events` | `B03Events.tsx` | LO-08 t/m LO-15 |
@@ -83,7 +84,7 @@ Elk scherm toont onder de titel zijn scherm-ID en de eisen-ID's uit het ontwerpd
 | E01 | Sessieportaal externe docent | `/extern/sessie` | `E01Sessieportaal.tsx` | LO-13, LO-11, RR-05 |
 | E02 | Pre-onboarding | `/welkom` | `E02PreOnboarding.tsx` | TW-05, TW-06 |
 
-S17, S18, S19, B11 en B12 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen; S19 en B12 voor het functieprofiel en het loopbaanpad.
+S17, S18, S19, S20, B11 en B12 staan niet in het schermoverzicht van het ontwerpdocument. S17 en B11 zijn toegevoegd voor de diploma's, certificaten en deelnamebewijzen; S18 voor het profiel en de persoonlijke instellingen; S19 en B12 voor het functieprofiel en het loopbaanpad; S20 voor de zelfreflectie in de cyclus.
 
 De routes gebruiken een hash (`/#/start`), zodat de build ook als statische bestanden werkt.
 
@@ -126,6 +127,7 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 - **Regels wijzen toe:** bij het activeren van een regel krijgt iedereen die nu onder de regel valt het item, tenzij je dat uitvinkt. Per regel is er ook "Voer nu uit". Wie het item al heeft of nog geldig heeft afgerond, wordt overgeslagen.
 - **Gebeurtenissen starten regels:** een indiensttreding (B06) start de regels met die trigger. De afronding van een item of leerlijn start de regel die erop volgt (triggerketen), bijvoorbeeld Onboarding V&V en daarna de discipline-onboarding.
 - **Dagelijkse verwerking (B10):** verplichte items waarvan de geldigheid binnen 30 dagen verloopt, worden opnieuw toegewezen. Herinneringen gaan 14 en 3 dagen voor de deadline; na de deadline volgt escalatie naar de leidinggevende en HR. Opnieuw draaien geeft geen dubbele meldingen.
+- **Cyclus:** de dagelijkse verwerking herinnert de medewerker aan een verplichte stap in de cyclus en meldt een verlopen termijn aan mentor en leidinggevende. Na elke wijziging schuift de fase van een cyclus door als alle verplichte stappen van die fase klaar zijn.
 - **Meldingen:** de knop Meldingen in de kopbalk toont herinneringen, escalaties, toewijzingen, akkoorden, feedbackverzoeken en studiesignalen van de gekozen persona.
 - **Wachtlijst:** bij een afmelding schuift de eerste op de wachtlijst door en krijgt een melding; docent en secretariaat horen van de afmelding.
 - **Leerlijn:** een leerlijn is afgerond zodra het afrondingscriterium is gehaald.
@@ -174,6 +176,33 @@ Je opent het scherm (S19) onder Mijn ontwikkeling, bij Functie en loopbaan.
 
 **Besloten (december 2026):** de mock-up krijgt fictieve niveaus die HR later vervangt; een medewerker mag zichzelf inschatten, vrijwillig en zichtbaar voor mentor en leidinggevende; het pad toont de lijn omhoog en elke andere functie is ernaast te leggen; overige eisen zijn studie, titel en training, zonder ervaringsjaren.
 
+## De cyclus stap voor stap
+
+De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een taak voor de medewerker (Start en Mijn ontwikkeling) en een signaal voor mentor en leidinggevende (Mijn team). De logica staat in `src/state/cyclus.ts`; alle schermen lezen dezelfde stappen.
+
+| Stap | Wie | Klaar als |
+| --- | --- | --- |
+| Startgesprek | Medewerker plant, begeleider legt vast | Verslag vastgelegd en bevestigd |
+| Leerdoelen | Medewerker stelt op, leidinggevende geeft akkoord | Minimaal één doel, alle doelen akkoord |
+| Mentorgesprek (twee per jaar) | Medewerker en mentor | Verslag vastgelegd en bevestigd |
+| Tussentijdse feedback | Medewerker | Aan minimaal drie collega's gevraagd |
+| Zelfreflectie voor het voortgangsgesprek | Medewerker | Ingediend |
+| Voortgangsgesprek | Medewerker, mentor, leidinggevende | Verslag vastgelegd en bevestigd |
+| Eindfeedback | Medewerker | Aan minimaal drie collega's gevraagd |
+| Zelfreflectie voor het evaluatiegesprek | Medewerker | Ingediend |
+| Evaluatiegesprek | Medewerker, mentor, leidinggevende | Verslag vastgelegd en bevestigd |
+| Beoordeling | Leidinggevende, in AFAS | Status uit AFAS (in de mock-up een knop bij het evaluatiegesprek) |
+
+- **Verslag:** de mentor of leidinggevende legt het verslag vast op het scherm van het teamlid (S15). De medewerker bevestigt het bij Gesprekken (S05). Een gewijzigd verslag vraagt opnieuw om bevestiging. Wie in het platform geen mentor of leidinggevende heeft, legt het verslag zelf vast.
+- **Zelfreflectie (S20):** vier vaste vragen per moment. Een concept ziet alleen de medewerker. Na het indienen lezen de mentor en de leidinggevende mee; HR ziet de inhoud niet.
+- **Feedback (S04):** twee rondes per cyclus. De verplichting is het vragen; een collega herinneren kan één keer per dag.
+- **Waarschuwen, niet blokkeren:** bij het voortgangs- en evaluatiegesprek staat wat nog ontbreekt. Het gesprek gaat altijd door.
+- **In beeld:** een stap komt in beeld als de termijn binnen 60 dagen valt. Daarvoor staat hij op "Later", zonder taak en zonder signaal.
+- **Instellen (B10):** HR stelt in hoeveel mentorgesprekken er zijn en wanneer, het aantal feedbackgevers, hoeveel dagen vóór het gesprek de voorbereiding klaar moet zijn, en of zelfreflectie, feedback en de bevestiging van het verslag verplicht zijn.
+- **Overzicht voor HR (B08):** per stap het aantal medewerkers dat klaar, open of te laat is, zonder namen.
+
+**Besloten (december 2026):** de regels hierboven zijn een voorstel waarmee is gebouwd, omdat de echte regels nog niet zijn aangeleverd. Het platform waarschuwt en signaleert en houdt geen gesprek tegen.
+
 ## Wat is gesimuleerd
 
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
@@ -189,7 +218,8 @@ Je opent het scherm (S19) onder Mijn ontwikkeling, bij Functie en loopbaan.
 - **Rollen:** externe deelnemer en technisch beheerder hebben geen eigen ingang in de rolwisselaar.
 - **Automatisch gedrag:** herevaluatie bij een functie-, team- of vestigingswijziging uit AFAS (RR-04) en het sluiten van toewijzingen bij uitdienst. Meldingen gaan niet echt via Teams of e-mail.
 - **Losse eisen:** berekening van terugbetaling bij uitdienst (SM-03, de voorwaarden staan nog niet vast), het echte ondertekenen van de studieovereenkomst (SM-02) en de kostenimpact van een afmelding (LO-14).
-- **Rapportages:** de cijfers in B01 en B08, ook het effectrapport, zijn dummycijfers en worden niet uit de data berekend.
+- **Rapportages:** de cijfers in B01 en B08, ook het effectrapport, zijn dummycijfers en worden niet uit de data berekend. Alleen de tabel met verplichte stappen in de cyclus (B08, Compliance) is geteld uit de demodata.
+- **Cyclus:** uitzonderingen per groep op de cyclusregels (PC-01), het starten van een nieuw cyclusjaar door HR en een eigen vragenlijst per zelfreflectie of feedbackronde.
 - **Niet-functioneel:** Engels (NF-04) is een placeholder; toegankelijkheid (NF-05) is niet getoetst; er zijn geen geautomatiseerde tests.
 
 ## Aanvullingen op het datamodel
@@ -202,10 +232,13 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Catalogusitem | `discipline`, `alleenGroepId`, `evaluatieVerplicht`, `goedkeuringNodig`, `afrondingAantal` | Scope per discipline, groepsgebonden aanbod, LO-12, LO-22, LO-03 |
 | Leerrecord | `titel` | Externe certificaten hebben geen catalogusitem |
 | Leerrecord | `certificaatnummer`, `score` | Nummer van het uitgegeven bewijs en het toetsresultaat (LO-17, LO-20) |
-| Gesprek | `voorbereiding` | Voorbereidingsformulier (PC-04) |
+| Gesprek | `voorbereiding`, `vastgelegdDoor`, `bevestigdOp`; type `mentor` | Voorbereidingsformulier (PC-04), verslag door de begeleider met bevestiging door de medewerker, tussentijds mentorgesprek |
+| Feedbackverzoek | `ronde`, `herinnerdOp` | Tussentijdse ronde en eindronde (PC-05); herinnering door de aanvrager |
+| Zelfreflectie | nieuwe entiteit | Vaste vragen vóór het voortgangs- en het evaluatiegesprek (PC-10) |
+| Cyclus | `beoordelingAfgerond` | Status van de beoordeling uit AFAS (PC-07) |
 | Toewijzing | `bericht` | Bericht bij toewijzen (TW-02) |
 | Studie | `kostenPerJaar` | SM-01 |
-| Instellingen | nieuwe entiteit, met `cyclusJaar` en `cyclusTermijnen` | Termijnen en drempels uit B10; cyclus per jaar (PC-01) |
+| Instellingen | nieuwe entiteit, met `cyclusJaar`, `cyclusTermijnen` en `cyclusregels` | Termijnen en drempels uit B10; cyclus per jaar en wat daarin verplicht is (PC-01, PC-08) |
 | Catalogusitem | `toets` (vragen en slagingsnorm) | Kennistoets (LO-20) |
 | Toewijzingsregel | `naItemId` | Triggerketen: welk item de regel start (TW-07) |
 | Aanvraag | nieuwe entiteit | Akkoord van de leidinggevende per item (LO-22) |
@@ -236,4 +269,7 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 16. **Functiehuis:** heeft Visser & Visser functies met competentieniveaus, en kloppen vier niveaus en deze namen? Wie beheert het functiehuis: HR in het platform, of komt het uit AFAS?
 17. **Functie en loopbaan langs de OR en de AI Act:** het scherm rekent niets uit en weegt niet mee in beoordeling of promotie. Leg het toch voor aan de ondernemingsraad (CO-05) en toets of de AI Act van toepassing is zodra er een teambeeld of AI-suggesties bij komen.
 18. **Titel uit AFAS:** de eis "ingeschreven als RA of AA" volgt nu uit de PE-plicht. Staat de titel als eigen gegeven in AFAS?
-19. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+19. **Regels van de cyclus:** hoeveel mentorgesprekken per jaar en wanneer, hoeveel feedbackgevers per ronde, en zijn zelfreflectie en de bevestiging van het verslag verplicht? Er is gebouwd met een voorstel: twee mentorgesprekken, drie feedbackgevers, alles verplicht.
+20. **Wie legt het verslag vast:** nu de mentor of de leidinggevende, met bevestiging door de medewerker. Klopt dat voor elk gesprek, ook als mentor en leidinggevende beiden aanschuiven?
+21. **Zelfreflectie voor iedereen (PC-10):** het ontwerp noemt dit een open discussiepunt. In de mock-up geldt de zelfreflectie voor alle medewerkers, naast het reflectieverslag voor PE-plichtigen.
+22. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

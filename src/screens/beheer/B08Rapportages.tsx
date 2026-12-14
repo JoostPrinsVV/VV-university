@@ -3,6 +3,7 @@ import { Button, Tab, TabList } from '@fluentui/react-components';
 import { Kaart, Kpi, Melding, Pagina, Staaf, Tabel } from '../../components/ui';
 import { compliance, cyclusfasen, effect, events, gebruik, kosten, leerbehoefte, studiecijfers } from '../../data/rapportage';
 import { fmtEuro } from '../../lib/datum';
+import { stappentelling } from '../../state/cyclus';
 import { beheerScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
@@ -15,6 +16,8 @@ export function B08Rapportages() {
   const minimum = db.instellingen.minimaleGroepsgrootte;
   const disciplines = hr ? ['Accountancy', 'Audit', 'Belastingadvies', 'Diensten'] : [ik.discipline];
   const pct = (deel: number, totaal: number) => `${Math.round((deel / totaal) * 100)}%`;
+  const cyclusjaar = db.instellingen.cyclusJaar;
+  const inCyclus = db.cycli.filter((c) => c.jaar === cyclusjaar).length;
 
   return (
     <Pagina
@@ -84,6 +87,28 @@ export function B08Rapportages() {
               <Staaf key={f.fase} label={f.fase} waarde={f.aantal} max={gebruik.medewerkers} tekst={`${f.aantal} (${pct(f.aantal, gebruik.medewerkers)})`} />
             ))}
           </Kaart>
+          {hr && (
+            <Kaart inklapbaar titel={`Verplichte stappen in de cyclus ${cyclusjaar}`} extra={<span className="klein gedempt">{inCyclus} medewerkers uit de demodata</span>}>
+              {inCyclus < minimum ? (
+                <p className="gedempt">Te weinig medewerkers om te tonen (minimaal {minimum}).</p>
+              ) : (
+                <Tabel koppen={['Stap', 'Klaar', 'Open', 'Te laat', 'Komt later']}>
+                  {stappentelling(db, cyclusjaar).filter((rij) => rij.klaar + rij.open + rij.teLaat + rij.later >= minimum).map((rij) => (
+                    <tr key={rij.label}>
+                      <td className="vet">{rij.label}</td>
+                      <td className="getal">{rij.klaar}</td>
+                      <td className="getal">{rij.open}</td>
+                      <td className="getal">{rij.teLaat}</td>
+                      <td className="getal">{rij.later}</td>
+                    </tr>
+                  ))}
+                </Tabel>
+              )}
+              <span className="klein gedempt">
+                Geteld uit de persona&rsquo;s van de mock-up, zonder namen. Wie een stap open heeft staan, zien alleen de mentor en de leidinggevende.
+              </span>
+            </Kaart>
+          )}
         </>
       )}
 

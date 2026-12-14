@@ -1,6 +1,6 @@
-import { Button, Field, Input } from '@fluentui/react-components';
+import { Button, Checkbox, Field, Input } from '@fluentui/react-components';
 import { Kaart, Pagina, Status, Tabel } from '../../components/ui';
-import type { Cyclusfase } from '../../data';
+import type { Cyclusfase, Cyclusregels } from '../../data';
 import { integraties } from '../../data/rapportage';
 import { fmtDatum, fmtTijd } from '../../lib/datum';
 import { bewaarInstellingen } from '../../state/acties';
@@ -14,6 +14,23 @@ export function B10Instellingen() {
 
   const zetTermijn = (fase: Cyclusfase, datum: string) => {
     if (datum) muteer((d) => bewaarInstellingen(d, { cyclusTermijnen: { ...d.instellingen.cyclusTermijnen, [fase]: datum } }, ik.id));
+  };
+
+  const regels = inst.cyclusregels;
+  const zetRegel = (wijziging: Partial<Cyclusregels>) =>
+    muteer((d) => bewaarInstellingen(d, { cyclusregels: { ...d.instellingen.cyclusregels, ...wijziging } }, ik.id));
+  /** Nul tot vier mentorgesprekken; een nieuw gesprek krijgt een voorgestelde datum die HR kan aanpassen. */
+  const zetAantalMentorgesprekken = (waarde: string) => {
+    const aantal = Math.max(0, Math.min(4, Math.round(Number(waarde))));
+    if (waarde === '' || Number.isNaN(aantal)) return;
+    const voorstel = ['03-31', '09-30', '05-15', '11-15'];
+    const lijst = [...regels.mentorgesprekken];
+    while (lijst.length < aantal) lijst.push(`${inst.cyclusJaar}-${voorstel[lijst.length]}`);
+    zetRegel({ mentorgesprekken: lijst.slice(0, aantal).sort() });
+  };
+  const zetDagen = (veld: 'voorbereidingDagen' | 'doelZonderActiviteitDagen', waarde: string) => {
+    const getal = Number(waarde);
+    if (getal > 0) zetRegel({ [veld]: getal });
   };
 
   /** De dagelijkse run, hier met de hand gestart. Eerst tellen op een kopie, dan echt uitvoeren. */
@@ -40,7 +57,7 @@ export function B10Instellingen() {
       id="B10"
       titel="Lopen de koppelingen, en kloppen de termijnen?"
       intro="Status van de integraties, het synchronisatielog en de termijnen en drempels die functioneel beheer zelf instelt."
-      eisen="TO-01, TO-02, TO-03, TO-04, TO-05, TO-06, TO-07, TO-08, PC-01, TW-03, LO-19, RR-06, NF-09"
+      eisen="TO-01, TO-02, TO-03, TO-04, TO-05, TO-06, TO-07, TO-08, PC-01, PC-05, PC-08, TW-03, LO-19, RR-06, NF-09"
     >
       <Kaart titel="Dagelijkse verwerking" extra={<Button appearance="primary" onClick={draaiVerwerking}>Start de verwerking nu</Button>}>
         <p className="gedempt">
@@ -59,6 +76,42 @@ export function B10Instellingen() {
             </Field>
           ))}
         </div>
+      </Kaart>
+
+      <Kaart titel="Wat is verplicht in de cyclus?" variant="subtiel">
+        <p className="gedempt">
+          Elke verplichte stap wordt een taak met een termijn voor de medewerker en een signaal voor mentor en leidinggevende.
+          Het platform waarschuwt en herinnert, maar houdt geen gesprek tegen. De waarden hieronder zijn een voorstel.
+        </p>
+        <div className="raster raster--3">
+          <Field label="Tussentijdse mentorgesprekken per jaar" hint="Voor wie een mentor heeft; 0 betekent niet verplicht">
+            <Input type="number" min={0} max={4} value={String(regels.mentorgesprekken.length)} onChange={(_, d) => zetAantalMentorgesprekken(d.value)} />
+          </Field>
+          {regels.mentorgesprekken.map((datum, i) => (
+            <Field key={i} label={`Mentorgesprek ${i + 1} uiterlijk`}>
+              <Input
+                type="date"
+                value={datum}
+                onChange={(_, d) => d.value && zetRegel({ mentorgesprekken: regels.mentorgesprekken.map((x, j) => (j === i ? d.value : x)).sort() })}
+              />
+            </Field>
+          ))}
+          <Field label="Feedbackgevers per ronde" hint="Minimum per medewerker, tussentijds en aan het einde (PC-05)">
+            <Input type="number" value={String(inst.aantalFeedbackgevers)} onChange={(_, d) => zet('aantalFeedbackgevers', d.value)} />
+          </Field>
+          <Field label="Voorbereiding klaar (dagen)" hint="Zelfreflectie en eindfeedback, zoveel dagen vóór de termijn van het gesprek">
+            <Input type="number" value={String(regels.voorbereidingDagen)} onChange={(_, d) => zetDagen('voorbereidingDagen', d.value)} />
+          </Field>
+          <Field label="Doel zonder leeractiviteit (dagen)" hint="Signaal na de termijn voor doelen (PC-08)">
+            <Input type="number" value={String(regels.doelZonderActiviteitDagen)} onChange={(_, d) => zetDagen('doelZonderActiviteitDagen', d.value)} />
+          </Field>
+        </div>
+        <div className="stapel stapel--krap">
+          <Checkbox checked={regels.zelfreflectieVerplicht} onChange={(_, d) => zetRegel({ zelfreflectieVerplicht: !!d.checked })} label="Zelfreflectie verplicht vóór het voortgangsgesprek en het evaluatiegesprek" />
+          <Checkbox checked={regels.feedbackVerplicht} onChange={(_, d) => zetRegel({ feedbackVerplicht: !!d.checked })} label="Feedback vragen verplicht, tussentijds en aan het einde" />
+          <Checkbox checked={regels.verslagBevestigen} onChange={(_, d) => zetRegel({ verslagBevestigen: !!d.checked })} label="De medewerker bevestigt het gespreksverslag van de mentor of leidinggevende" />
+        </div>
+        <span className="klein gedempt">Wijzigingen gelden direct voor iedereen en worden gelogd. Uitzonderingen per groep zijn in de mock-up niet uitgewerkt.</span>
       </Kaart>
 
       <Kaart inklapbaar titel="Koppelingen">
@@ -82,15 +135,12 @@ export function B10Instellingen() {
       </Kaart>
 
       <Kaart titel="Termijnen en drempels" variant="subtiel">
-        <div className="raster raster--4">
+        <div className="raster raster--3">
           <Field label="Drempel interesselijst" hint="Aantal geïnteresseerden voor een signaal (LO-05)">
             <Input type="number" value={String(inst.interesseDrempel)} onChange={(_, d) => zet('interesseDrempel', d.value)} />
           </Field>
           <Field label="Studie actueel (maanden)" hint="Maximale leeftijd van de voortgang (SM-12)">
             <Input type="number" value={String(inst.studieActueelMaanden)} onChange={(_, d) => zet('studieActueelMaanden', d.value)} />
-          </Field>
-          <Field label="Aantal feedbackgevers" hint="Standaard per medewerker (PC-05)">
-            <Input type="number" value={String(inst.aantalFeedbackgevers)} onChange={(_, d) => zet('aantalFeedbackgevers', d.value)} />
           </Field>
           <Field label="Minimale groepsgrootte" hint="Voor geaggregeerde rapportages (RR-02)">
             <Input type="number" value={String(inst.minimaleGroepsgrootte)} onChange={(_, d) => zet('minimaleGroepsgrootte', d.value)} />

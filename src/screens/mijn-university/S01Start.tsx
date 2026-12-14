@@ -7,6 +7,7 @@ import {
   actieveCyclus, competentieNaam, doelVoortgang, heeftAfgerond, itemVan, matchendeItems, mijnSessies, naamVan, openTaken,
   studieActueel, termijnLabel, termijnstatus, termijnToon,
 } from '../../state/selectors';
+import { cyclustaken } from '../../state/cyclus';
 import { useApp } from '../../state/store';
 
 export function S01Start() {
@@ -17,6 +18,9 @@ export function S01Start() {
   const doelen = cyclus ? db.leerdoelen.filter((d) => d.cyclusId === cyclus.id) : [];
   const sessies = mijnSessies(db, ik.id).filter((x) => x.sessie.start.slice(0, 10) >= VANDAAG && x.inschrijving.status !== 'afgerond');
   const feedback = db.feedbackverzoeken.filter((f) => f.gevraagdAanId === ik.id && f.status === 'open');
+  // Verplichte stappen uit de cyclus waar je nu zelf iets voor moet doen (PC-08).
+  const stappen = cyclustaken(db, ik.id);
+  const aantalTaken = taken.length + feedback.length + stappen.length;
   const studies = db.studies.filter((x) => x.persoonId === ik.id);
   const peUren = db.leerrecords.filter((r) => r.persoonId === ik.id && r.peRelevant && r.datum.startsWith('2026')).reduce((som, r) => som + r.duur, 0);
 
@@ -26,7 +30,7 @@ export function S01Start() {
     .slice(0, 8);
   const voortgangen = doelen.map((d) => doelVoortgang(db, d).pct);
   const gemiddeld = voortgangen.length ? Math.round(voortgangen.reduce((som, p) => som + p, 0) / voortgangen.length) : 0;
-  const verplichtOpen = taken.filter((t) => t.verplicht).length;
+  const verplichtOpen = taken.filter((t) => t.verplicht).length + stappen.length;
 
   return (
     <Pagina
@@ -38,7 +42,7 @@ export function S01Start() {
       heroInhoud={
         <div className="herocijfers">
           <div className="herocijfer">
-            <span className="herocijfer__getal"><Teller waarde={taken.length + feedback.length} /></span>
+            <span className="herocijfer__getal"><Teller waarde={aantalTaken} /></span>
             <span className="klein">open taken, waarvan {verplichtOpen} verplicht</span>
           </div>
           <Link className="herocijfer" to="/ontwikkeling">
@@ -53,8 +57,8 @@ export function S01Start() {
       }
     >
       <div className="raster raster--zij">
-        <Kaart titel="Je takenlijst" extra={<span className="klein gedempt">{taken.length + feedback.length} open</span>}>
-          {taken.length + feedback.length === 0 && <Leeg>Je bent helemaal bij. Ontdek wat je nog meer kunt leren.</Leeg>}
+        <Kaart titel="Je takenlijst" extra={<span className="klein gedempt">{aantalTaken} open</span>}>
+          {aantalTaken === 0 && <Leeg>Je bent helemaal bij. Ontdek wat je nog meer kunt leren.</Leeg>}
           <ul className="regels">
             {taken.map((t) => {
               const item = itemVan(db, t.itemId)!;
@@ -78,6 +82,21 @@ export function S01Start() {
                 </li>
               );
             })}
+            {stappen.map((stap) => (
+              <li key={`${stap.cyclusId}-${stap.id}`}>
+                <div className="stapel stapel--krap">
+                  <div className="rij">
+                    <Label verplicht>Cyclus {stap.jaar}</Label>
+                    <Link to={stap.actie!.pad} className="vet">{stap.actie!.tekst}</Link>
+                  </div>
+                  <div className="rij klein">
+                    <Status toon={stap.status === 'te laat' ? 'te-laat' : 'info'}>{stap.status === 'te laat' ? 'Te laat' : 'Open'}</Status>
+                    <span className="gedempt">Uiterlijk {fmtDatum(stap.termijn)} ({fmtTermijn(stap.termijn)})</span>
+                  </div>
+                </div>
+                <Button appearance="primary" size="small" onClick={() => navigate(stap.actie!.pad)}>{stap.actie!.knop}</Button>
+              </li>
+            ))}
             {feedback.map((f) => (
               <li key={f.id}>
                 <div className="stapel stapel--krap">

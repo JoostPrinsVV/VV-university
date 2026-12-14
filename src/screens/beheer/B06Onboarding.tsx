@@ -30,7 +30,7 @@ export function B06Onboarding() {
       d.rolbezettingen = d.rolbezettingen.filter((r) => !(r.persoonId === persoonId && r.rol === 'nieuweMedewerker'));
       // De gebeurtenis start alle actieve regels met de trigger "indiensttreding" (TW-08).
       verwerkGebeurtenis(d, 'indiensttreding', persoonId);
-      d.cycli.push({ id: nieuwId('cy'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, jaar: 2027, fase: 'start', mentorId: null, leidinggevendeId: p.leidinggevendeId });
+      d.cycli.push({ id: nieuwId('cy'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem', persoonId, jaar: 2027, fase: 'start', mentorId: null, leidinggevendeId: p.leidinggevendeId, beoordelingAfgerond: false });
     });
     meld('Indiensttreding verwerkt: zakelijk account gekoppeld aan hetzelfde dossier, onboarding en verplichte basis toegewezen.');
   };

@@ -7,7 +7,7 @@ import { fmtDatum, fmtEuro } from '../../lib/datum';
 import { beoordeelAanvraag, planGesprek } from '../../state/acties';
 import { actieveCyclus, compliance, faseLabel, functieNaam, itemVan, signalenVoor, teamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
-import { GESPREKSNAAM } from '../mijn-university/S05Gesprekken';
+import { cyclusstappen, GESPREKSNAAM } from '../../state/cyclus';
 
 export function S14Teamoverzicht() {
   const { db, ik, rol, muteer, meld } = useApp();
@@ -26,7 +26,17 @@ export function S14Teamoverzicht() {
   });
   const teLaat = rijen.filter((r) => r.comp.toon === 'te-laat');
   const akkoordOpen = rijen.filter((r) => r.doelen.some((d) => d.status === 'ter akkoord'));
-  const zonderGesprek = rijen.filter((r) => r.signalen.includes('Startgesprek niet gepland'));
+  const zonderGesprek = rijen.filter((r) => r.signalen.some((s) => s.startsWith('Startgesprek niet gepland')));
+  const gesprekCyclus = gesprekVoor ? actieveCyclus(db, gesprekVoor.id) : undefined;
+  const typen = (Object.keys(GESPREKSNAAM) as Gesprekstype[]).filter((t) => t !== 'mentor' || !!gesprekCyclus?.mentorId);
+
+  /** Opent de dialoog met het eerste gesprek uit de cyclus dat nog niet gepland is. */
+  const openGesprek = (p: Persoon) => {
+    const cyclus = actieveCyclus(db, p.id);
+    const stap = cyclus ? cyclusstappen(db, cyclus).find((s) => s.soort === 'gesprek' && !s.gepland) : undefined;
+    setGesprekVoor(p);
+    setType(stap?.gesprekstype ?? 'voortgang');
+  };
   // Aanvragen voor items waarvoor akkoord nodig is; alleen de leidinggevende beslist (LO-22).
   const aanvragen = alsMentor ? [] : db.aanvragen.filter((a) => a.status === 'aangevraagd' && team.some((p) => p.id === a.persoonId));
 
@@ -34,7 +44,8 @@ export function S14Teamoverzicht() {
     if (!gesprekVoor) return;
     const cyclus = actieveCyclus(db, gesprekVoor.id);
     if (!cyclus) return;
-    const deelnemers = [...new Set([gesprekVoor.id, ik.id, cyclus.mentorId].filter((x): x is string => !!x))];
+    // Een mentorgesprek is van de medewerker en de mentor; bij de andere gesprekken schuift de leidinggevende aan.
+    const deelnemers = [...new Set((type === 'mentor' ? [gesprekVoor.id, cyclus.mentorId] : [gesprekVoor.id, ik.id, cyclus.mentorId]).filter((x): x is string => !!x))];
     muteer((d) => planGesprek(d, cyclus.id, type, datum, deelnemers, ik.id));
     meld(`${GESPREKSNAAM[type]} met ${gesprekVoor.naam} gepland op ${fmtDatum(datum)}. De Outlook-uitnodiging is verstuurd (simulatie).`);
     setGesprekVoor(null);
@@ -45,7 +56,7 @@ export function S14Teamoverzicht() {
       hero
       id="S14"
       titel={alsMentor ? 'Hoe staan je mentees ervoor?' : 'Hoe staat je team ervoor?'}
-      intro={`${alsMentor ? 'Je mentees' : `Team ${ik.team}`}: cyclusfase, doelen, verplichte items en studiesignalen per persoon. De inhoud van feedback en doelen zie je alleen bij je eigen ${alsMentor ? 'mentees' : 'teamleden'} (RR-01).`}
+      intro={`${alsMentor ? 'Je mentees' : `Team ${ik.team}`}: cyclusfase, doelen, verplichte items en signalen per persoon. Een signaal uit de cyclus betekent dat een verplichte stap openstaat. De inhoud van feedback en doelen zie je alleen bij je eigen ${alsMentor ? 'mentees' : 'teamleden'} (RR-01).`}
       eisen="PC-08, SM-09, RR-01, TW-03, LO-22"
       acties={<Button appearance="primary" onClick={() => navigate('/toewijzen')}>Wijs een item toe</Button>}
     >
@@ -136,7 +147,7 @@ export function S14Teamoverzicht() {
               <div className="rij">
                 <Button size="small" appearance="primary" onClick={() => navigate(`/team/${p.id}`)}>Open</Button>
                 <Button size="small" appearance="outline" onClick={() => navigate(`/toewijzen?persoon=${p.id}`)}>Wijs toe</Button>
-                <Button size="small" appearance="outline" onClick={() => { setGesprekVoor(p); setType(signalen.includes('Startgesprek niet gepland') ? 'start' : 'voortgang'); }}>Plan gesprek</Button>
+                <Button size="small" appearance="outline" onClick={() => openGesprek(p)}>Plan gesprek</Button>
               </div>
             </article>
           ))}
@@ -180,7 +191,7 @@ export function S14Teamoverzicht() {
               <td>
                 <div className="stapel stapel--krap">
                   <Button size="small" appearance="outline" onClick={() => navigate(`/toewijzen?persoon=${p.id}`)}>Wijs toe</Button>
-                  <Button size="small" appearance="outline" onClick={() => { setGesprekVoor(p); setType(signalen.includes('Startgesprek niet gepland') ? 'start' : 'voortgang'); }}>Plan gesprek</Button>
+                  <Button size="small" appearance="outline" onClick={() => openGesprek(p)}>Plan gesprek</Button>
                   {comp.teLaat.length > 0 && (
                     <Button size="small" appearance="subtle" onClick={() => meld(`Herinnering verstuurd naar ${p.naam} via Teams en e-mail (simulatie).`)}>Stuur herinnering</Button>
                   )}
@@ -200,7 +211,7 @@ export function S14Teamoverzicht() {
               <div className="stapel">
                 <Field label="Soort gesprek">
                   <Select value={type} onChange={(_, d) => setType(d.value as Gesprekstype)}>
-                    {(Object.keys(GESPREKSNAAM) as Gesprekstype[]).map((t) => (
+                    {typen.map((t) => (
                       <option key={t} value={t}>{GESPREKSNAAM[t]}</option>
                     ))}
                   </Select>
@@ -208,7 +219,7 @@ export function S14Teamoverzicht() {
                 <Field label="Datum">
                   <Input type="date" value={datum} onChange={(_, d) => setDatum(d.value)} />
                 </Field>
-                <p className="klein gedempt">De uitnodiging gaat via Outlook, met het voorbereidingsformulier als bijlage. Het verslag leg je daarna vast in het platform.</p>
+                <p className="klein gedempt">De uitnodiging gaat via Outlook, met het voorbereidingsformulier als bijlage. Het verslag leg je daarna vast op het scherm van {gesprekVoor?.naam.split(' ')[0]}; die bevestigt het.</p>
               </div>
             </DialogContent>
             <DialogActions>

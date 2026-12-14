@@ -1,7 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
+import { Stappenlijst } from '../../components/Cyclus';
 import { Kaart, Label, Leeg, Melding, Pagina, Ring, Status } from '../../components/ui';
 import { fmtDatum } from '../../lib/datum';
+import { cyclusstappen, openCycli, termijnVan } from '../../state/cyclus';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, FASEN, naamVan } from '../../state/selectors';
 import { doelfunctieVan, functieVan, LOOPBAAN_PAD } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
@@ -21,18 +23,19 @@ export function S02Ontwikkeling() {
 
   const doelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus.id);
   const faseIndex = FASEN.findIndex((f) => f.id === cyclus.fase);
-  const gesprekken = db.gesprekken.filter((g) => g.cyclusId === cyclus.id);
-  const vorige = db.cycli.find((c) => c.persoonId === ik.id && c.jaar === cyclus.jaar - 1);
+  const stappen = cyclusstappen(db, cyclus);
+  const klaar = stappen.filter((s) => s.status === 'klaar').length;
+  // Een eerdere cyclus die nog niet is afgesloten, meestal het evaluatiegesprek van vorig jaar.
+  const eerdere = openCycli(db, ik.id).filter((c) => c.id !== cyclus.id);
   const functie = functieVan(db, ik.functieId);
   const stap = doelfunctieVan(db, ik);
-  const openFeedback = db.feedbackverzoeken.filter((f) => f.aanvragerId === ik.id && f.status === 'open').length;
 
   return (
     <Pagina
       id="S02"
       titel="Waar wil jij dit jaar in groeien?"
-      intro={`Je cyclus ${cyclus.jaar}: van startgesprek en doelen naar feedback, voortgang en evaluatie. De formele beoordeling blijft in AFAS.`}
-      eisen="PC-01, PC-02, PC-03, PC-04, PC-05, PC-06"
+      intro={`Je cyclus ${cyclus.jaar}: van startgesprek en doelen naar feedback, voortgang en evaluatie. Hieronder zie je per stap wat klaar is en wat je nog moet doen. De formele beoordeling blijft in AFAS.`}
+      eisen="PC-01, PC-02, PC-03, PC-04, PC-05, PC-06, PC-08"
       acties={
         <>
           <Button appearance="outline" onClick={() => navigate('/ontwikkeling/feedback')}>Vraag feedback</Button>
@@ -41,24 +44,36 @@ export function S02Ontwikkeling() {
         </>
       }
     >
-      <Kaart titel={`Cyclus ${cyclus.jaar}`} extra={<span className="klein gedempt">Mentor: {naamVan(db, cyclus.mentorId)} · Leidinggevende: {naamVan(db, cyclus.leidinggevendeId)}</span>}>
+      {eerdere.map((c) => {
+        const open = cyclusstappen(db, c).filter((s) => s.status !== 'klaar');
+        return (
+          <Kaart key={c.id} titel={`Cyclus ${c.jaar}: nog af te ronden`} extra={<Status toon={open.some((s) => s.status === 'te laat') ? 'te-laat' : 'info'}>{open.length} {open.length === 1 ? 'stap' : 'stappen'} open</Status>}>
+            <Stappenlijst stappen={open} metActies />
+          </Kaart>
+        );
+      })}
+
+      <Kaart titel={`Cyclus ${cyclus.jaar}`} extra={
+          <span className="klein gedempt">
+            {[cyclus.mentorId && `Mentor: ${naamVan(db, cyclus.mentorId)}`, cyclus.leidinggevendeId && `Leidinggevende: ${naamVan(db, cyclus.leidinggevendeId)}`].filter(Boolean).join(' · ')}
+          </span>
+        }>
         <ol className="tijdlijn">
           {FASEN.map((f, i) => (
             <li key={f.id} className={i < faseIndex ? 'klaar' : i === faseIndex ? 'nu' : ''}>
               <strong>{f.label}</strong>
               {/* Termijnen die HR voor dit cyclusjaar heeft ingesteld (PC-01). */}
-              <span className="gedempt">{cyclus.jaar === db.instellingen.cyclusJaar ? `uiterlijk ${fmtDatum(db.instellingen.cyclusTermijnen[f.id])}` : f.periode}</span>
+              <span className="gedempt">uiterlijk {fmtDatum(termijnVan(db, cyclus, f.id))}</span>
             </li>
           ))}
         </ol>
-        <div className="rij klein">
-          {gesprekken.map((g) => (
-            <span key={g.id} className="gedempt">
-              {g.type === 'start' ? 'Startgesprek' : g.type === 'voortgang' ? 'Voortgangsgesprek' : 'Evaluatiegesprek'}: {fmtDatum(g.datum)}
-            </span>
-          ))}
-          {openFeedback > 0 && <Status toon="info">{openFeedback} feedbackverzoek open</Status>}
-        </div>
+      </Kaart>
+
+      <Kaart inklapbaar titel="Stap voor stap" extra={<span className="klein gedempt">{klaar} van {stappen.length} klaar</span>}>
+        <Stappenlijst stappen={stappen} metActies />
+        <span className="klein gedempt">
+          Je krijgt een herinnering vóór elke termijn. Je mentor en leidinggevende zien welke stappen openstaan. Een gesprek gaat altijd door, ook als er nog iets ontbreekt.
+        </span>
       </Kaart>
 
       {doelen.length > 2 && (
@@ -109,14 +124,6 @@ export function S02Ontwikkeling() {
         </Link>
       )}
 
-      {vorige && (
-        <Kaart titel={`Vorige cyclus ${vorige.jaar}`} variant="subtiel">
-          <p>
-            Je cyclus {vorige.jaar} zit in de fase eindfeedback en evaluatie. Je feedback en je evaluatiegesprek vind je bij{' '}
-            <Link to="/ontwikkeling/feedback">Feedback</Link> en <Link to="/ontwikkeling/gesprekken">Gesprekken</Link>.
-          </p>
-        </Kaart>
-      )}
     </Pagina>
   );
 }

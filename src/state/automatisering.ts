@@ -4,6 +4,7 @@ import type { Db, Id, Notificatiesoort, Persoon, Regeltrigger, Toewijzingsregel 
 import { VERPLICHTE_MELDINGEN } from '../data';
 import { dagenTot, fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
 import { doelgroep, geldigTot, heeftAfgerond, inDienst, itemVan, naamVan, studieActueel } from './selectors';
+import { cyclusstappen } from './cyclus';
 
 const itemPad = (db: Db, itemId: Id): string =>
   itemVan(db, itemId)?.type === 'leerlijn' ? `/ontdekken/leerlijn/${itemId}` : `/ontdekken/item/${itemId}`;
@@ -131,6 +132,25 @@ export function dagelijkseVerwerking(db: Db): Verwerkingsresultaat {
     const aantal = db.interesses.filter((i) => i.itemId === item.id).length;
     if (aantal < db.instellingen.interesseDrempel) continue;
     for (const h of hr) if (notificeer(db, h, 'sessie', `${aantal} collega's hebben interesse in ${item.titel}. Plan een groep in.`, '/beheer/interesselijsten', `n-i-${item.id}-${h}`)) r.overig++;
+  }
+
+  // 5. Verplichte stappen in de cyclus: herinnering vóór de termijn, daarna een melding aan mentor en leidinggevende (PC-08).
+  for (const cyclus of db.cycli) {
+    if (cyclus.fase === 'afgerond') continue;
+    for (const stap of cyclusstappen(db, cyclus)) {
+      if (!stap.verplicht || !stap.actie || (stap.status !== 'open' && stap.status !== 'te laat')) continue;
+      const dagen = dagenTot(stap.termijn);
+      const sleutel = `${cyclus.id}-${stap.id}`;
+      if (dagen >= 0) {
+        const drempel = drempels.find((d) => dagen <= d);
+        if (drempel !== undefined && notificeer(db, cyclus.persoonId, 'herinnering', `Cyclus ${cyclus.jaar}: ${stap.actie.tekst}, uiterlijk ${fmtDatum(stap.termijn)}.`, stap.actie.pad, `n-ch-${sleutel}-${drempel}`)) r.herinneringen++;
+        continue;
+      }
+      if (notificeer(db, cyclus.persoonId, 'escalatie', `Te laat in je cyclus ${cyclus.jaar}: ${stap.label} had klaar moeten zijn op ${fmtDatum(stap.termijn)}.`, stap.actie.pad, `n-ce-${sleutel}`)) r.escalaties++;
+      for (const begeleider of new Set([cyclus.mentorId, cyclus.leidinggevendeId])) {
+        if (begeleider) notificeer(db, begeleider, 'escalatie', `${naamVan(db, cyclus.persoonId)} is te laat met ${stap.label} in de cyclus ${cyclus.jaar}.`, `/team/${cyclus.persoonId}`, `n-cel-${sleutel}-${begeleider}`);
+      }
+    }
   }
 
   return r;

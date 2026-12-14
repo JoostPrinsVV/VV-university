@@ -2,12 +2,13 @@
 // de store zorgt voor de kopie en het opslaan. Later te vervangen door API-aanroepen.
 import { standaardVoorkeuren, VERPLICHTE_MELDINGEN, type Voorkeuren } from '../data';
 import type {
-  Catalogusitem, Competentie, Db, Factuur, Functie, Gesprekstype, Id, Inschrijving, Leerdoel, Loopbaanprofiel, Niveau, Rol, ScopeType, Sessie, Stempel, Studie,
-  Studievak, Toewijzing, Toewijzingsregel,
+  Catalogusitem, Competentie, Db, Factuur, Feedbackronde, Functie, Gesprekstype, Id, Inschrijving, Leerdoel, Loopbaanprofiel, Niveau, Reflectiemoment, Rol, ScopeType,
+  Sessie, Stempel, Studie, Studievak, Toewijzing, Toewijzingsregel,
 } from '../data';
 import { maakCertificaatnummer, MET_BEWIJS, volgnummerVan } from '../lib/certificaat';
 import { fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
 import { notificeer, verwerkGebeurtenis } from './automatisering';
+import { GESPREKKEN_PAD, GESPREKSNAAM, RONDENAAM } from './cyclus';
 import { bezetting, heeftAfgerond, naamVan, studieActueel } from './selectors';
 
 export const nieuwId = (prefix: string): Id => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
@@ -140,7 +141,6 @@ export function bewaarDoel(db: Db, doel: Leerdoel, door: Id) {
   if (index >= 0) db.leerdoelen[index] = record;
   else db.leerdoelen.push({ ...record, aangemaaktOp: NU });
   const cyclus = db.cycli.find((c) => c.id === doel.cyclusId);
-  if (cyclus && cyclus.fase === 'start') cyclus.fase = 'doelen';
   if (cyclus?.leidinggevendeId && doel.status === 'ter akkoord' && !wasTerAkkoord) {
     notificeer(db, cyclus.leidinggevendeId, 'akkoord', `${naamVan(db, cyclus.persoonId)} vraagt akkoord op het doel "${doel.titel}".`, `/team/${cyclus.persoonId}`);
   }
@@ -168,11 +168,20 @@ export function beoordeelDoel(db: Db, doelId: Id, akkoord: boolean, opmerking: s
   if (eigenaar) notificeer(db, eigenaar, 'akkoord', akkoord ? `Je doel "${doel.titel}" is akkoord.` : `Je doel "${doel.titel}" is teruggestuurd met een opmerking.`, `/ontwikkeling/doel/${doel.id}`);
 }
 
-export function vraagFeedback(db: Db, cyclusId: Id, aanvragerId: Id, gevraagdAanId: Id, vragen: string[]) {
+export function vraagFeedback(db: Db, cyclusId: Id, ronde: Feedbackronde, aanvragerId: Id, gevraagdAanId: Id, vragen: string[]) {
   db.feedbackverzoeken.push({
-    ...stempel(nieuwId('fb'), aanvragerId), cyclusId, aanvragerId, gevraagdAanId, vragen, antwoorden: [], status: 'open', deadline: plusDagen(VANDAAG, 14),
+    ...stempel(nieuwId('fb'), aanvragerId), cyclusId, ronde, aanvragerId, gevraagdAanId, vragen, antwoorden: [], status: 'open',
+    deadline: plusDagen(VANDAAG, 14), herinnerdOp: null,
   });
-  notificeer(db, gevraagdAanId, 'feedback', `${naamVan(db, aanvragerId)} vraagt je om feedback.`, '/ontwikkeling/feedback');
+  notificeer(db, gevraagdAanId, 'feedback', `${naamVan(db, aanvragerId)} vraagt je om feedback (${RONDENAAM[ronde].toLowerCase()}).`, '/ontwikkeling/feedback');
+}
+
+/** De aanvrager herinnert een collega aan een open verzoek; hooguit één keer per dag. */
+export function herinnerFeedback(db: Db, verzoekId: Id) {
+  const verzoek = db.feedbackverzoeken.find((f) => f.id === verzoekId);
+  if (!verzoek || verzoek.status !== 'open' || verzoek.herinnerdOp === VANDAAG) return;
+  verzoek.herinnerdOp = VANDAAG;
+  notificeer(db, verzoek.gevraagdAanId, 'herinnering', `${naamVan(db, verzoek.aanvragerId)} wacht op je feedback, uiterlijk ${fmtDatum(verzoek.deadline)}.`, '/ontwikkeling/feedback');
 }
 
 export function geefFeedback(db: Db, verzoekId: Id, antwoorden: string[]) {
@@ -220,12 +229,74 @@ export function planGesprek(db: Db, cyclusId: Id, type: Gesprekstype, datum: str
     bestaand.deelnemers = deelnemers;
     return;
   }
-  db.gesprekken.push({ ...stempel(nieuwId('ge'), door), cyclusId, type, datum, deelnemers, voorbereiding: '', verslag: '', afasReferentie: null });
+  db.gesprekken.push({ ...stempel(nieuwId('ge'), door), cyclusId, type, datum, deelnemers, voorbereiding: '', verslag: '', vastgelegdDoor: null, bevestigdOp: null, afasReferentie: null });
 }
 
-export function bewaarGesprek(db: Db, gesprekId: Id, velden: { voorbereiding?: string; verslag?: string }) {
+/** De voorbereiding is van de medewerker. */
+export function bewaarVoorbereiding(db: Db, gesprekId: Id, voorbereiding: string) {
   const gesprek = db.gesprekken.find((g) => g.id === gesprekId);
-  if (gesprek) Object.assign(gesprek, velden);
+  if (gesprek) gesprek.voorbereiding = voorbereiding;
+}
+
+/**
+ * De mentor of leidinggevende legt het verslag vast; de medewerker bevestigt daarna.
+ * Wie geen begeleider in het platform heeft, legt het verslag zelf vast en bevestigt daarmee meteen.
+ * Een gewijzigd verslag vraagt opnieuw om bevestiging.
+ */
+export function legVerslagVast(db: Db, gesprekId: Id, verslag: string, door: Id) {
+  const gesprek = db.gesprekken.find((g) => g.id === gesprekId);
+  const cyclus = db.cycli.find((c) => c.id === gesprek?.cyclusId);
+  if (!gesprek || !cyclus) return;
+  gesprek.verslag = verslag;
+  gesprek.vastgelegdDoor = door;
+  gesprek.gewijzigdOp = NU;
+  gesprek.gewijzigdDoor = door;
+  const naam = GESPREKSNAAM[gesprek.type].toLowerCase();
+  if (door === cyclus.persoonId) {
+    gesprek.bevestigdOp = VANDAAG;
+    return;
+  }
+  gesprek.bevestigdOp = null;
+  log(db, door, 'Gespreksverslag vastgelegd', 'Gesprek', gesprek.id, null, GESPREKSNAAM[gesprek.type]);
+  if (db.instellingen.cyclusregels.verslagBevestigen) {
+    notificeer(db, cyclus.persoonId, 'akkoord', `${naamVan(db, door)} heeft het verslag van je ${naam} vastgelegd. Lees het en bevestig.`, GESPREKKEN_PAD);
+  }
+}
+
+export function bevestigVerslag(db: Db, gesprekId: Id, persoonId: Id) {
+  const gesprek = db.gesprekken.find((g) => g.id === gesprekId);
+  if (!gesprek || !gesprek.verslag) return;
+  gesprek.bevestigdOp = VANDAAG;
+  if (gesprek.vastgelegdDoor && gesprek.vastgelegdDoor !== persoonId) {
+    notificeer(db, gesprek.vastgelegdDoor, 'akkoord', `${naamVan(db, persoonId)} heeft het verslag van het ${GESPREKSNAAM[gesprek.type].toLowerCase()} bevestigd.`, `/team/${persoonId}`);
+  }
+}
+
+/** Zelfreflectie: een concept ziet alleen de medewerker; na het indienen krijgen mentor en leidinggevende een melding. */
+export function bewaarZelfreflectie(db: Db, cyclusId: Id, moment: Reflectiemoment, antwoorden: string[], indienen: boolean, door: Id) {
+  const cyclus = db.cycli.find((c) => c.id === cyclusId);
+  if (!cyclus) return;
+  let reflectie = db.zelfreflecties.find((z) => z.cyclusId === cyclusId && z.moment === moment);
+  if (!reflectie) {
+    reflectie = { ...stempel(nieuwId('zr'), door), cyclusId, moment, antwoorden: [], ingediendOp: null };
+    db.zelfreflecties.push(reflectie);
+  }
+  reflectie.antwoorden = antwoorden;
+  reflectie.gewijzigdOp = NU;
+  reflectie.ingediendOp = indienen ? VANDAAG : null;
+  if (!indienen) return;
+  for (const begeleider of new Set([cyclus.mentorId, cyclus.leidinggevendeId])) {
+    if (begeleider) notificeer(db, begeleider, 'feedback', `${naamVan(db, cyclus.persoonId)} heeft de zelfreflectie voor het ${GESPREKSNAAM[moment].toLowerCase()} ingediend.`, `/team/${cyclus.persoonId}`);
+  }
+}
+
+/** In het platform komt deze status uit AFAS (PC-07); in de mock-up zet de leidinggevende hem met de hand. */
+export function zetBeoordelingAfgerond(db: Db, cyclusId: Id, door: Id) {
+  const cyclus = db.cycli.find((c) => c.id === cyclusId);
+  if (!cyclus || cyclus.beoordelingAfgerond) return;
+  cyclus.beoordelingAfgerond = true;
+  log(db, door, 'Beoordeling afgerond (AFAS)', 'Cyclus', cyclus.id, 'open', 'afgerond');
+  notificeer(db, cyclus.persoonId, 'akkoord', `Je beoordeling ${cyclus.jaar} is afgerond in AFAS.`, GESPREKKEN_PAD);
 }
 
 // ---------- Toewijzen en regels ----------

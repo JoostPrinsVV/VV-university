@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Field, Textarea } from '@fluentui/react-components';
+import { Stappenlijst } from '../../components/Cyclus';
 import { Eisenlijst, Looppad, Niveaumeter } from '../../components/Loopbaan';
 import { Kaart, Label, Leeg, Pagina, Status, Tabel, Voortgang } from '../../components/ui';
 import { niveauNaam } from '../../data';
-import { fmtDatum } from '../../lib/datum';
-import { beoordeelDoel } from '../../state/acties';
+import { REFLECTIEVRAGEN } from '../../data/ontwikkeling';
+import { dagenTot, fmtDatum } from '../../lib/datum';
+import { beoordeelDoel, legVerslagVast, zetBeoordelingAfgerond } from '../../state/acties';
+import { cyclusstappen, GESPREKSNAAM, openCycli, RONDENAAM, verslagBevestigd } from '../../state/cyclus';
 import {
   actieveCyclus, competentieNaam, compliance, doelToon, doelVoortgang, faseLabel, functieNaam, itemVan, naamVan, pogingLabel, studieSignalen,
   teamVan, termijnLabel, termijnstatus, termijnToon, toewijzingenVan,
@@ -13,13 +16,13 @@ import {
 import { certificaatPad, heeftBewijs } from '../../state/certificaten';
 import { competentiebeeld, doelfunctieVan, functieVan, loopbaanpad, loopbaanprofielVan, magLoopbaanZien, vergelijkFuncties } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
-import { GESPREKSNAAM } from '../mijn-university/S05Gesprekken';
 
 export function S15Teamlid() {
   const { persoonId } = useParams();
   const { db, ik, rol, muteer, meld } = useApp();
   const navigate = useNavigate();
   const [opmerking, setOpmerking] = useState<Record<string, string>>({});
+  const [verslag, setVerslag] = useState<Record<string, string>>({});
   const alsMentor = rol === 'mentor';
   const persoon = teamVan(db, ik.id, alsMentor ? 'mentor' : 'leidinggevende').find((p) => p.id === persoonId);
 
@@ -36,6 +39,11 @@ export function S15Teamlid() {
   const doelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus?.id);
   const feedback = db.feedbackverzoeken.filter((f) => cyclusIds.includes(f.cyclusId) && f.aanvragerId === persoon.id);
   const gesprekken = db.gesprekken.filter((g) => cyclusIds.includes(g.cyclusId)).sort((a, b) => (b.datum ?? '').localeCompare(a.datum ?? ''));
+  // Alleen wat de medewerker heeft ingediend; een concept blijft van de medewerker.
+  const reflecties = db.zelfreflecties
+    .filter((z) => cyclusIds.includes(z.cyclusId) && z.ingediendOp)
+    .sort((a, b) => (b.ingediendOp ?? '').localeCompare(a.ingediendOp ?? ''));
+  const jaarVan = (cyclusId: string) => db.cycli.find((c) => c.id === cyclusId)?.jaar ?? '';
   const toewijzingen = toewijzingenVan(db, persoon.id);
   const records = db.leerrecords.filter((r) => r.persoonId === persoon.id).sort((a, b) => b.datum.localeCompare(a.datum));
   const studies = db.studies.filter((x) => x.persoonId === persoon.id);
@@ -58,7 +66,7 @@ export function S15Teamlid() {
       id="S15"
       titel={persoon.naam}
       intro={`${functieNaam(db, persoon)}, ${persoon.team}. ${cyclus ? `Cyclus ${cyclus.jaar}: ${faseLabel(cyclus.fase)}.` : 'Nog geen cyclus gestart.'}`}
-      eisen="PC-03, PC-04, PC-08, SM-09, RR-01"
+      eisen="PC-03, PC-04, PC-05, PC-06, PC-07, PC-08, SM-09, RR-01"
       acties={
         <>
           <Status toon={comp.toon}>{comp.label}</Status>
@@ -67,6 +75,23 @@ export function S15Teamlid() {
         </>
       }
     >
+      {openCycli(db, persoon.id).map((c) => {
+        const stappen = cyclusstappen(db, c);
+        const klaar = stappen.filter((s) => s.status === 'klaar').length;
+        const teLaat = stappen.filter((s) => s.verplicht && s.status === 'te laat').length;
+        return (
+          <Kaart
+            key={c.id}
+            inklapbaar
+            dicht={c.id !== cyclus?.id && klaar === stappen.length}
+            titel={`Cyclus ${c.jaar}: ${faseLabel(c.fase)}`}
+            extra={teLaat ? <Status toon="te-laat">{teLaat} te laat</Status> : <span className="klein gedempt">{klaar} van {stappen.length} stappen klaar</span>}
+          >
+            <Stappenlijst stappen={stappen} />
+          </Kaart>
+        );
+      })}
+
       <Kaart titel="Leerdoelen">
         {doelen.length === 0 && <Leeg>Nog geen doelen opgesteld in deze cyclus.</Leeg>}
         {doelen.map((d) => {
@@ -158,6 +183,7 @@ export function S15Teamlid() {
               <li key={f.id}>
                 <div className="stapel stapel--krap">
                   <span className="vet">Van {naamVan(db, f.gevraagdAanId)}</span>
+                  <span className="klein gedempt">{RONDENAAM[f.ronde]} {jaarVan(f.cyclusId)}</span>
                   {f.status === 'beantwoord' ? f.antwoorden.map((a, i) => <span className="klein" key={i}>{a}</span>) : <span className="klein gedempt">Nog niet beantwoord</span>}
                 </div>
                 <Status toon={f.status === 'beantwoord' ? 'goed' : 'info'}>{f.status}</Status>
@@ -166,21 +192,90 @@ export function S15Teamlid() {
           </ul>
         </Kaart>
 
-        <Kaart inklapbaar titel="Gesprekken">
-          {gesprekken.length === 0 && <Leeg>Nog geen gesprekken gepland.</Leeg>}
-          <ul className="regels">
-            {gesprekken.map((g) => (
-              <li key={g.id}>
-                <div className="stapel stapel--krap">
-                  <span className="vet">{GESPREKSNAAM[g.type]}</span>
-                  <span className="klein gedempt">{g.verslag || 'Nog geen verslag'}</span>
+        <Kaart inklapbaar titel="Zelfreflectie">
+          {reflecties.length === 0 && <Leeg>{voornaam} heeft nog geen zelfreflectie ingediend.</Leeg>}
+          {reflecties.map((z) => (
+            <div className="stapel stapel--krap" key={z.id}>
+              <span className="vet">Voor het {GESPREKSNAAM[z.moment].toLowerCase()} {jaarVan(z.cyclusId)}</span>
+              <span className="klein gedempt">Ingediend op {fmtDatum(z.ingediendOp)}</span>
+              {REFLECTIEVRAGEN[z.moment].map((vraag, i) => (
+                <div key={vraag}>
+                  <div className="klein gedempt">{vraag}</div>
+                  <div className="klein">{z.antwoorden[i]}</div>
                 </div>
-                <span className="klein">{fmtDatum(g.datum)}</span>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          ))}
         </Kaart>
       </div>
+
+      <Kaart inklapbaar titel="Gesprekken" extra={<span className="klein gedempt">Jij legt het verslag vast, {voornaam} bevestigt</span>}>
+        {gesprekken.length === 0 && <Leeg>Nog geen gesprekken gepland. Plan een gesprek vanuit het teamoverzicht.</Leeg>}
+        {gesprekken.map((g) => {
+          const gesprekCyclus = db.cycli.find((c) => c.id === g.cyclusId);
+          const tekst = verslag[g.id] ?? g.verslag;
+          const bevestigd = verslagBevestigd(db, g);
+          const komt = !!g.datum && dagenTot(g.datum) > 0;
+          return (
+            <div className="kaart kaart--subtiel" key={g.id}>
+              <div className="rij rij--tussen">
+                <span className="vet">{GESPREKSNAAM[g.type]} {gesprekCyclus?.jaar}</span>
+                <Status toon={bevestigd ? 'goed' : g.verslag || !komt ? 'let-op' : 'info'}>
+                  {bevestigd
+                    ? `Gehouden op ${fmtDatum(g.datum)}, verslag bevestigd`
+                    : g.verslag
+                      ? `Verslag wacht op bevestiging van ${voornaam}`
+                      : komt
+                        ? `Gepland op ${fmtDatum(g.datum)}`
+                        : `Gehouden op ${fmtDatum(g.datum)}, verslag nog vastleggen`}
+                </Status>
+              </div>
+              {g.voorbereiding && (
+                <div>
+                  <div className="klein gedempt">Voorbereiding van {voornaam}</div>
+                  <div className="klein">{g.voorbereiding}</div>
+                </div>
+              )}
+              <Field
+                label="Verslag"
+                hint={g.bevestigdOp ? `Bevestigd door ${voornaam} op ${fmtDatum(g.bevestigdOp)}. Als je het verslag aanpast, vraagt het platform opnieuw om bevestiging.` : undefined}
+              >
+                <Textarea rows={3} value={tekst} onChange={(_, x) => setVerslag((v) => ({ ...v, [g.id]: x.value }))} />
+              </Field>
+              <div className="rij">
+                <Button
+                  appearance={g.verslag ? 'outline' : 'primary'}
+                  disabled={!tekst.trim() || tekst === g.verslag}
+                  onClick={() => {
+                    muteer((d) => legVerslagVast(d, g.id, tekst.trim(), ik.id));
+                    meld(`Het verslag is vastgelegd. ${voornaam} krijgt een melding om het te bevestigen.`);
+                  }}
+                >
+                  {g.verslag ? 'Pas het verslag aan' : 'Leg het verslag vast'}
+                </Button>
+                {g.verslag && <span className="klein gedempt">Vastgelegd door {naamVan(db, g.vastgelegdDoor)}</span>}
+                {g.type === 'eind' && gesprekCyclus && (
+                  gesprekCyclus.beoordelingAfgerond ? (
+                    <Status toon="goed">Beoordeling in AFAS afgerond</Status>
+                  ) : !alsMentor && g.verslag ? (
+                    <Button
+                      appearance="outline"
+                      onClick={() => {
+                        muteer((d) => zetBeoordelingAfgerond(d, gesprekCyclus.id, ik.id));
+                        meld('In het platform komt deze status uit AFAS. In de mock-up is de beoordeling nu afgerond.', 'info');
+                      }}
+                    >
+                      Zet de beoordeling in AFAS op afgerond (simulatie)
+                    </Button>
+                  ) : (
+                    <Status toon="neutraal">Beoordeling in AFAS nog niet afgerond</Status>
+                  )
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </Kaart>
 
       <Kaart inklapbaar titel="Toewijzingen en activiteiten">
         <Tabel koppen={['Item', 'Soort', 'Deadline', 'Status']}>

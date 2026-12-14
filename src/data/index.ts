@@ -1,7 +1,7 @@
 import { competenties, functies, groepen, identiteiten, personen, rolbezettingen } from './basis';
 import { aanvragen, catalogus, evaluaties, inschrijvingen, interesses, leerlijnstappen, leerrecords, sessies, toewijzingen, toewijzingsregels } from './leren';
 import { loopbaanprofielen } from './loopbaan';
-import { cycli, feedbackverzoeken, gesprekken, leerdoelen } from './ontwikkeling';
+import { cycli, feedbackverzoeken, gesprekken, leerdoelen, zelfreflecties } from './ontwikkeling';
 import { facturen, studiedocumenten, studies, studievakken } from './studies';
 import type { Db } from './types';
 import { voorkeuren } from './voorkeuren';
@@ -19,6 +19,7 @@ export function startDb(): Db {
     leerdoelen,
     feedbackverzoeken,
     gesprekken,
+    zelfreflecties,
     catalogus,
     leerlijnstappen,
     interesses,
@@ -52,10 +53,18 @@ export function startDb(): Db {
       cyclusTermijnen: {
         start: '2026-12-31',
         doelen: '2027-01-31',
-        feedback: '2027-09-30',
+        feedback: '2027-05-31',
         voortgang: '2027-06-30',
         eind: '2027-12-15',
         afgerond: '2027-12-31',
+      },
+      cyclusregels: {
+        mentorgesprekken: ['2027-03-31', '2027-09-30'],
+        zelfreflectieVerplicht: true,
+        feedbackVerplicht: true,
+        verslagBevestigen: true,
+        voorbereidingDagen: 7,
+        doelZonderActiviteitDagen: 90,
       },
     },
   } satisfies Db);

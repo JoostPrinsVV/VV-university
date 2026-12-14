@@ -32,6 +32,7 @@ export const MENU: Menugroep[] = [
       { id: 'S02', label: 'Mijn ontwikkeling', pad: '/ontwikkeling', rollen: INTERN },
       { id: 'S19', label: 'Functie en loopbaan', pad: '/ontwikkeling/loopbaan', rollen: INTERN, sub: true },
       { id: 'S04', label: 'Feedback', pad: '/ontwikkeling/feedback', rollen: INTERN, sub: true },
+      { id: 'S20', label: 'Zelfreflectie', pad: '/ontwikkeling/reflectie', rollen: INTERN, sub: true },
       { id: 'S05', label: 'Gesprekken', pad: '/ontwikkeling/gesprekken', rollen: INTERN, sub: true },
       { id: 'S06', label: 'Ontdekken', pad: '/ontdekken', rollen: INTERN },
       { id: 'S09', label: 'Agenda', pad: '/agenda', rollen: INTERN },

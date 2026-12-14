@@ -146,6 +146,8 @@ export interface Cyclus extends Stempel {
   fase: Cyclusfase;
   mentorId: Id | null;
   leidinggevendeId: Id | null;
+  /** Komt uit AFAS (PC-07): het platform toont alleen of de beoordeling is afgerond. */
+  beoordelingAfgerond: boolean;
 }
 
 export type Leerdoelstatus = 'concept' | 'ter akkoord' | 'akkoord' | 'afgerond' | 'niet behaald';
@@ -168,26 +170,46 @@ export interface Leerdoel extends Stempel {
   opmerkingLeidinggevende: string;
 }
 
+/** Feedback vraag je twee keer per cyclus: vóór het voortgangsgesprek en vóór het evaluatiegesprek. */
+export type Feedbackronde = 'tussentijds' | 'eind';
+
 export interface Feedbackverzoek extends Stempel {
   cyclusId: Id;
+  ronde: Feedbackronde;
   aanvragerId: Id;
   gevraagdAanId: Id;
   vragen: string[];
   antwoorden: string[];
   status: 'open' | 'beantwoord';
   deadline: string;
+  /** Laatste herinnering van de aanvrager aan de collega. */
+  herinnerdOp: string | null;
 }
 
-export type Gesprekstype = 'start' | 'voortgang' | 'eind' | 'studievoortgang';
+export type Gesprekstype = 'start' | 'mentor' | 'voortgang' | 'eind' | 'studievoortgang';
 
 export interface Gesprek extends Stempel {
   cyclusId: Id;
   type: Gesprekstype;
   datum: string | null;
   deelnemers: Id[];
+  /** Van de medewerker. */
   voorbereiding: string;
+  /** Van de mentor of leidinggevende; de medewerker bevestigt. */
   verslag: string;
+  vastgelegdDoor: Id | null;
+  bevestigdOp: string | null;
   afasReferentie: string | null;
+}
+
+export type Reflectiemoment = 'voortgang' | 'eind';
+
+/** Zelfreflectie met vaste vragen, vóór het voortgangs- en het evaluatiegesprek. Een concept ziet alleen de medewerker. */
+export interface Zelfreflectie extends Stempel {
+  cyclusId: Id;
+  moment: Reflectiemoment;
+  antwoorden: string[];
+  ingediendOp: string | null;
 }
 
 export type Itemtype = 'training' | 'event' | 'e-learning' | 'video' | 'document' | 'kennisbank' | 'bundel' | 'leerlijn';
@@ -468,6 +490,7 @@ export interface Db {
   leerdoelen: Leerdoel[];
   feedbackverzoeken: Feedbackverzoek[];
   gesprekken: Gesprek[];
+  zelfreflecties: Zelfreflectie[];
   catalogus: Catalogusitem[];
   leerlijnstappen: Leerlijnstap[];
   interesses: Interesse[];
@@ -500,4 +523,19 @@ export interface Instellingen {
   /** Cyclus die HR per jaar instelt: uiterste datum per fase (PC-01). */
   cyclusJaar: number;
   cyclusTermijnen: Record<Cyclusfase, string>;
+  cyclusregels: Cyclusregels;
+}
+
+/** Wat in de cyclus verplicht is. HR stelt dit in; het platform waarschuwt en signaleert, maar houdt geen gesprek tegen. */
+export interface Cyclusregels {
+  /** Uiterste datum per tussentijds mentorgesprek, in het cyclusjaar. Een lege lijst betekent: geen verplichte mentorgesprekken. */
+  mentorgesprekken: string[];
+  zelfreflectieVerplicht: boolean;
+  feedbackVerplicht: boolean;
+  /** De medewerker bevestigt het verslag dat de mentor of leidinggevende vastlegt. */
+  verslagBevestigen: boolean;
+  /** Zelfreflectie en feedbackverzoeken zijn zoveel dagen vóór de termijn van het gesprek klaar. */
+  voorbereidingDagen: number;
+  /** Signaal als een akkoord doel zoveel dagen na de doelentermijn nog geen leeractiviteit heeft (PC-08). */
+  doelZonderActiviteitDagen: number;
 }

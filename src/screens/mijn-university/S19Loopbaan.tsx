@@ -14,7 +14,7 @@ import {
 } from '../../state/loopbaan';
 import { competentieNaam } from '../../state/selectors';
 import { useApp } from '../../state/store';
-import { GESPREKSNAAM } from './S05Gesprekken';
+import { GESPREKSNAAM } from '../../state/cyclus';
 
 const TABS = [
   { id: 'functie', label: 'Mijn functie' },

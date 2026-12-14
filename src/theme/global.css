@@ -514,3 +514,13 @@ a.herocijfer:hover { background: var(--menu-lijn); color: var(--ink-inverse); tr
 button.looppad__stap { cursor: pointer; border-radius: var(--radius-blok); transition: transform var(--snel) var(--ease); }
 button.looppad__stap:hover { transform: translateY(-2px); }
 button.looppad__stap:hover strong, button.looppad__stap[aria-pressed="true"] strong { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Stappen in de cyclus (S02, S15): een pilaar per stap, gekleurd naar de status */
+.stappen { margin: 0; padding: 0; list-style: none; display: grid; }
+.stappen__stap { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; align-items: center; padding: var(--space-3) 0 var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); position: relative; }
+.stappen__stap:last-child { border-bottom: none; }
+.stappen__stap::before { content: ""; position: absolute; left: 0; top: var(--space-3); bottom: var(--space-3); width: 4px; border-radius: var(--radius-pill); background: var(--surface-subtle); }
+.stappen__stap--goed::before { background: var(--accent); }
+.stappen__stap--info::before { background: var(--vv-petrolblauw); }
+.stappen__stap--te-laat::before { background: var(--vv-rood); }
+.stappen__meer { padding-top: var(--space-2); }

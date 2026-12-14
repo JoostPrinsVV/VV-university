@@ -304,7 +304,7 @@ export const leerrecords: Leerrecord[] = [
   // Met de drie verplichte e-learnings is de leerlijn Onboarding V&V afgerond: dat geeft een diploma.
   record('p-sanne', 'c-onb', '2026-03-14'),
   record('p-sanne', 'c-dataviz', '2026-10-12', { leerdoelId: 'ld-sanne-data' }),
-  record('p-sanne', 'c-controle', '2026-11-18'),
+  record('p-sanne', 'c-controle', '2026-11-18', { leerdoelId: 'ld-sanne-telling' }),
   record('p-mark', 'c-wwft', '2026-02-10'),
   record('p-mark', 'c-security', '2026-03-02'),
   record('p-mark', 'c-avg', '2026-03-02'),

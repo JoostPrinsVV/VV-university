@@ -32,6 +32,7 @@ import { S13StudieRegistreren } from '../screens/mijn-university/S13StudieRegist
 import { S17Certificaat } from '../screens/mijn-university/S17Certificaat';
 import { S18Profiel } from '../screens/mijn-university/S18Profiel';
 import { S19Loopbaan } from '../screens/mijn-university/S19Loopbaan';
+import { S20Zelfreflectie } from '../screens/mijn-university/S20Zelfreflectie';
 import { DEMO_ROLLEN, useApp } from '../state/store';
 import { AppShell } from './AppShell';
 
@@ -57,6 +58,7 @@ export function AppRoutes() {
         <Route path="ontwikkeling/loopbaan" element={<S19Loopbaan key={k} />} />
         <Route path="ontwikkeling/loopbaan/:tab" element={<S19Loopbaan key={k} />} />
         <Route path="ontwikkeling/feedback" element={<S04Feedback key={k} />} />
+        <Route path="ontwikkeling/reflectie" element={<S20Zelfreflectie key={k} />} />
         <Route path="ontwikkeling/gesprekken" element={<S05Gesprekken key={k} />} />
         <Route path="ontdekken" element={<S06Catalogus key={k} />} />
         <Route path="ontdekken/item/:id" element={<S07Itemdetail key={k} />} />
