@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Field, Radio, RadioGroup, Textarea } from '@fluentui/react-components';
 import { Omslag } from '../../components/ItemKaart';
-import { Kaart, Leeg, Melding, Pagina, Status } from '../../components/ui';
+import { Eis, Kaart, Leeg, Melding, Pagina, Status } from '../../components/ui';
 import { fmtEuro, fmtMoment, isVandaag } from '../../lib/datum';
 import { registreerAfronding, schrijfIn, vraagAkkoord, wisselInteresse, wisselKoppeling } from '../../state/acties';
 import {
@@ -278,7 +278,7 @@ export function S07Itemdetail() {
             <dt>Bron</dt><dd>{item.bron}</dd>
           </dl>
           {item.goedkeuringNodig && (
-            <Melding toon="let-op">Voor dit item is akkoord van je leidinggevende nodig (LO-22).</Melding>
+            <Melding toon="let-op">Voor dit item is akkoord van je leidinggevende nodig<Eis>LO-22</Eis>.</Melding>
           )}
         </Kaart>
       </div>

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Radio, RadioGroup, Select,
 } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Eis, Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
 import type { Sessie } from '../../data';
 import { dagenTot, fmtDatum, fmtEuro, fmtMoment, NU } from '../../lib/datum';
 import { bewaarSessie, nieuwId, voegExternToe, zetAanwezigheid } from '../../state/acties';
@@ -241,7 +241,7 @@ export function B03Events() {
             <DialogTitle>Nodig een externe uit</DialogTitle>
             <DialogContent>
               <div className="stapel">
-                <p className="klein gedempt">Externen krijgen toegang tot alleen deze training, tot de einddatum. Daarna wordt het account automatisch gedeactiveerd (RR-05).</p>
+                <p className="klein gedempt">Externen krijgen toegang tot alleen deze training, tot de einddatum. Daarna wordt het account automatisch gedeactiveerd<Eis>RR-05</Eis>.</p>
                 <Field label="Naam" required><Input value={externNaam} onChange={(_, d) => setExternNaam(d.value)} /></Field>
                 <Field label="E-mailadres" required><Input type="email" value={externMail} onChange={(_, d) => setExternMail(d.value)} /></Field>
                 <Field label="Rol">

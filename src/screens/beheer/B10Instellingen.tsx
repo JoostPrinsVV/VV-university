@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Checkbox, Field, Input, Select } from '@fluentui/react-components';
-import { Kaart, Pagina, Status, Tabel } from '../../components/ui';
+import { Eis, Kaart, Pagina, Status, Tabel } from '../../components/ui';
 import type { Cyclusfase, Cyclusregels, Cyclusuitzondering } from '../../data';
 import { integraties } from '../../data/rapportage';
 import { fmtDatum, fmtTijd } from '../../lib/datum';
@@ -139,13 +139,13 @@ export function B10Instellingen() {
               />
             </Field>
           ))}
-          <Field label="Feedbackgevers per ronde" hint="Minimum per medewerker, tussentijds en aan het einde (PC-05)">
+          <Field label="Feedbackgevers per ronde" hint={<>Minimum per medewerker, tussentijds en aan het einde<Eis>PC-05</Eis></>}>
             <Input type="number" value={String(inst.aantalFeedbackgevers)} onChange={(_, d) => zet('aantalFeedbackgevers', d.value)} />
           </Field>
           <Field label="Voorbereiding klaar (dagen)" hint="Zelfreflectie en eindfeedback, zoveel dagen vóór de termijn van het gesprek">
             <Input type="number" value={String(regels.voorbereidingDagen)} onChange={(_, d) => zetDagen('voorbereidingDagen', d.value)} />
           </Field>
-          <Field label="Doel zonder leeractiviteit (dagen)" hint="Signaal na de termijn voor doelen (PC-08)">
+          <Field label="Doel zonder leeractiviteit (dagen)" hint={<>Signaal na de termijn voor doelen<Eis>PC-08</Eis></>}>
             <Input type="number" value={String(regels.doelZonderActiviteitDagen)} onChange={(_, d) => zetDagen('doelZonderActiviteitDagen', d.value)} />
           </Field>
         </div>
@@ -290,19 +290,19 @@ export function B10Instellingen() {
 
       <Kaart titel="Termijnen en drempels" variant="subtiel">
         <div className="raster raster--3">
-          <Field label="Drempel interesselijst" hint="Aantal geïnteresseerden voor een signaal (LO-05)">
+          <Field label="Drempel interesselijst" hint={<>Aantal geïnteresseerden voor een signaal<Eis>LO-05</Eis></>}>
             <Input type="number" value={String(inst.interesseDrempel)} onChange={(_, d) => zet('interesseDrempel', d.value)} />
           </Field>
-          <Field label="Studie actueel (maanden)" hint="Maximale leeftijd van de voortgang (SM-12)">
+          <Field label="Studie actueel (maanden)" hint={<>Maximale leeftijd van de voortgang<Eis>SM-12</Eis></>}>
             <Input type="number" value={String(inst.studieActueelMaanden)} onChange={(_, d) => zet('studieActueelMaanden', d.value)} />
           </Field>
-          <Field label="Kosteloos afmelden (dagen)" hint="Daarna wordt de prijs doorbelast (LO-14)">
+          <Field label="Kosteloos afmelden (dagen)" hint={<>Daarna wordt de prijs doorbelast<Eis>LO-14</Eis></>}>
             <Input type="number" value={String(inst.annuleringDagen)} onChange={(_, d) => zet('annuleringDagen', d.value)} />
           </Field>
-          <Field label="Terugbetaling studiekosten (maanden)" hint="Glijdende schaal bij uitdienst (SM-03)">
+          <Field label="Terugbetaling studiekosten (maanden)" hint={<>Glijdende schaal bij uitdienst<Eis>SM-03</Eis></>}>
             <Input type="number" value={String(inst.studie.terugbetaalMaanden)} onChange={(_, d) => Number(d.value) > 0 && muteer((x) => bewaarInstellingen(x, { studie: { ...x.instellingen.studie, terugbetaalMaanden: Number(d.value) } }, ik.id))} />
           </Field>
-          <Field label="Minimale groepsgrootte" hint="Voor geaggregeerde rapportages (RR-02)">
+          <Field label="Minimale groepsgrootte" hint={<>Voor geaggregeerde rapportages<Eis>RR-02</Eis></>}>
             <Input type="number" value={String(inst.minimaleGroepsgrootte)} onChange={(_, d) => zet('minimaleGroepsgrootte', d.value)} />
           </Field>
         </div>

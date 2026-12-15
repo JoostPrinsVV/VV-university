@@ -3,6 +3,20 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Toon } from '../state/selectors';
 
+/** Een eis-ID in lopende tekst. Verdwijnt als de eisen-ID's in het demomenu zijn verborgen. */
+export function Eis({ children }: { children: ReactNode }) {
+  return <span className="eis-inline"> ({children})</span>;
+}
+
+const EIS_IN_TEKST = / \(((?:[A-Z]{2}-\d{2})(?:, [A-Z]{2}-\d{2})*)\)/;
+
+/** Zet eis-ID's in een zin om naar <Eis>, zodat ze mee verbergen. */
+function metEisen(tekst: string): ReactNode {
+  const delen = tekst.split(EIS_IN_TEKST);
+  if (delen.length === 1) return tekst;
+  return delen.map((deel, i) => (i % 2 === 1 ? <Eis key={i}>{deel}</Eis> : deel));
+}
+
 /**
  * Kop van een scherm, met scherm-ID en de eisen die het scherm toont.
  * `hero` geeft een donkerblauw contrastblok, `heroInhoud` komt daarin, `boven` staat boven de kop (bijvoorbeeld een omslag).
@@ -26,7 +40,7 @@ export function Pagina({ id, titel, intro, eisen, acties, hero, heroInhoud, bove
           <h1 className="heading">{titel}</h1>
           {acties && <div className="rij">{acties}</div>}
         </div>
-        {intro && <p>{intro}</p>}
+        {intro && <p>{typeof intro === 'string' ? metEisen(intro) : intro}</p>}
         {heroInhoud}
         <div className="eisen" aria-label="Scherm en eisen uit het ontwerpdocument">
           <span className="eis eis--scherm">{id}</span>

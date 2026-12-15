@@ -21,7 +21,11 @@ export function AppShell() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(() => !smalScherm());
   const [dicht, setDicht] = useState<Record<string, boolean>>({});
-  const [eisen, setEisen] = useState(true);
+  // Bewaard in de browser: bij een opname blijven de ID's ook na herladen verborgen.
+  const [eisen, setEisen] = useState(() => localStorage.getItem('vv-university-eisen') !== 'verborgen');
+  useEffect(() => {
+    localStorage.setItem('vv-university-eisen', eisen ? 'zichtbaar' : 'verborgen');
+  }, [eisen]);
   const [zoeken, setZoeken] = useState(false);
   // Het beeldmerk staat alleen lokaal; ontbreekt het bestand, dan blijft het woordmerk tekst.
   const [beeldmerk, setBeeldmerk] = useState(LOKAAL_BEELDMERK);

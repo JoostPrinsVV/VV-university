@@ -87,7 +87,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .eis--scherm { background: var(--surface-inverse); color: var(--ink-inverse); border-color: var(--surface-inverse); font-weight: 700; }
 .paginakop--hero .eis { background: transparent; border-color: var(--menu-lijn); color: var(--ink-inverse); }
 .paginakop--hero .eis--scherm { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.shell--zonder-eisen .eisen { display: none; }
+.shell--zonder-eisen .eisen, .shell--zonder-eisen .eis-inline { display: none; }
 
 /* ------------------------------------------------------------------
    Layout-hulpen

@@ -39,7 +39,11 @@ De rolwisselaar in de kopbalk wisselt van rol én van persona. Het menu past zic
 
 Een scherm is per rol afgeschermd, ook als je het adres rechtstreeks intypt. De regel staat in `magOpenen` (`src/app/navigatie.ts`) en volgt de rollen van het menu-item. Binnen Events en sessies beheert een vestiging of discipline alleen de sessies van het eigen aanbod; het organisatiebrede aanbod is daar alleen-lezen.
 
-## De drie demoflows
+## Demo en demovideo
+
+Voor de demovideo staat er een draaiboek met de klikroute en de gesproken tekst per scène: [DRAAIBOEK.md](DRAAIBOEK.md). Zet voor een opname de eisen-ID's uit via Demo → "Verberg de eisen-ID's"; dat verbergt ze in de kop en in de lopende tekst en blijft bewaard in de browser.
+
+Drie kortere flows voor een live demo:
 
 1. **Sanne (Medewerker):** Mijn ontwikkeling → open het doel "Bevindingen helder presenteren aan de klant" → vul de SMART-omschrijving in, koppel "Communicatie en presenteren" en stuur ter akkoord → Ontdekken → open de training en schrijf je in voor de sessie van vandaag → Check in → scan de QR-code (simulatie) → vul de evaluatie in → de voortgang op het doel staat op 1 van 1 → Bekijk je deelnamebewijs.
 2. **Mark (Leidinggevende):** Teamoverzicht toont twee teamleden die te laat zijn (Daan Mulder, Ruben Kok) → Wijs toe bij Daan → kies een item en wijs toe → Plan gesprek bij Daan → het signaal "Startgesprek niet gepland" verdwijnt. Op het scherm van Sanne (S15) geeft Mark akkoord op het doel uit flow 1.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
-import { AiLabel, Kaart, Kpi, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
+import { AiLabel, Eis, Kaart, Kpi, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import type { Factuur, Studie } from '../../data';
 import { pdfImport } from '../../data/studies';
 import { fmtDatum, fmtEuro, VANDAAG } from '../../lib/datum';
@@ -149,7 +149,7 @@ export function B07StudiesFacturen() {
               >
                 Registreer
               </Button>
-              <span className="klein gedempt">Zonder actuele voortgang wordt de factuur aangehouden (SM-12).</span>
+              <span className="klein gedempt">Zonder actuele voortgang wordt de factuur aangehouden<Eis>SM-12</Eis>.</span>
             </div>
           </Kaart>
 
@@ -283,7 +283,7 @@ export function B07StudiesFacturen() {
       {tab === 'budget' && (
         <>
           <Kaart titel={`Studiebudget ${jaar} per discipline`}>
-            <p className="gedempt">Wat er dit jaar is vrijgegeven of betaald, tegenover het jaarbudget. Bij een overschrijding krijgen de verantwoordelijke manager en HR een melding (SM-14). De bedragen zijn een voorstel.</p>
+            <p className="gedempt">Wat er dit jaar is vrijgegeven of betaald, tegenover het jaarbudget. Bij een overschrijding krijgen de verantwoordelijke manager en HR een melding<Eis>SM-14</Eis>. De bedragen zijn een voorstel.</p>
             <Tabel koppen={['Discipline', 'Jaarbudget', 'Besteed', 'Resteert', 'Status']}>
               {budgetPerDiscipline(db, jaar).map((b) => (
                 <tr key={b.naam}>

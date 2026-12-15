@@ -4,7 +4,7 @@ import {
   Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Radio, RadioGroup, Select, Switch,
   Tab, TabList, Textarea,
 } from '@fluentui/react-components';
-import { Avatar, Kaart, Label, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
+import { Avatar, Eis, Kaart, Label, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import { MELDSOORTEN, VERPLICHTE_MELDINGEN, type Meldkanaal, type Notificatiesoort, type Rolbezetting, type Voorkeuren } from '../../data';
 import { fmtDatum, NU, VANDAAG } from '../../lib/datum';
 import { bewaarVoorkeuren, vraagCorrectie } from '../../state/acties';
@@ -185,7 +185,7 @@ export function S18Profiel() {
             </dl>
             {intern ? (
               <>
-                <p className="klein gedempt">Deze gegevens komen uit AFAS en wijzig je hier niet. Je mentor wordt in het platform gekoppeld (RR-03).</p>
+                <p className="klein gedempt">Deze gegevens komen uit AFAS en wijzig je hier niet. Je mentor wordt in het platform gekoppeld<Eis>RR-03</Eis>.</p>
                 <div>
                   <Button appearance="outline" onClick={() => setCorrectie(true)}>Klopt er iets niet? Vraag een correctie aan</Button>
                 </div>
@@ -215,7 +215,7 @@ export function S18Profiel() {
                 <p className="klein gedempt">Je privé-e-mailadres gebruiken we alleen tot je eerste werkdag. Daarna koppelen we je zakelijke account aan hetzelfde dossier en verwijderen we dit adres.</p>
               )}
               {identiteiten.some((i) => i.type === 'extern') && (
-                <p className="klein gedempt">Je toegang is tijdelijk en geldt voor één sessie (RR-05). Na de einddatum wordt je account uitgeschakeld en worden je gegevens na 30 dagen verwijderd.</p>
+                <p className="klein gedempt">Je toegang is tijdelijk en geldt voor één sessie<Eis>RR-05</Eis>. Na de einddatum wordt je account uitgeschakeld en worden je gegevens na 30 dagen verwijderd.</p>
               )}
             </Kaart>
 
@@ -321,7 +321,7 @@ export function S18Profiel() {
                 </Select>
               </Field>
             </div>
-            {(v.taal ?? ik.taal) === 'en' && <Melding toon="let-op">Je voorkeur is bewaard. De Engelse interface is in de mock-up nog niet beschikbaar (NF-04); je ziet voorlopig Nederlands.</Melding>}
+            {(v.taal ?? ik.taal) === 'en' && <Melding toon="let-op">Je voorkeur is bewaard. De Engelse interface is in de mock-up nog niet beschikbaar<Eis>NF-04</Eis>; je ziet voorlopig Nederlands.</Melding>}
             <Switch
               label="Minder beweging: toon schermen zonder animaties"
               checked={v.minderBeweging}
@@ -371,7 +371,7 @@ export function S18Profiel() {
       {tab === 'privacy' && (
         <>
           <Kaart titel="Wie ziet wat van jou?">
-            <p className="gedempt">De inhoud van je doelen en feedback is alleen zichtbaar voor jou, je mentor en je leidinggevende (RR-01).</p>
+            <p className="gedempt">De inhoud van je doelen en feedback is alleen zichtbaar voor jou, je mentor en je leidinggevende<Eis>RR-01</Eis>.</p>
             <ul className="regels">
               <li>
                 <div className="stapel stapel--krap">
@@ -408,7 +408,7 @@ export function S18Profiel() {
                   <li>
                     <div className="stapel stapel--krap">
                       <span className="vet">Vestigingsleider, disciplineverantwoordelijke en directie</span>
-                      <span className="klein gedempt">Alleen cijfers over groepen van minimaal {db.instellingen.minimaleGroepsgrootte} personen, zonder namen (RR-02).</span>
+                      <span className="klein gedempt">Alleen cijfers over groepen van minimaal {db.instellingen.minimaleGroepsgrootte} personen, zonder namen<Eis>RR-02</Eis>.</span>
                     </div>
                   </li>
                 </>

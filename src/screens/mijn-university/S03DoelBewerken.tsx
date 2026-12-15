@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Checkbox, Field, Input, Select, Slider, Textarea } from '@fluentui/react-components';
-import { AiLabel, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang, Zweefbalk } from '../../components/ui';
+import { AiLabel, Eis, Kaart, Label, Leeg, Melding, Pagina, Status, Voortgang, Zweefbalk } from '../../components/ui';
 import type { Leerdoel } from '../../data';
 import { fmtDatum, NU } from '../../lib/datum';
 import { bewaarDoel, nieuwId } from '../../state/acties';
@@ -147,7 +147,7 @@ export function S03DoelBewerken() {
           <Field label={`Je eigen inschatting van je voortgang: ${doel.voortgang}%`}>
             <Slider min={0} max={100} step={10} value={doel.voortgang} onChange={(_, d) => zet({ voortgang: d.value })} />
           </Field>
-          <Field label="Notities en reflectie" hint="Wat heb je geleerd en wat neem je mee? Alleen zichtbaar voor jou, je mentor en je leidinggevende (RR-01).">
+          <Field label="Notities en reflectie" hint={<>Wat heb je geleerd en wat neem je mee? Alleen zichtbaar voor jou, je mentor en je leidinggevende<Eis>RR-01</Eis>.</>}>
             <Textarea rows={3} value={doel.reflectie} onChange={(_, d) => zet({ reflectie: d.value })} />
           </Field>
         </Kaart>
