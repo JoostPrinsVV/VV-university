@@ -5,7 +5,7 @@ import { Avatar, Leeg, Pagina } from '../components/ui';
 import { DEMO_ROLLEN, useApp, type DemoRol } from '../state/store';
 import { fmtDatum, VANDAAG } from '../lib/datum';
 import { functieNaam, voorkeurenVan } from '../state/selectors';
-import { LOKAAL_BEELDMERK } from '../theme/huisstijlLokaal';
+import { LOKAAL_BEELDMERK, LOKALE_LOGOS } from '../theme/huisstijlLokaal';
 import { Meldingen } from './Meldingen';
 import { magOpenen, menuVoor } from './navigatie';
 import { Zoekpalet } from './Zoekpalet';
@@ -25,6 +25,9 @@ export function AppShell() {
   const [zoeken, setZoeken] = useState(false);
   // Het beeldmerk staat alleen lokaal; ontbreekt het bestand, dan blijft het woordmerk tekst.
   const [beeldmerk, setBeeldmerk] = useState(LOKAAL_BEELDMERK);
+  // Het logo van de University: het eerste bestand dat lokaal bestaat. Bij een fout proberen we het volgende.
+  const [logoIndex, setLogoIndex] = useState(0);
+  const logo = LOKALE_LOGOS[logoIndex];
   const menu = menuVoor(rol);
   const start = DEMO_ROLLEN.find((r) => r.id === rol)!.start;
   const opProfiel = pathname === '/profiel' || pathname.startsWith('/profiel/');
@@ -75,8 +78,19 @@ export function AppShell() {
       <aside className="zijmenu">
         <div className="zijmenu__binnen">
           <Link to={start} className="woordmerk">
-            {beeldmerk && <img className="woordmerk__beeld" src={beeldmerk} alt="" onError={() => setBeeldmerk(null)} />}
-            <span className="woordmerk__tekst">Visser &amp; Visser <span>University</span></span>
+            {logo ? (
+              <img
+                className={`woordmerk__logo${logo.opLicht ? ' woordmerk__logo--licht' : ''}`}
+                src={logo.src}
+                alt="Visser & Visser University"
+                onError={() => setLogoIndex((i) => i + 1)}
+              />
+            ) : (
+              <>
+                {beeldmerk && <img className="woordmerk__beeld" src={beeldmerk} alt="" onError={() => setBeeldmerk(null)} />}
+                <span className="woordmerk__tekst">Visser &amp; Visser <span>University</span></span>
+              </>
+            )}
           </Link>
           <nav aria-label="Hoofdmenu">
             {menu.map((groep) => {
