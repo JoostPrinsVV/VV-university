@@ -62,6 +62,7 @@ export function S03DoelBewerken() {
   const aantalDoelen = db.leerdoelen.filter((d) => d.cyclusId === cyclus.id && d.id !== doel.id).length;
   const voortgang = doelVoortgang(db, doel);
   const bewijs = db.leerrecords.filter((r) => r.leerdoelId === doel.id);
+  const studies = db.studies.filter((x) => x.leerdoelId === doel.id);
   const suggesties = matchendeItems(db, doel.competentieId, ik).filter((c) => !doel.itemIds.includes(c.id));
   // Voorbeeld van een latere AI-suggestie: aanbod dat niet op competentie matcht maar wel bij het doel past.
   const aiSuggestie = db.catalogus.find((c) => c.id === 'c-boost' && !doel.itemIds.includes(c.id) && doel.competentieId === 'k-communicatie');
@@ -158,8 +159,23 @@ export function S03DoelBewerken() {
           </Kaart>
 
           <Kaart titel="Gekoppelde activiteiten">
-            {doel.itemIds.length === 0 && <Leeg>Nog niets gekoppeld. Kies hieronder uit het passende aanbod.</Leeg>}
+            {doel.itemIds.length === 0 && studies.length === 0 && <Leeg>Nog niets gekoppeld. Kies hieronder uit het passende aanbod.</Leeg>}
             <ul className="regels">
+              {studies.map((studie) => {
+                const vakken = db.studievakken.filter((v) => v.studieId === studie.id);
+                const punten = (alleen: boolean) => vakken.filter((v) => !alleen || v.status === 'behaald').reduce((som, v) => som + v.studiepunten, 0);
+                return (
+                  <li key={studie.id}>
+                    <div className="stapel stapel--krap">
+                      <Link to="/studies" className="vet">Studie: {studie.opleiding}</Link>
+                      <Status toon={studie.status === 'afgerond' ? 'goed' : 'info'}>
+                        {studie.status === 'afgerond' ? 'Afgerond' : `${punten(true)} van ${punten(false)} studiepunten behaald`}
+                      </Status>
+                    </div>
+                    <span className="klein gedempt">Koppelen doe je bij Mijn studies</span>
+                  </li>
+                );
+              })}
               {doel.itemIds.map((itemId) => {
                 const item = itemVan(db, itemId);
                 if (!item) return null;

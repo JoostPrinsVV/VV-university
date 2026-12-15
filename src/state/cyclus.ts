@@ -1,8 +1,9 @@
 // De stappen in de cyclus (PC-01 t/m PC-08). Eén bron voor de takenlijst van de medewerker,
 // de signalen voor mentor en leidinggevende en het doorschuiven van de fase.
 // Het platform waarschuwt en signaleert; het houdt geen gesprek tegen.
-import type { Cyclus, Cyclusfase, Db, Feedbackronde, Gesprek, Gesprekstype, Id, Reflectiemoment } from '../data';
+import type { Cyclus, Cyclusfase, Cyclusregels, Db, Feedbackronde, Gesprek, Gesprekstype, Id, Reflectiemoment } from '../data';
 import { dagenTot, fmtDatum, plusDagen } from '../lib/datum';
+import { groepsleden } from './selectors';
 
 export const GESPREKSNAAM: Record<Gesprekstype, string> = {
   start: 'Startgesprek',
@@ -83,8 +84,32 @@ export const zonderBegeleider = (cyclus: Cyclus): boolean => !cyclus.mentorId &&
 export const verslagBevestigd = (db: Db, gesprek: Gesprek): boolean =>
   !!gesprek.verslag && (!!gesprek.bevestigdOp || !db.instellingen.cyclusregels.verslagBevestigen);
 
+export interface PersoonlijkeRegels extends Cyclusregels {
+  aantalFeedbackgevers: number;
+  /** Naam van de groep waarvoor een uitzondering geldt; null als de regels voor iedereen gelden. */
+  uitzondering: string | null;
+}
+
+/**
+ * De cyclusregels voor één medewerker (PC-01). Zit iemand in een groep met een uitzondering, dan gelden die regels;
+ * bij meer groepen telt de eerste uit de lijst van HR.
+ */
+export function regelsVoor(db: Db, persoonId: Id): PersoonlijkeRegels {
+  const basis = db.instellingen.cyclusregels;
+  const uitzondering = db.instellingen.cyclusuitzonderingen.find((u) => groepsleden(db, u.groepId).some((p) => p.id === persoonId));
+  if (!uitzondering) return { ...basis, aantalFeedbackgevers: db.instellingen.aantalFeedbackgevers, uitzondering: null };
+  return {
+    ...basis,
+    mentorgesprekken: [...basis.mentorgesprekken].sort().slice(0, uitzondering.mentorgesprekken),
+    zelfreflectieVerplicht: uitzondering.zelfreflectieVerplicht,
+    feedbackVerplicht: uitzondering.feedbackVerplicht,
+    aantalFeedbackgevers: uitzondering.aantalFeedbackgevers,
+    uitzondering: db.groepen.find((g) => g.id === uitzondering.groepId)?.naam ?? 'een groep',
+  };
+}
+
 export function cyclusstappen(db: Db, cyclus: Cyclus): Cyclusstap[] {
-  const regels = db.instellingen.cyclusregels;
+  const regels = regelsVoor(db, cyclus.persoonId);
   const gesprekken = db.gesprekken.filter((g) => g.cyclusId === cyclus.id);
   const stappen: Cyclusstap[] = [];
 
@@ -136,7 +161,7 @@ export function cyclusstappen(db: Db, cyclus: Cyclus): Cyclusstap[] {
 
   const feedbackstap = (ronde: Feedbackronde, fase: Cyclusfase, termijn: string) => {
     const verzoeken = db.feedbackverzoeken.filter((f) => f.cyclusId === cyclus.id && f.aanvragerId === cyclus.persoonId && f.ronde === ronde);
-    const minimum = db.instellingen.aantalFeedbackgevers;
+    const minimum = regels.aantalFeedbackgevers;
     const ontvangen = verzoeken.filter((f) => f.status === 'beantwoord').length;
     const tekort = Math.max(0, minimum - verzoeken.length);
     const naam = RONDENAAM[ronde];

@@ -15,6 +15,14 @@ export function E02PreOnboarding() {
   const eerstvolgende = stappen.find((x) => !heeftAfgerond(db, ik.id, x.itemId));
   const identiteit = db.identiteiten.find((i) => i.persoonId === ik.id && i.type === 'privé');
   const gestart = !!ik.indienstdatum && fmtTermijn(ik.indienstdatum) === 'vandaag';
+  // Programma's die na de pre-onboarding zijn gestart: bij indiensttreding of doordat het vorige programma is afgerond (TW-07).
+  const vervolg = db.toewijzingen
+    .filter((t) => t.persoonId === ik.id && t.itemId !== LEERLIJN && itemVan(db, t.itemId)?.type === 'leerlijn')
+    .map((t) => {
+      const regel = db.toewijzingsregels.find((r) => r.itemId === t.itemId && r.trigger === 'item afgerond');
+      const stappenVan = db.leerlijnstappen.filter((x) => x.leerlijnId === t.itemId).sort((a, b) => a.volgorde - b.volgorde);
+      return { toewijzing: t, item: itemVan(db, t.itemId)!, stappen: stappenVan, na: regel?.naItemId ? itemVan(db, regel.naItemId)?.titel : undefined };
+    });
 
   return (
     <div className="smal">
@@ -23,7 +31,7 @@ export function E02PreOnboarding() {
         id="E02"
         titel={`Welkom bij Visser & Visser, ${ik.naam.split(' ')[0]}`}
         intro={ik.indienstdatum ? `Je eerste werkdag is ${fmtDatum(ik.indienstdatum)}${gestart ? '' : ` (${fmtTermijn(ik.indienstdatum)})`}. Maak alvast kennis.` : undefined}
-        eisen="TW-05, TW-06"
+        eisen="TW-05, TW-06, TW-07"
       >
         <Kaart titel="Je pre-onboarding" variant="inverse">
           <Voortgang pct={Math.round((klaar / Math.max(1, stappen.length)) * 100)} label="Stappen afgerond" detail={`${klaar} van ${stappen.length}`} />
@@ -61,6 +69,51 @@ export function E02PreOnboarding() {
             })}
           </ol>
         </Kaart>
+
+        {vervolg.map(({ toewijzing, item, stappen: stappenVan, na }) => {
+          const gedaan = stappenVan.filter((x) => heeftAfgerond(db, ik.id, x.itemId)).length;
+          const afgerond = heeftAfgerond(db, ik.id, item.id);
+          return (
+            <Kaart
+              key={toewijzing.id}
+              titel={item.titel}
+              extra={<Status toon={afgerond ? 'goed' : 'info'}>{afgerond ? 'Afgerond' : `${gedaan} van ${stappenVan.length} stappen`}</Status>}
+            >
+              <span className="klein gedempt">
+                {na ? `Gestart omdat je ${na} hebt afgerond.` : 'Gestart bij je indiensttreding.'}
+                {toewijzing.deadline && !afgerond ? ` Rond af vóór ${fmtDatum(toewijzing.deadline)}.` : ''}
+              </span>
+              <ol className="regels">
+                {stappenVan.map((stap) => {
+                  const stapItem = itemVan(db, stap.itemId)!;
+                  const klaarStap = heeftAfgerond(db, ik.id, stap.itemId);
+                  return (
+                    <li key={stap.id}>
+                      <div className="stapel stapel--krap">
+                        <div className="rij">
+                          <span className="vet">{stap.volgorde}. {stapItem.titel}</span>
+                          <Label>{stapItem.type}</Label>
+                        </div>
+                        <Status toon={klaarStap ? 'goed' : 'neutraal'}>{klaarStap ? 'Afgerond' : stap.verplicht ? 'Verplicht' : 'Optioneel'}</Status>
+                      </div>
+                      {!klaarStap && (
+                        <Button
+                          appearance="outline"
+                          onClick={() => {
+                            muteer((d) => registreerAfronding(d, ik.id, stapItem.id));
+                            meld(`${stapItem.titel} is afgerond (simulatie).`);
+                          }}
+                        >
+                          Rond af
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </Kaart>
+          );
+        })}
 
         <Kaart titel="Praktische informatie" variant="subtiel">
           <dl className="dl">

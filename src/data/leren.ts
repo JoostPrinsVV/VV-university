@@ -173,7 +173,7 @@ export const sessies: Sessie[] = [
   sessie({ id: 's-comm-2', itemId: 'c-comm', titel: 'Communicatie en presenteren', start: '2027-01-14T09:00:00', eind: '2027-01-14T13:00:00', locatie: 'Leiden, zaal Rijn', capaciteit: 12, status: 'inschrijving open', docentIds: ['p-ellen'], lunch: true, ruimte: 'Zaal Rijn' }),
   sessie({ id: 's-pbi-1', itemId: 'c-powerbi', titel: 'Power BI voor key users', start: '2026-12-09T09:30:00', eind: '2026-12-09T12:30:00', locatie: 'Dordrecht, Wantij 1.04', capaciteit: 8, status: 'inschrijving open', docentIds: ['p-jesse'], lunch: true, ruimte: 'Wantij 1.04', middelen: 'Scherm, laptops' }),
   sessie({ id: 's-ai-1', itemId: 'c-aidenktank', titel: 'AI-denktank Leiden', start: '2026-12-10T15:00:00', eind: '2026-12-10T17:00:00', locatie: 'Leiden, zaal Vliet', capaciteit: 20, status: 'inschrijving open', docentIds: ['p-jesse'], ruimte: 'Zaal Vliet', teams: true }),
-  sessie({ id: 's-controle-1', itemId: 'c-controle', titel: 'Controleaanpak in de praktijk', start: '2026-11-18T09:00:00', eind: '2026-11-18T16:00:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 12, status: 'geëvalueerd', docentIds: ['p-iris'], lunch: true, ruimte: 'Wantij 2.01' }),
+  sessie({ id: 's-controle-1', itemId: 'c-controle', titel: 'Controleaanpak in de praktijk', start: '2026-11-18T09:00:00', eind: '2026-11-18T16:00:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 12, status: 'uitgevoerd', docentIds: ['p-iris'], lunch: true, ruimte: 'Wantij 2.01' }),
   sessie({ id: 's-ifrs-1', itemId: 'c-extern-ifrs', titel: 'Externe opleiding IFRS-specialist', start: '2027-03-09T09:00:00', eind: '2027-03-11T17:00:00', locatie: 'Utrecht (extern)', capaciteit: 4, status: 'inschrijving open' }),
   sessie({ id: 's-coachen-1', itemId: 'c-coachen', titel: 'Coachend leidinggeven', start: '2027-01-21T09:00:00', eind: '2027-01-21T17:00:00', locatie: 'Dordrecht, Wantij 2.01', capaciteit: 4, status: 'vol', lunch: true, ruimte: 'Wantij 2.01' }),
   sessie({ id: 's-boost-1', itemId: 'c-boost', titel: 'Opening: leren dat telt', start: '2027-02-04T09:00:00', eind: '2027-02-04T10:00:00', locatie: 'Dordrecht, Atrium', capaciteit: 200, status: 'gepland', ruimte: 'Atrium' }),
@@ -189,6 +189,7 @@ const inschrijving = (sessieId: string, persoonId: string, status: Inschrijving[
   persoonId,
   status,
   afmeldreden,
+  afmeldkosten: status === 'afgemeld' ? 0 : null,
   aanwezig: status === 'afgerond' || status === 'aanwezig' ? true : status === 'afwezig' ? false : null,
   ingechecktOp: status === 'afgerond' || status === 'aanwezig' ? '2026-11-18T08:55:00' : null,
 });
@@ -201,6 +202,8 @@ export const inschrijvingen: Inschrijving[] = [
   ...['p-jesse', 'p-mila', 'p-bram', 'p-mark', 'p-lisa', 'p-anouk'].map((p) => inschrijving('s-ai-1', p)),
   ...['p-sanne', 'p-daan', 'p-emma', 'p-thijs', 'p-mila'].map((p) => inschrijving('s-controle-1', p, 'afgerond')),
   inschrijving('s-controle-1', 'p-lotte', 'afgemeld', 'Ziek'),
+  // Was aanwezig, maar heeft de evaluatie nog niet ingevuld: krijgt de herinnering (LO-12).
+  inschrijving('s-controle-1', 'p-anouk', 'aanwezig'),
   inschrijving('s-controle-1', 'p-bram', 'afwezig'),
   // Volle sessie met een wachtlijst: bij een afmelding schuift de eerste door.
   ...['p-mark', 'p-iris', 'p-lisa', 'p-jesse'].map((p) => inschrijving('s-coachen-1', p)),
@@ -238,6 +241,7 @@ const toewijzing = (itemId: string, persoonId: string, status: Toewijzing['statu
   deadline,
   status,
   herhaalOp: null,
+  herbeoordelen: false,
   bericht: '',
   ...extra,
 });

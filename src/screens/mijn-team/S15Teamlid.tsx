@@ -408,6 +408,7 @@ export function S15Teamlid() {
             <div className="rij">
               {signalen.length === 0 ? <Status toon="goed">Geen signalen</Status> : signalen.map((s) => <Status key={s} toon="te-laat">{s}</Status>)}
             </div>
+            {studie.leerdoelId && <span className="klein">Telt mee voor het doel: {db.leerdoelen.find((d) => d.id === studie.leerdoelId)?.titel}</span>}
             {vakken.length > 0 && (
               <Tabel koppen={['Vak', 'Status', 'Poging', 'Resultaat']}>
                 {vakken.map((v) => (

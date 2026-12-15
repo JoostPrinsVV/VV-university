@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import {
-  Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Tab, TabList, Textarea,
+  Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
-import { AiLabel, Kaart, Kpi, Leeg, Melding, Pagina, Staaf, Status, Tabel } from '../../components/ui';
-import type { Factuur } from '../../data';
-import { studiecijfers } from '../../data/rapportage';
+import { AiLabel, Kaart, Kpi, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
+import type { Factuur, Studie } from '../../data';
 import { pdfImport } from '../../data/studies';
-import { fmtDatum, fmtEuro } from '../../lib/datum';
-import { geefFactuurVrij, valideerDocument, zetStudiestatus } from '../../state/acties';
+import { fmtDatum, fmtEuro, VANDAAG } from '../../lib/datum';
+import { bewaarInstellingen, geefFactuurVrij, keurStudieGoed, registreerFactuur, valideerDocument, zetStudiestatus } from '../../state/acties';
+import { budgetPerDiscipline, budgetPerStudie, terugbetaling } from '../../state/studies';
 import { naamVan, persoonVan, studieActueel, studieSignalen } from '../../state/selectors';
 import { useApp } from '../../state/store';
 import { factuurToon, studieToon } from '../mijn-university/S12Studies';
@@ -19,6 +19,9 @@ export function B07StudiesFacturen() {
   const [tab, setTab] = useState<Tabblad>('facturen');
   const [override, setOverride] = useState<Factuur | null>(null);
   const [reden, setReden] = useState('');
+  const [nieuweFactuur, setNieuweFactuur] = useState({ studieId: '', soort: 'factuur' as Factuur['soort'], periode: '', bedrag: '' });
+  const [uitdienst, setUitdienst] = useState<{ studie: Studie; datum: string } | null>(null);
+  const jaar = Number(VANDAAG.slice(0, 4));
 
   const studieVan = (studieId: string) => db.studies.find((x) => x.id === studieId)!;
   const openFacturen = db.facturen.filter((f) => f.status === 'aangehouden' || f.status === 'ontvangen');
@@ -108,6 +111,48 @@ export function B07StudiesFacturen() {
             </ul>
           </Kaart>
 
+          <Kaart titel="Registreer een factuur of declaratie" variant="subtiel">
+            <div className="rij rij--boven">
+              <Field label="Studie">
+                <Select value={nieuweFactuur.studieId} onChange={(_, d) => setNieuweFactuur((x) => ({ ...x, studieId: d.value }))}>
+                  <option value="">Kies een studie</option>
+                  {lopend.map((x) => (
+                    <option key={x.id} value={x.id}>{naamVan(db, x.persoonId)}: {x.opleiding}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Soort">
+                <Select value={nieuweFactuur.soort} onChange={(_, d) => setNieuweFactuur((x) => ({ ...x, soort: d.value as Factuur['soort'] }))}>
+                  <option value="factuur">Factuur van de instelling</option>
+                  <option value="declaratie">Declaratie van de medewerker</option>
+                </Select>
+              </Field>
+              <Field label="Periode">
+                <Input placeholder="2026-2027 semester 2" value={nieuweFactuur.periode} onChange={(_, d) => setNieuweFactuur((x) => ({ ...x, periode: d.value }))} />
+              </Field>
+              <Field label="Bedrag in euro">
+                <Input type="number" style={{ width: 120 }} value={nieuweFactuur.bedrag} onChange={(_, d) => setNieuweFactuur((x) => ({ ...x, bedrag: d.value }))} />
+              </Field>
+            </div>
+            <div className="rij">
+              <Button
+                appearance="primary"
+                disabled={!nieuweFactuur.studieId || !nieuweFactuur.periode.trim() || !(Number(nieuweFactuur.bedrag) > 0)}
+                onClick={() => {
+                  const actueel = studieActueel(db, studieVan(nieuweFactuur.studieId));
+                  muteer((d) => {
+                    registreerFactuur(d, nieuweFactuur.studieId, nieuweFactuur.soort, Number(nieuweFactuur.bedrag), nieuweFactuur.periode.trim(), ik.id);
+                  });
+                  meld(actueel ? 'Geregistreerd. De factuur staat klaar om te beoordelen.' : 'Geregistreerd en aangehouden: de voortgang van deze studie is niet actueel. De medewerker krijgt een melding.', actueel ? 'success' : 'warning');
+                  setNieuweFactuur({ studieId: '', soort: 'factuur', periode: '', bedrag: '' });
+                }}
+              >
+                Registreer
+              </Button>
+              <span className="klein gedempt">Zonder actuele voortgang wordt de factuur aangehouden (SM-12).</span>
+            </div>
+          </Kaart>
+
           <Kaart inklapbaar dicht titel="Afgehandeld">
             <Tabel koppen={['Medewerker', 'Periode', 'Bedrag', 'Status', 'Override']}>
               {afgehandeld.map((f) => (
@@ -150,9 +195,10 @@ export function B07StudiesFacturen() {
                 <dt>Kosten</dt><dd>{fmtEuro(studie.kostenPerJaar)} per jaar</dd>
                 <dt>Contractpartij</dt><dd>{studie.contractpartij}</dd>
                 <dt>Verplicht voor de functie</dt><dd>{studie.verplichtVoorFunctie ? 'Ja: geen studiekostenbeding toegestaan' : 'Nee: studiekostenbeding van toepassing'}</dd>
+                <dt>Overeenkomst</dt><dd>{studie.getekendDoorMedewerker ? `Getekend door de medewerker op ${fmtDatum(studie.getekendDoorMedewerker)}` : 'Nog niet getekend door de medewerker'}</dd>
               </dl>
               <div className="rij">
-                <Button appearance="primary" onClick={() => { muteer((d) => zetStudiestatus(d, studie.id, 'goedgekeurd', ik.id)); meld('De studie is goedgekeurd. De overeenkomst staat klaar ter ondertekening.'); }}>Keur goed</Button>
+                <Button appearance="primary" onClick={() => { muteer((d) => keurStudieGoed(d, studie.id, ik.id)); meld('De studie is goedgekeurd en de overeenkomst is namens Visser & Visser getekend. De medewerker krijgt een melding.'); }}>Keur goed en teken</Button>
                 <Button appearance="outline" onClick={() => { muteer((d) => zetStudiestatus(d, studie.id, 'gestopt', ik.id)); meld('De aanvraag is afgewezen.', 'info'); }}>Wijs af</Button>
               </div>
             </div>
@@ -181,9 +227,12 @@ export function B07StudiesFacturen() {
                     )}
                   </td>
                   <td>
-                    {!studieActueel(db, studie) && (
-                      <Button size="small" appearance="outline" onClick={() => meld(`Herinnering verstuurd naar ${naamVan(db, studie.persoonId)} (simulatie).`)}>Stuur herinnering</Button>
-                    )}
+                    <div className="stapel stapel--krap">
+                      {!studieActueel(db, studie) && (
+                        <Button size="small" appearance="outline" onClick={() => meld(`Herinnering verstuurd naar ${naamVan(db, studie.persoonId)} (simulatie).`)}>Stuur herinnering</Button>
+                      )}
+                      <Button size="small" appearance="subtle" onClick={() => setUitdienst({ studie, datum: VANDAAG })}>Bereken terugbetaling</Button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -232,21 +281,92 @@ export function B07StudiesFacturen() {
       )}
 
       {tab === 'budget' && (
-        <Kaart titel="Opleidingsbudget 2026">
-          <Melding toon="info">Geaggregeerde dummycijfers. Bij overschrijding krijgt de verantwoordelijke manager automatisch een melding (SM-14).</Melding>
-          <Staaf label="Besteed van het jaarbudget" waarde={studiecijfers.besteed} max={studiecijfers.budget} tekst={`${fmtEuro(studiecijfers.besteed)} van ${fmtEuro(studiecijfers.budget)}`} />
-          <Tabel koppen={['Medewerker', 'Studie', 'Kosten per jaar', 'Gefactureerd dit studiejaar']}>
-            {db.studies.filter((x) => x.status === 'actief').map((studie) => (
-              <tr key={studie.id}>
-                <td className="vet">{naamVan(db, studie.persoonId)}</td>
-                <td>{studie.opleiding}</td>
-                <td className="getal">{fmtEuro(studie.kostenPerJaar)}</td>
-                <td className="getal">{fmtEuro(db.facturen.filter((f) => f.studieId === studie.id && f.periode.startsWith('2026-2027')).reduce((som, f) => som + f.bedrag, 0))}</td>
-              </tr>
-            ))}
-          </Tabel>
-        </Kaart>
+        <>
+          <Kaart titel={`Studiebudget ${jaar} per discipline`}>
+            <p className="gedempt">Wat er dit jaar is vrijgegeven of betaald, tegenover het jaarbudget. Bij een overschrijding krijgen de verantwoordelijke manager en HR een melding (SM-14). De bedragen zijn een voorstel.</p>
+            <Tabel koppen={['Discipline', 'Jaarbudget', 'Besteed', 'Resteert', 'Status']}>
+              {budgetPerDiscipline(db, jaar).map((b) => (
+                <tr key={b.naam}>
+                  <td className="vet">{b.naam}</td>
+                  <td>
+                    <Input
+                      size="small"
+                      type="number"
+                      style={{ width: 120 }}
+                      aria-label={`Jaarbudget ${b.naam}`}
+                      value={String(b.budget)}
+                      onChange={(_, d) => Number(d.value) >= 0 && d.value !== '' && muteer((x) => bewaarInstellingen(x, { studie: { ...x.instellingen.studie, budgetPerDiscipline: { ...x.instellingen.studie.budgetPerDiscipline, [b.naam]: Number(d.value) } } }, ik.id))}
+                    />
+                  </td>
+                  <td className="getal">{fmtEuro(b.besteed)}</td>
+                  <td className="getal">{fmtEuro(b.budget - b.besteed)}</td>
+                  <td><Status toon={b.over ? 'te-laat' : b.besteed > b.budget * 0.8 ? 'let-op' : 'goed'}>{b.over ? 'Overschreden' : b.besteed > b.budget * 0.8 ? 'Bijna op' : 'Binnen budget'}</Status></td>
+                </tr>
+              ))}
+            </Tabel>
+          </Kaart>
+          <Kaart titel={`Per medewerker in ${jaar}`}>
+            <Tabel koppen={['Medewerker', 'Studie', 'Afgesproken per jaar', 'Besteed', 'Status']}>
+              {budgetPerStudie(db, jaar).map((b) => (
+                <tr key={b.studie.id}>
+                  <td className="vet">{b.persoon?.naam}<div className="klein gedempt">{b.persoon?.discipline}</div></td>
+                  <td>{b.naam}</td>
+                  <td className="getal">{fmtEuro(b.budget)}</td>
+                  <td className="getal">{fmtEuro(b.besteed)}</td>
+                  <td><Status toon={b.over ? 'te-laat' : 'goed'}>{b.over ? `${fmtEuro(b.besteed - b.budget)} boven afspraak` : 'Binnen afspraak'}</Status></td>
+                </tr>
+              ))}
+            </Tabel>
+          </Kaart>
+        </>
       )}
+
+      <Dialog open={!!uitdienst} onOpenChange={(_, d) => !d.open && setUitdienst(null)}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>Terugbetaling bij uitdienst: {uitdienst ? naamVan(db, uitdienst.studie.persoonId) : ''}</DialogTitle>
+            <DialogContent>
+              {uitdienst && (() => {
+                const uitkomst = terugbetaling(db, uitdienst.studie, uitdienst.datum);
+                return (
+                  <div className="stapel">
+                    <Field label="Datum uit dienst">
+                      <Input type="date" value={uitdienst.datum} onChange={(_, d) => d.value && setUitdienst({ ...uitdienst, datum: d.value })} />
+                    </Field>
+                    {uitkomst.vrijgesteld ? (
+                      <Melding toon="info">{uitkomst.vrijgesteld}</Melding>
+                    ) : (
+                      <>
+                        {uitkomst.regels.length === 0 && <Leeg>Er zijn nog geen betaalde of vrijgegeven facturen.</Leeg>}
+                        {uitkomst.regels.length > 0 && (
+                          <Tabel koppen={['Factuur', 'Bedrag', 'Maanden geleden', 'Terug te betalen']}>
+                            {uitkomst.regels.map((r) => (
+                              <tr key={r.factuur.id}>
+                                <td>{r.factuur.periode}<div className="klein gedempt">{fmtDatum(r.factuur.datum)}</div></td>
+                                <td className="getal">{fmtEuro(r.factuur.bedrag)}</td>
+                                <td className="getal">{r.maanden}</td>
+                                <td className="getal">{fmtEuro(r.terug)}</td>
+                              </tr>
+                            ))}
+                          </Tabel>
+                        )}
+                        <p className="vet">Totaal terug te betalen: {fmtEuro(uitkomst.totaal)}</p>
+                      </>
+                    )}
+                    <p className="klein gedempt">
+                      Glijdende schaal: per factuur vervalt elke maand een gelijk deel; na {db.instellingen.studie.terugbetaalMaanden} maanden staat er niets meer open.
+                      Dit is een voorstel voor de regeling; de overeenkomst en een juridische toets zijn leidend.
+                    </p>
+                  </div>
+                );
+              })()}
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="primary" onClick={() => setUitdienst(null)}>Sluit</Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
 
       <Dialog open={!!override} onOpenChange={(_, d) => !d.open && setOverride(null)}>
         <DialogSurface>

@@ -35,7 +35,7 @@ export function S13StudieRegistreren() {
         ik.id,
       );
     });
-    meld('Je studie is ingediend. HR beoordeelt je aanvraag.');
+    meld('Je studie is ingediend en de overeenkomst is door jou getekend. HR beoordeelt je aanvraag en tekent daarna.');
     navigate('/studies');
   };
 

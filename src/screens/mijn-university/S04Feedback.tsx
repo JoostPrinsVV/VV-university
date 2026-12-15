@@ -6,7 +6,7 @@ import type { Feedbackronde, Feedbackverzoek } from '../../data';
 import { FEEDBACKVRAGEN } from '../../data/ontwikkeling';
 import { fmtDatum, fmtTermijn, VANDAAG } from '../../lib/datum';
 import { geefFeedback, herinnerFeedback, vraagFeedback } from '../../state/acties';
-import { cyclusstappen, openCycli, RONDENAAM } from '../../state/cyclus';
+import { cyclusstappen, openCycli, regelsVoor, RONDENAAM } from '../../state/cyclus';
 import { functieNaam, inDienst, naamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -39,8 +39,7 @@ export function S04Feedback() {
   // In één ronde vraag je een collega maar één keer.
   const alGevraagd = new Set(ronde ? mijnVerzoeken.filter((f) => f.cyclusId === ronde.cyclus.id && f.ronde === ronde.ronde).map((f) => f.gevraagdAanId) : []);
   const collegas = inDienst(db).filter((p) => p.team === ik.team && p.id !== ik.id);
-  const minimum = db.instellingen.aantalFeedbackgevers;
-  const verplicht = db.instellingen.cyclusregels.feedbackVerplicht;
+  const { aantalFeedbackgevers: minimum, feedbackVerplicht: verplicht } = regelsVoor(db, ik.id);
   const nogNodig = ronde ? Math.max(0, minimum - alGevraagd.size) : 0;
 
   const verstuurAntwoord = (verzoekId: string) => {

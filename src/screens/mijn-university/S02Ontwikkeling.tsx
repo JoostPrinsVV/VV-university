@@ -3,7 +3,7 @@ import { Button } from '@fluentui/react-components';
 import { Stappenlijst } from '../../components/Cyclus';
 import { Kaart, Label, Leeg, Melding, Pagina, Ring, Status } from '../../components/ui';
 import { fmtDatum } from '../../lib/datum';
-import { cyclusstappen, openCycli, termijnVan } from '../../state/cyclus';
+import { cyclusstappen, openCycli, regelsVoor, termijnVan } from '../../state/cyclus';
 import { actieveCyclus, competentieNaam, doelToon, doelVoortgang, FASEN, naamVan } from '../../state/selectors';
 import { doelfunctieVan, functieVan, LOOPBAAN_PAD } from '../../state/loopbaan';
 import { useApp } from '../../state/store';
@@ -71,6 +71,9 @@ export function S02Ontwikkeling() {
 
       <Kaart inklapbaar titel="Stap voor stap" extra={<span className="klein gedempt">{klaar} van {stappen.length} klaar</span>}>
         <Stappenlijst stappen={stappen} metActies />
+        {regelsVoor(db, ik.id).uitzondering && (
+          <span className="klein">Voor jou gelden de afwijkende regels van de groep {regelsVoor(db, ik.id).uitzondering}.</span>
+        )}
         <span className="klein gedempt">
           Je krijgt een herinnering vóór elke termijn. Je mentor en leidinggevende zien welke stappen openstaan. Een gesprek gaat altijd door, ook als er nog iets ontbreekt.
         </span>

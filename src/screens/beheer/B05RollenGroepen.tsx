@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button, Checkbox, Field, Input, Select, Tab, TabList } from '@fluentui/react-components';
-import { Kaart, Label, Melding, Pagina, Tabel } from '../../components/ui';
+import { Kaart, Label, Melding, Pagina, Status, Tabel } from '../../components/ui';
 import type { Rol, ScopeType } from '../../data';
-import { fmtDatum } from '../../lib/datum';
+import { fmtDatum, VANDAAG } from '../../lib/datum';
 import { kenRolToe, maakGroep, trekRolIn, wisselGroepslid } from '../../state/acties';
 import { groepsleden, inDienst, naamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
@@ -102,6 +102,24 @@ export function B05RollenGroepen() {
                 Ken de rol toe
               </Button>
             </div>
+          </Kaart>
+
+          <Kaart inklapbaar titel="Externe accounts" extra={<span className="klein gedempt">Na de einddatum vervalt de toegang bij de dagelijkse verwerking</span>}>
+            <Tabel koppen={['Naam', 'E-mailadres', 'Rol', 'Toegang tot en met', 'Status']}>
+              {db.identiteiten.filter((i) => i.type === 'extern').map((i) => {
+                const rol = db.rolbezettingen.find((r) => r.persoonId === i.persoonId && (r.rol === 'externeDocent' || r.rol === 'externeDeelnemer'));
+                const verlopen = !!i.geldigTot && i.geldigTot < VANDAAG;
+                return (
+                  <tr key={i.id}>
+                    <td className="vet">{naamVan(db, i.persoonId)}</td>
+                    <td>{i.eMail}</td>
+                    <td>{rol ? ROLNAAM[rol.rol] : 'Geen'}</td>
+                    <td>{fmtDatum(i.geldigTot)}</td>
+                    <td><Status toon={!rol ? 'neutraal' : verlopen ? 'te-laat' : 'goed'}>{!rol ? 'Gedeactiveerd' : verlopen ? 'Verlopen, wordt gedeactiveerd' : 'Actief'}</Status></td>
+                  </tr>
+                );
+              })}
+            </Tabel>
           </Kaart>
 
           <Kaart titel="Personen met rollen">

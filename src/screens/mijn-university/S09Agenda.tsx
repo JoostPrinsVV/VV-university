@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Select, Tab, TabList, Textarea,
 } from '@fluentui/react-components';
-import { Datumtegel, Kaart, Label, Leeg, Pagina, Status } from '../../components/ui';
+import { Datumtegel, Kaart, Label, Leeg, Melding, Pagina, Status } from '../../components/ui';
 import type { Sessie } from '../../data';
-import { fmtMoment, fmtTijd, isVandaag, VANDAAG } from '../../lib/datum';
+import { fmtDatum, fmtEuro, fmtMoment, fmtTijd, isVandaag, VANDAAG } from '../../lib/datum';
 import { meldAf } from '../../state/acties';
-import { inschrijfToon, itemVan, mijnSessies } from '../../state/selectors';
+import { afmeldkosten, inschrijfToon, itemVan, mijnSessies } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
 const REDENEN = ['Klantafspraak', 'Ziek', 'Werkdruk', 'Verlof', 'Anders'];
@@ -24,11 +24,18 @@ export function S09Agenda() {
   const komend = alle.filter((x) => x.sessie.start.slice(0, 10) >= VANDAAG);
   const geweest = alle.filter((x) => x.sessie.start.slice(0, 10) < VANDAAG).reverse();
 
+  const impact = afmelden ? afmeldkosten(db, afmelden) : null;
+
   const bevestigAfmelden = () => {
     if (!afmelden) return;
     const sessieId = afmelden.id;
     muteer((d) => meldAf(d, sessieId, ik.id, toelichting ? `${reden}: ${toelichting}` : reden));
-    meld('Je bent afgemeld. De docent en het secretariaat krijgen een melding en je agenda-afspraak vervalt.', 'info');
+    meld(
+      impact?.kosten
+        ? `Je bent afgemeld. ${fmtEuro(impact.kosten)} wordt doorbelast aan ${ik.team}; je leidinggevende krijgt een melding.`
+        : 'Je bent afgemeld, zonder kosten. De docent en het secretariaat krijgen een melding en je agenda-afspraak vervalt.',
+      impact?.kosten ? 'warning' : 'info',
+    );
     setAfmelden(null);
     setToelichting('');
   };
@@ -135,7 +142,14 @@ export function S09Agenda() {
             <DialogTitle>Meld je af voor {afmelden?.titel}</DialogTitle>
             <DialogContent>
               <div className="stapel">
-                <p>Geef aan waarom je niet kunt komen. Bij late afmelding kunnen kosten worden doorbelast aan je kostenplaats.</p>
+                <p>Geef aan waarom je niet kunt komen.</p>
+                {impact && (
+                  <Melding toon={impact.kosten ? 'let-op' : 'goed'}>
+                    {impact.kosten
+                      ? `Kosteloos afmelden kon tot ${fmtDatum(impact.kosteloosTot)}. Nu wordt ${fmtEuro(impact.kosten)} doorbelast aan ${ik.team}.`
+                      : `Je meldt je kosteloos af. Dat kan tot ${fmtDatum(impact.kosteloosTot)}; daarna wordt de prijs doorbelast aan ${ik.team}.`}
+                  </Melding>
+                )}
                 <Field label="Reden" required>
                   <Select value={reden} onChange={(_, d) => setReden(d.value)}>
                     {REDENEN.map((r) => (

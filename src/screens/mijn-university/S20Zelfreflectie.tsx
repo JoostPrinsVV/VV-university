@@ -6,7 +6,7 @@ import type { Cyclus, Reflectiemoment } from '../../data';
 import { REFLECTIEVRAGEN } from '../../data/ontwikkeling';
 import { fmtDatum, fmtTermijn } from '../../lib/datum';
 import { bewaarZelfreflectie } from '../../state/acties';
-import { cyclusstappen, FEEDBACK_PAD, GESPREKSNAAM, type Cyclusstap } from '../../state/cyclus';
+import { cyclusstappen, FEEDBACK_PAD, GESPREKSNAAM, regelsVoor, type Cyclusstap } from '../../state/cyclus';
 import { doelVoortgang, naamVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
 
@@ -33,7 +33,7 @@ export function S20Zelfreflectie() {
   const nu = alle.filter((x) => x.stap.status === 'open' || x.stap.status === 'te laat');
   const ingediend = alle.filter((x) => x.reflectie?.ingediendOp).reverse();
   const later = alle.filter((x) => x.stap.status === 'later');
-  const verplicht = db.instellingen.cyclusregels.zelfreflectieVerplicht;
+  const verplicht = regelsVoor(db, ik.id).zelfreflectieVerplicht;
 
   const titel = (x: { cyclus: Cyclus; moment: Reflectiemoment }) => `Voor je ${GESPREKSNAAM[x.moment].toLowerCase()} ${x.cyclus.jaar}`;
 

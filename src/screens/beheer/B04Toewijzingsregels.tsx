@@ -228,7 +228,7 @@ export function B04Toewijzingsregels() {
           <Kaart titel="Voorbeeld: wie valt onder deze regel?" variant="inverse">
             <div className="kpi">{voorbeeld.length} {voorbeeld.length === 1 ? 'persoon' : 'personen'}</div>
             <span className="klein">
-              Waarvan {nuInDienst.length} nu in dienst. Berekend op de huidige gegevens uit AFAS. In het platform wordt de regel opnieuw toegepast bij een functie-, team- of vestigingswijziging; in de mock-up gebeurt dat alleen bij activeren en met "Voer nu uit".
+              Waarvan {nuInDienst.length} nu in dienst. Berekend op de huidige gegevens uit AFAS. Bij een functie-, team- of vestigingswijziging wordt de regel opnieuw toegepast; in de mock-up simuleer je zo'n mutatie bij Instellingen en integraties.
             </span>
             {voorbeeld.length === 0 && <span>Niemand voldoet aan deze kenmerken.</span>}
             <ul className="lijst klein">

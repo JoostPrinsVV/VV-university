@@ -130,6 +130,9 @@ Dit draait in de browser, op de demodata. In productie wordt het een achtergrond
 - **Regels wijzen toe:** bij het activeren van een regel krijgt iedereen die nu onder de regel valt het item, tenzij je dat uitvinkt. Per regel is er ook "Voer nu uit". Wie het item al heeft of nog geldig heeft afgerond, wordt overgeslagen.
 - **Gebeurtenissen starten regels:** een indiensttreding (B06) start de regels met die trigger. De afronding van een item of leerlijn start de regel die erop volgt (triggerketen), bijvoorbeeld Onboarding V&V en daarna de discipline-onboarding.
 - **Dagelijkse verwerking (B10):** verplichte items waarvan de geldigheid binnen 30 dagen verloopt, worden opnieuw toegewezen. Herinneringen gaan 14 en 3 dagen voor de deadline; na de deadline volgt escalatie naar de leidinggevende en HR. Opnieuw draaien geeft geen dubbele meldingen.
+- **Ook in de dagelijkse verwerking:** een herinnering richting de PE-deadline van 31 januari (60, 30, 14 en 3 dagen vooraf, PC-09); een herinnering voor de evaluatie vanaf 24 uur na een sessie, zolang de evaluatie openstaat (LO-12); externe accounts waarvan de einddatum voorbij is, worden gedeactiveerd (RR-05); een studie met een getekende overeenkomst wordt actief op de startdatum.
+- **Mutatie uit AFAS (B10, simulatie):** bij een wijziging van functie, team, vestiging of leidinggevende worden de regels opnieuw toegepast. Wat nu bij de medewerker hoort, wordt toegewezen; toewijzingen waar geen regel meer bij hoort, blijven staan tot HR ze afsluit of laat staan; de lopende cyclus en geplande gesprekken volgen de nieuwe leidinggevende. Bij uitdienst sluiten open toewijzingen, inschrijvingen en de cyclus (TW-08, RR-04).
+- **Onboardingketen (E02):** na de indiensttreding ziet de nieuwe collega elk volgend programma. De afronding van Onboarding V&V start de discipline-onboarding (TW-07).
 - **Cyclus:** de dagelijkse verwerking herinnert de medewerker aan een verplichte stap in de cyclus en meldt een verlopen termijn aan mentor en leidinggevende. Na elke wijziging schuift de fase van een cyclus door als alle verplichte stappen van die fase klaar zijn.
 - **Meldingen:** de knop Meldingen in de kopbalk toont herinneringen, escalaties, toewijzingen, akkoorden, feedbackverzoeken en studiesignalen van de gekozen persona.
 - **Wachtlijst:** bij een afmelding schuift de eerste op de wachtlijst door en krijgt een melding; docent en secretariaat horen van de afmelding.
@@ -213,6 +216,27 @@ De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een
 
 **Besloten (december 2026):** de regels hierboven zijn een voorstel waarmee is gebouwd, omdat de echte regels nog niet zijn aangeleverd. Het platform waarschuwt en signaleert en houdt geen gesprek tegen.
 
+## Aangevuld na de toetsing
+
+Op 15 december 2026 zijn alle 60 functionele eisen in de browser nagelopen. De 14 eisen die deels werkten, zijn daarna aangevuld. De bedragen en termijnen hieronder zijn een voorstel.
+
+| Eis | Wat erbij is gekomen | Waar |
+| --- | --- | --- |
+| PC-01 | Uitzonderingen per groep op de cyclusregels: aantal mentorgesprekken, feedbackgevers, en of zelfreflectie en feedback verplicht zijn | B10, `regelsVoor` in `state/cyclus.ts` |
+| PC-09 | Herinnering richting de PE-deadline | Dagelijkse verwerking |
+| LO-01 | Doel, taal, locatie, docent, eigenaar, kostenplaats en deelnemers bewerken | B02 |
+| LO-12 | Herinnering voor de evaluatie vanaf 24 uur na de sessie | Dagelijkse verwerking |
+| LO-14 | Kosten bij afmelden: kosteloos tot 7 dagen voor de sessie, daarna wordt de prijs doorbelast aan het team; de leidinggevende krijgt een melding | S09, B03, B10 |
+| SM-02 | De medewerker tekent bij het indienen, HR bij de goedkeuring; de overeenkomst staat bij de documenten | S13, S12, B07 |
+| SM-03 | Terugbetaling bij uitdienst: per factuur vervalt elke maand een gelijk deel, na 36 maanden niets meer; verplichte scholing is vrijgesteld | B07, S12, `state/studies.ts` |
+| SM-04 | Een studie koppelen aan een leerdoel; een afgeronde studie telt als één activiteit | S12, S03, S15 |
+| SM-09 | Signalen bij een nieuw studiejaar zonder voortgangsgesprek en bij achterstand op de planning | S14, S15, B07 |
+| SM-11 | Een factuur registreren (HR) en een declaratie indienen (medewerker); zonder actuele voortgang aangehouden | B07, S12 |
+| SM-14 | Budget per discipline en per medewerker, berekend uit de facturen; melding bij overschrijding aan de manager en HR | B07 |
+| TW-07 | De nieuwe collega doorloopt de hele keten van onboardingprogramma's | E02 |
+| TW-08, RR-04 | Mutatie uit AFAS past regels en rechten opnieuw toe; HR beoordeelt wat niet meer onder een regel valt | B10 |
+| RR-05 | Extern account vervalt na de einddatum; overzicht van externe accounts | Dagelijkse verwerking, B05, E01 |
+
 ## Wat is gesimuleerd
 
 - **Koppelingen:** Outlook-uitnodigingen, Teams-meldingen, AFAS, Studytube en Power BI tonen alleen een melding.
@@ -226,11 +250,10 @@ De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een
 ## Niet gebouwd
 
 - **Rollen:** externe deelnemer en technisch beheerder hebben geen eigen ingang in de rolwisselaar.
-- **Automatisch gedrag:** herevaluatie bij een functie-, team- of vestigingswijziging uit AFAS (RR-04) en het sluiten van toewijzingen bij uitdienst. Meldingen gaan niet echt via Teams of e-mail.
-- **Losse eisen:** berekening van terugbetaling bij uitdienst (SM-03, de voorwaarden staan nog niet vast), het echte ondertekenen van de studieovereenkomst (SM-02) en de kostenimpact van een afmelding (LO-14).
+- **Automatisch gedrag:** meldingen gaan niet echt via Teams of e-mail. Een uitdienstdatum in de toekomst wordt vastgelegd, maar pas verwerkt als je de mutatie op die dag opnieuw aanbiedt.
+- **Losse eisen:** een gekwalificeerde elektronische handtekening onder de studieovereenkomst (SM-02): de mock-up legt vast wie wanneer tekent, zonder ondertekendienst.
 - **Rapportages:** de cijfers in B01 en B08, ook het effectrapport, zijn dummycijfers en worden niet uit de data berekend. Alleen de tabel met verplichte stappen in de cyclus (B08, Compliance) is geteld uit de demodata.
-- **Cyclus:** uitzonderingen per groep op de cyclusregels (PC-01), een eigen vragenlijst per zelfreflectie of feedbackronde, een doel bijstellen na akkoord met een nieuw akkoord, waarneming als een leidinggevende afwezig is, en het volgen van een nieuwe leidinggevende uit AFAS.
-- **Deels gebouwd (getoetst op 15 december 2026, alle 60 eisen in de browser):** herinnering op de PE-deadline (PC-09) en na 24 uur voor de evaluatie (LO-12); taal, locatie, docent, kostenplaats, deelnemers en eigenaar bewerken in catalogusbeheer (LO-01); een studie koppelen aan een leerdoel (SM-04); signalen bij de start van een studiejaar en bij achterstand (SM-09); een nieuwe factuur of declaratie registreren (SM-11); budget per discipline met een melding bij overschrijding (SM-14); automatisch deactiveren van een extern account na de einddatum (RR-05).
+- **Cyclus:** een eigen vragenlijst per zelfreflectie of feedbackronde, een doel bijstellen na akkoord met een nieuw akkoord, en waarneming als een leidinggevende afwezig is.
 - **Niet-functioneel:** Engels (NF-04) is een placeholder; toegankelijkheid (NF-05) is niet getoetst; er zijn geen geautomatiseerde tests.
 
 ## Aanvullingen op het datamodel
@@ -247,10 +270,14 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 | Feedbackverzoek | `ronde`, `herinnerdOp` | Tussentijdse ronde en eindronde (PC-05); herinnering door de aanvrager |
 | Zelfreflectie | nieuwe entiteit | Vaste vragen vóór het voortgangs- en het evaluatiegesprek (PC-10) |
 | Cyclus | `beoordelingAfgerond`, `startdatum`, `afsluitreden` | Status van de beoordeling uit AFAS (PC-07); instroom tijdens het jaar; afsluiten door HR |
+| Studie | `leerdoelId`, `getekendDoorMedewerker`, `getekendDoorWerkgever` | Koppeling met een leerdoel (SM-04); wie de overeenkomst wanneer tekende (SM-02) |
+| Factuur | `soort`, `datum` | Factuur of declaratie (SM-11); de datum waar de terugbetaling vanaf rekent (SM-03) |
+| Inschrijving | `afmeldkosten` | Doorbelaste kosten bij een late afmelding (LO-14) |
+| Toewijzing | `herbeoordelen` | Valt na een mutatie niet meer onder een regel; HR beslist (RR-04) |
 | Leerdoel | `afgeslotenOp`, `uitkomstToelichting`, `meenemen`, `voortgezetVan` | Uitkomst na het evaluatiegesprek en een doel dat meegaat naar de volgende cyclus |
 | Toewijzing | `bericht` | Bericht bij toewijzen (TW-02) |
 | Studie | `kostenPerJaar` | SM-01 |
-| Instellingen | nieuwe entiteit, met `cyclusJaar`, `cyclusTermijnen` en `cyclusregels` | Termijnen en drempels uit B10; cyclus per jaar en wat daarin verplicht is (PC-01, PC-08) |
+| Instellingen | nieuwe entiteit, met `cyclusJaar`, `cyclusTermijnen`, `cyclusregels`, `cyclusuitzonderingen`, `studie` en `annuleringDagen` | Termijnen en drempels uit B10; cyclus per jaar, wat daarin verplicht is en voor welke groep het afwijkt (PC-01, PC-08); terugbetaaltermijn en budgetten (SM-03, SM-14); annuleringstermijn (LO-14) |
 | Catalogusitem | `toets` (vragen en slagingsnorm) | Kennistoets (LO-20) |
 | Toewijzingsregel | `naItemId` | Triggerketen: welk item de regel start (TW-07) |
 | Aanvraag | nieuwe entiteit | Akkoord van de leidinggevende per item (LO-22) |
@@ -287,4 +314,9 @@ Voor de schermen waren een paar velden nodig die niet in het ontwerpdocument sta
 22. **Wie legt de uitkomst van een doel vast:** nu de leidinggevende, na het evaluatiegesprek. Klopt dat, en hoort een niet-behaald doel standaard mee te gaan naar het volgende jaar?
 23. **Wie koppelt de mentor:** nu HR en de leidinggevende. Mag een medewerker zelf een mentor voorstellen, en is er een maximum aan mentees per mentor?
 24. **Instroom tijdens het jaar:** de termijnen van 30 en 60 dagen na instroom zijn een voorstel. Vanaf welk moment in het jaar start iemand pas in de volgende cyclus?
-25. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.
+25. **Terugbetaling van studiekosten (SM-03):** gebouwd is een glijdende schaal over 36 maanden per factuur. Wat zegt jullie studieovereenkomst, en is die juridisch getoetst?
+26. **Kosten bij afmelden (LO-14):** gebouwd is kosteloos tot 7 dagen voor de sessie, daarna de volle prijs voor het team. Klopt dat, en geldt het ook bij ziekte?
+27. **Studiebudget (SM-14):** de jaarbudgetten per discipline zijn verzonnen. Wie stelt ze vast, en wie is de verantwoordelijke manager bij een overschrijding?
+28. **Uitzonderingen in de cyclus (PC-01):** voor welke groepen gelden andere regels, bijvoorbeeld partners, stagiairs of trainees?
+29. **Mutaties uit AFAS (RR-04):** wie beslist over een toewijzing die niet meer onder een regel valt: HR, of de nieuwe leidinggevende?
+30. **Zichtbaarheid van de repo:** de GitHub-repo is openbaar. Maak hem privé voordat `docs/` of echte gegevens worden toegevoegd.

@@ -360,6 +360,8 @@ export interface Inschrijving extends Stempel {
   persoonId: Id;
   status: Inschrijfstatus;
   afmeldreden: string | null;
+  /** Bedrag dat bij een late afmelding wordt doorbelast; null zolang er niet is afgemeld (LO-14). */
+  afmeldkosten: number | null;
   aanwezig: boolean | null;
   ingechecktOp: string | null;
 }
@@ -383,6 +385,8 @@ export interface Toewijzing extends Stempel {
   deadline: string | null;
   status: 'open' | 'gestart' | 'afgerond' | 'gesloten';
   herhaalOp: string | null;
+  /** Na een mutatie uit AFAS valt de medewerker niet meer onder de regel; de toewijzing blijft staan tot HR beslist (RR-04). */
+  herbeoordelen: boolean;
   bericht: string;
 }
 
@@ -448,6 +452,11 @@ export interface Studie extends Stempel {
   kostenPerJaar: number;
   status: Studiestatus;
   laatsteUpdate: string | null;
+  /** Het leerdoel waar deze studie voor meetelt (SM-04). */
+  leerdoelId: Id | null;
+  /** De studieovereenkomst is getekend als beide data zijn gevuld (SM-02). */
+  getekendDoorMedewerker: string | null;
+  getekendDoorWerkgever: string | null;
 }
 
 export interface Studievak extends Stempel {
@@ -471,6 +480,10 @@ export interface Studiedocument extends Stempel {
 
 export interface Factuur extends Stempel {
   studieId: Id;
+  /** Een factuur komt van de instelling; een declaratie dient de medewerker zelf in (SM-11). */
+  soort: 'factuur' | 'declaratie';
+  /** Factuurdatum; de terugbetaling bij uitdienst rekent vanaf deze datum (SM-03). */
+  datum: string;
   bedrag: number;
   periode: string;
   status: 'ontvangen' | 'aangehouden' | 'vrijgegeven' | 'betaald';
@@ -535,6 +548,29 @@ export interface Instellingen {
   cyclusJaar: number;
   cyclusTermijnen: Record<Cyclusfase, string>;
   cyclusregels: Cyclusregels;
+  /** Afwijkende regels voor een groep; de eerste groep waar iemand in zit, telt (PC-01). */
+  cyclusuitzonderingen: Cyclusuitzondering[];
+  studie: Studieregels;
+  /** Kosteloos afmelden kan tot zoveel dagen voor een sessie; daarna wordt de prijs doorbelast (LO-14). */
+  annuleringDagen: number;
+}
+
+export interface Cyclusuitzondering {
+  id: Id;
+  groepId: Id;
+  /** Aantal verplichte mentorgesprekken; nooit meer dan er voor iedereen zijn ingesteld. */
+  mentorgesprekken: number;
+  zelfreflectieVerplicht: boolean;
+  feedbackVerplicht: boolean;
+  aantalFeedbackgevers: number;
+}
+
+/** Studiekosten: de regeling voor terugbetaling en de budgetten. De bedragen zijn een voorstel. */
+export interface Studieregels {
+  /** Glijdende schaal: na zoveel maanden hoeft een factuur niet meer te worden terugbetaald (SM-03). */
+  terugbetaalMaanden: number;
+  /** Jaarbudget voor studies per discipline (SM-14). */
+  budgetPerDiscipline: Record<string, number>;
 }
 
 /** Wat in de cyclus verplicht is. HR stelt dit in; het platform waarschuwt en signaleert, maar houdt geen gesprek tegen. */

@@ -36,7 +36,7 @@ function wijsAutomatischToe(db: Db, persoonId: Id, itemId: Id, verplicht: boolea
   if (!item) return false;
   db.toewijzingen.push({
     id: `tw-${Math.random().toString(36).slice(2, 9)}`, aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: 'systeem',
-    itemId, persoonId, bron: 'regel', toegewezenDoorId: null, verplicht, deadline, status: 'open', herhaalOp: null, bericht: '',
+    itemId, persoonId, bron: 'regel', toegewezenDoorId: null, verplicht, deadline, status: 'open', herhaalOp: null, herbeoordelen: false, bericht: '',
   });
   notificeer(db, persoonId, 'toewijzing', `Nieuw ${verplicht ? 'verplicht' : 'aanbevolen'} item voor je klaargezet: ${item.titel}${deadline ? `, deadline ${fmtDatum(deadline)}` : ''}.`, itemPad(db, itemId));
   return true;
@@ -76,6 +76,8 @@ export interface Verwerkingsresultaat {
   herinneringen: number;
   escalaties: number;
   studiesignalen: number;
+  /** Externe accounts waarvan de toegang is vervallen (RR-05). */
+  gedeactiveerd: number;
   overig: number;
 }
 
@@ -85,7 +87,7 @@ export interface Verwerkingsresultaat {
  * Elke melding heeft een vaste sleutel, dus opnieuw draaien geeft geen dubbele meldingen.
  */
 export function dagelijkseVerwerking(db: Db): Verwerkingsresultaat {
-  const r: Verwerkingsresultaat = { opnieuwToegewezen: 0, herinneringen: 0, escalaties: 0, studiesignalen: 0, overig: 0 };
+  const r: Verwerkingsresultaat = { opnieuwToegewezen: 0, herinneringen: 0, escalaties: 0, studiesignalen: 0, gedeactiveerd: 0, overig: 0 };
   const hr = db.rolbezettingen.filter((x) => x.rol === 'hrLo').map((x) => x.persoonId);
   const medewerkers = inDienst(db);
 
@@ -132,6 +134,53 @@ export function dagelijkseVerwerking(db: Db): Verwerkingsresultaat {
     const aantal = db.interesses.filter((i) => i.itemId === item.id).length;
     if (aantal < db.instellingen.interesseDrempel) continue;
     for (const h of hr) if (notificeer(db, h, 'sessie', `${aantal} collega's hebben interesse in ${item.titel}. Plan een groep in.`, '/beheer/interesselijsten', `n-i-${item.id}-${h}`)) r.overig++;
+  }
+
+  // Externe accounts na de einddatum: de toegang vervalt en HR krijgt een melding (RR-05).
+  for (const identiteit of db.identiteiten.filter((i) => i.type === 'extern' && !!i.geldigTot && i.geldigTot < VANDAAG)) {
+    const rollen = db.rolbezettingen.filter((x) => x.persoonId === identiteit.persoonId && (x.rol === 'externeDocent' || x.rol === 'externeDeelnemer'));
+    if (!rollen.length) continue;
+    db.rolbezettingen = db.rolbezettingen.filter((x) => !rollen.includes(x));
+    db.auditlog.unshift({
+      id: `al-${Math.random().toString(36).slice(2, 8)}`, actorId: 'systeem', actie: 'Extern account gedeactiveerd', entiteit: 'Persoon',
+      entiteitId: identiteit.persoonId, oudeWaarde: `toegang tot ${identiteit.geldigTot}`, nieuweWaarde: 'gedeactiveerd', tijdstip: NU,
+    });
+    for (const h of hr) notificeer(db, h, 'sessie', `Het externe account van ${naamVan(db, identiteit.persoonId)} is gedeactiveerd: de toegang liep tot ${fmtDatum(identiteit.geldigTot)}.`, '/beheer/rollen-en-groepen', `n-x-${identiteit.id}-${h}`);
+    r.gedeactiveerd++;
+  }
+
+  // Een studie met een getekende overeenkomst wordt actief op de startdatum (SM-02).
+  for (const studie of db.studies.filter((x) => x.status === 'overeenkomst getekend' && x.start <= VANDAAG)) {
+    studie.status = 'actief';
+    studie.laatsteUpdate = studie.laatsteUpdate ?? VANDAAG;
+  }
+
+  // Reflectieverslag PE: herinneringen richting 31 januari, daarna een melding aan de leidinggevende (PC-09).
+  const peJaar = Number(VANDAAG.slice(0, 4));
+  const peDeadline = `${peJaar + 1}-01-31`;
+  for (const p of medewerkers.filter((x) => x.pePlichtig)) {
+    const cyclus = db.cycli.find((c) => c.persoonId === p.id && c.jaar === peJaar);
+    const open = db.leerdoelen.filter((d) => d.cyclusId === cyclus?.id && d.isPeDoel && !d.reflectie.trim());
+    if (!open.length) continue;
+    const dagen = dagenTot(peDeadline);
+    if (dagen >= 0) {
+      const drempel = [3, 14, 30, 60].find((d) => dagen <= d);
+      const tekst = `Je reflectieverslag PE ${peJaar} moet klaar zijn op ${fmtDatum(peDeadline)}. Bij ${open.length === 1 ? '1 PE-doel' : `${open.length} PE-doelen`} ontbreekt je reflectie nog.`;
+      if (drempel !== undefined && notificeer(db, p.id, 'herinnering', tekst, '/leerdossier', `n-pe-${p.id}-${peJaar}-${drempel}`)) r.herinneringen++;
+      continue;
+    }
+    if (notificeer(db, p.id, 'escalatie', `Te laat: je reflectieverslag PE ${peJaar} had klaar moeten zijn op ${fmtDatum(peDeadline)}.`, '/leerdossier', `n-pee-${p.id}-${peJaar}`)) r.escalaties++;
+    if (p.leidinggevendeId) notificeer(db, p.leidinggevendeId, 'escalatie', `${p.naam} heeft het reflectieverslag PE ${peJaar} nog niet afgerond.`, `/team/${p.id}`, `n-peel-${p.id}-${peJaar}`);
+  }
+
+  // Evaluatie nog niet ingevuld: herinnering vanaf 24 uur na de sessie, zolang de evaluatie openstaat (LO-12).
+  for (const sessie of db.sessies) {
+    if (sessie.status === 'geannuleerd' || sessie.status === 'geëvalueerd' || sessie.status === 'gesloten' || dagenTot(sessie.eind) > -1) continue;
+    if (!itemVan(db, sessie.itemId)?.evaluatieVerplicht) continue;
+    for (const i of db.inschrijvingen.filter((x) => x.sessieId === sessie.id && x.status === 'aanwezig')) {
+      if (db.evaluaties.some((e) => e.sessieId === sessie.id && e.persoonId === i.persoonId)) continue;
+      if (notificeer(db, i.persoonId, 'herinnering', `Evalueer ${sessie.titel} van ${fmtDatum(sessie.start)}. Daarna krijg je je deelnamebewijs.`, `/check-in/${sessie.id}`, `n-ev-${i.id}`)) r.herinneringen++;
+    }
   }
 
   // 5. Verplichte stappen in de cyclus: herinnering vóór de termijn, daarna een melding aan mentor en leidinggevende (PC-08).

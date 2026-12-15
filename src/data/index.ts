@@ -66,6 +66,12 @@ export function startDb(): Db {
         voorbereidingDagen: 7,
         doelZonderActiviteitDagen: 90,
       },
+      cyclusuitzonderingen: [],
+      studie: {
+        terugbetaalMaanden: 36,
+        budgetPerDiscipline: { Accountancy: 15000, Audit: 12000, Belastingadvies: 8000, Diensten: 5000 },
+      },
+      annuleringDagen: 7,
     },
   } satisfies Db);
 }

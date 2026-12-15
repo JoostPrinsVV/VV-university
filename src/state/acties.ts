@@ -7,9 +7,10 @@ import type {
 } from '../data';
 import { maakCertificaatnummer, MET_BEWIJS, volgnummerVan } from '../lib/certificaat';
 import { fmtDatum, NU, plusDagen, VANDAAG } from '../lib/datum';
-import { notificeer, verwerkGebeurtenis } from './automatisering';
+import { huidigeDoelgroep, notificeer, verwerkGebeurtenis, wijsRegelToe } from './automatisering';
 import { GESPREKKEN_PAD, GESPREKSNAAM, isGestart, RONDENAAM, termijnVan } from './cyclus';
-import { bezetting, heeftAfgerond, inDienst, naamVan, studieActueel } from './selectors';
+import { afmeldkosten, bezetting, heeftAfgerond, inDienst, naamVan, studieActueel } from './selectors';
+import { budgetPerDiscipline, budgetPerStudie } from './studies';
 
 export const nieuwId = (prefix: string): Id => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -28,8 +29,9 @@ export function schrijfIn(db: Db, sessieId: Id, persoonId: Id): Inschrijving['st
   if (bestaand) {
     bestaand.status = status;
     bestaand.afmeldreden = null;
+    bestaand.afmeldkosten = null;
   } else {
-    db.inschrijvingen.push({ ...stempel(nieuwId('in'), persoonId), sessieId, persoonId, status, afmeldreden: null, aanwezig: null, ingechecktOp: null });
+    db.inschrijvingen.push({ ...stempel(nieuwId('in'), persoonId), sessieId, persoonId, status, afmeldreden: null, afmeldkosten: null, aanwezig: null, ingechecktOp: null });
   }
   if (bezetting(db, sessieId) >= sessie.capaciteit && sessie.status === 'inschrijving open') sessie.status = 'vol';
   return status;
@@ -38,13 +40,21 @@ export function schrijfIn(db: Db, sessieId: Id, persoonId: Id): Inschrijving['st
 export function meldAf(db: Db, sessieId: Id, persoonId: Id, reden: string) {
   const i = db.inschrijvingen.find((x) => x.sessieId === sessieId && x.persoonId === persoonId);
   if (!i) return;
+  const sessie = db.sessies.find((x) => x.id === sessieId)!;
+  // Kostenimpact (LO-14): binnen de annuleringstermijn wordt de prijs doorbelast aan de kostenplaats van de medewerker.
+  const { kosten } = afmeldkosten(db, sessie);
+  const persoon = db.personen.find((p) => p.id === persoonId);
   i.status = 'afgemeld';
   i.afmeldreden = reden;
-  const sessie = db.sessies.find((x) => x.id === sessieId)!;
-  log(db, persoonId, 'Afgemeld voor sessie', 'Inschrijving', i.id, 'ingeschreven', `afgemeld: ${reden}`);
-  // Melding aan docent en secretariaat (LO-14).
+  i.afmeldkosten = kosten;
+  const impact = kosten ? `, ${kosten} euro doorbelast aan ${persoon?.team ?? 'de kostenplaats'}` : ', kosteloos';
+  log(db, persoonId, 'Afgemeld voor sessie', 'Inschrijving', i.id, 'ingeschreven', `afgemeld: ${reden}${impact}`);
+  // Melding aan docent en secretariaat; bij kosten ook aan de leidinggevende.
   const ontvangers = [...sessie.docentIds, ...db.rolbezettingen.filter((r) => r.rol === 'secretariaat').map((r) => r.persoonId)];
-  for (const o of ontvangers) notificeer(db, o, 'sessie', `${naamVan(db, persoonId)} heeft zich afgemeld voor ${sessie.titel} (${reden}).`, null);
+  for (const o of ontvangers) notificeer(db, o, 'sessie', `${naamVan(db, persoonId)} heeft zich afgemeld voor ${sessie.titel} (${reden}${impact}).`, null);
+  if (kosten && persoon?.leidinggevendeId) {
+    notificeer(db, persoon.leidinggevendeId, 'sessie', `${persoon.naam} heeft zich laat afgemeld voor ${sessie.titel}: ${kosten} euro wordt doorbelast aan ${persoon.team}.`, `/team/${persoonId}`);
+  }
   // De eerste op de wachtlijst schuift door.
   const volgende = db.inschrijvingen.find((x) => x.sessieId === sessieId && x.status === 'wachtlijst');
   if (volgende) {
@@ -315,6 +325,126 @@ export function startCyclusjaar(db: Db, door: Id): { jaar: number; cycli: number
   return { jaar, cycli };
 }
 
+// ---------- Mutaties uit AFAS: regels en rechten opnieuw toepassen (TW-08, RR-04) ----------
+
+export interface AfasMutatie {
+  functieId?: Id;
+  team?: string;
+  vestiging?: string;
+  leidinggevendeId?: Id | null;
+  /** Uit dienst per deze datum. */
+  uitdienstdatum?: string;
+}
+
+export interface Mutatieresultaat {
+  toegewezen: number;
+  herbeoordelen: number;
+  gesloten: number;
+  cycli: number;
+}
+
+/** Regels die bij een eenmalige gebeurtenis horen; die vuren niet opnieuw bij een wijziging van functie of team. */
+const EENMALIG: Toewijzingsregel['trigger'][] = ['contract getekend', 'item afgerond', 'uitdienst'];
+
+/**
+ * Verwerkt een mutatie uit AFAS. Bij een wijziging van functie, team, vestiging of leidinggevende:
+ * regels die nu op de medewerker passen wijzen toe, toewijzingen waar geen regel meer bij hoort
+ * blijven staan tot HR ze afsluit, en de lopende cyclus volgt de nieuwe leidinggevende.
+ * Bij uitdienst sluiten open toewijzingen, inschrijvingen en cycli.
+ */
+export function verwerkAfasMutatie(db: Db, persoonId: Id, mutatie: AfasMutatie, door: Id): Mutatieresultaat {
+  const uitkomst: Mutatieresultaat = { toegewezen: 0, herbeoordelen: 0, gesloten: 0, cycli: 0 };
+  const persoon = db.personen.find((p) => p.id === persoonId);
+  if (!persoon) return uitkomst;
+  const regels = db.toewijzingsregels.filter((r) => r.actief);
+  const viel = new Set(regels.filter((r) => huidigeDoelgroep(db, r).some((p) => p.id === persoonId)).map((r) => r.id));
+  const oud = { functieId: persoon.functieId, team: persoon.team, vestiging: persoon.vestiging, leidinggevendeId: persoon.leidinggevendeId };
+
+  if (mutatie.uitdienstdatum) {
+    persoon.uitdienstdatum = mutatie.uitdienstdatum;
+    log(db, door, 'AFAS-mutatie: uit dienst', 'Persoon', persoonId, null, mutatie.uitdienstdatum);
+    if (mutatie.uitdienstdatum > VANDAAG) return uitkomst;
+    for (const t of db.toewijzingen.filter((x) => x.persoonId === persoonId && x.status !== 'afgerond' && x.status !== 'gesloten')) {
+      t.status = 'gesloten';
+      t.herbeoordelen = false;
+      uitkomst.gesloten++;
+    }
+    for (const i of db.inschrijvingen.filter((x) => x.persoonId === persoonId && (x.status === 'ingeschreven' || x.status === 'wachtlijst'))) {
+      if ((db.sessies.find((s) => s.id === i.sessieId)?.start ?? '') < VANDAAG) continue;
+      i.status = 'afgemeld';
+      i.afmeldreden = 'Uit dienst';
+      i.afmeldkosten = 0;
+    }
+    for (const cyclus of db.cycli.filter((c) => c.persoonId === persoonId && c.fase !== 'afgerond')) {
+      sluitCyclusAf(db, cyclus.id, `Uit dienst per ${fmtDatum(mutatie.uitdienstdatum)}`, door);
+      uitkomst.cycli++;
+    }
+    // Regels met de trigger "uitdienst", bijvoorbeeld een exitvragenlijst.
+    for (const regel of regels.filter((r) => r.trigger === 'uitdienst')) uitkomst.toegewezen += wijsRegelToe(db, regel, [persoon]);
+    return uitkomst;
+  }
+
+  if (mutatie.functieId && mutatie.functieId !== persoon.functieId) {
+    persoon.functieId = mutatie.functieId;
+    persoon.discipline = db.functies.find((f) => f.id === mutatie.functieId)?.discipline ?? persoon.discipline;
+  }
+  if (mutatie.team) persoon.team = mutatie.team;
+  if (mutatie.vestiging) persoon.vestiging = mutatie.vestiging;
+  if (mutatie.leidinggevendeId !== undefined && mutatie.leidinggevendeId !== persoonId) persoon.leidinggevendeId = mutatie.leidinggevendeId;
+  persoon.gewijzigdOp = NU;
+  persoon.gewijzigdDoor = 'AFAS';
+  const naam = persoon.naam;
+  log(db, door, 'AFAS-mutatie verwerkt', 'Persoon', persoonId,
+    [oud.functieId, oud.team, oud.vestiging, naamVan(db, oud.leidinggevendeId)].join(', '),
+    [persoon.functieId, persoon.team, persoon.vestiging, naamVan(db, persoon.leidinggevendeId)].join(', '));
+
+  // 1. Regels: wat nu op de medewerker past en eerder niet, wordt toegewezen.
+  if (persoon.functieId !== oud.functieId) uitkomst.toegewezen += verwerkGebeurtenis(db, 'functiewijziging', persoonId);
+  for (const regel of regels) {
+    if (EENMALIG.includes(regel.trigger) || regel.trigger === 'functiewijziging' || viel.has(regel.id)) continue;
+    if (huidigeDoelgroep(db, regel).some((p) => p.id === persoonId)) uitkomst.toegewezen += wijsRegelToe(db, regel, [persoon]);
+  }
+  // 2. Lopende verplichtingen blijven staan; HR beslist of ze sluiten als geen regel er meer bij hoort.
+  for (const t of db.toewijzingen.filter((x) => x.persoonId === persoonId && x.bron === 'regel' && x.status !== 'afgerond' && x.status !== 'gesloten')) {
+    const bijItem = regels.filter((r) => r.itemId === t.itemId);
+    const past = bijItem.some((r) => huidigeDoelgroep(db, r).some((p) => p.id === persoonId));
+    if (bijItem.length && !past && !t.herbeoordelen) {
+      t.herbeoordelen = true;
+      uitkomst.herbeoordelen++;
+    }
+  }
+  // 3. Rechten: de lopende cyclus en geplande gesprekken volgen de nieuwe leidinggevende.
+  if (persoon.leidinggevendeId !== oud.leidinggevendeId) {
+    for (const cyclus of db.cycli.filter((c) => c.persoonId === persoonId && c.fase !== 'afgerond')) {
+      cyclus.leidinggevendeId = persoon.leidinggevendeId;
+      uitkomst.cycli++;
+      for (const gesprek of db.gesprekken.filter((g) => g.cyclusId === cyclus.id && !g.verslag && g.type !== 'mentor')) {
+        const zonderOude = gesprek.deelnemers.filter((p) => p !== oud.leidinggevendeId || p === cyclus.mentorId);
+        gesprek.deelnemers = [...new Set(persoon.leidinggevendeId ? [...zonderOude, persoon.leidinggevendeId] : zonderOude)];
+      }
+    }
+    if (persoon.leidinggevendeId) notificeer(db, persoon.leidinggevendeId, 'toewijzing', `${naam} valt nu onder jou. Je ziet de lopende cyclus, de doelen en de studies.`, `/team/${persoonId}`);
+    if (oud.leidinggevendeId) notificeer(db, oud.leidinggevendeId, 'toewijzing', `${naam} valt niet meer onder jou.`, '/team');
+    notificeer(db, persoonId, 'toewijzing', persoon.leidinggevendeId ? `${naamVan(db, persoon.leidinggevendeId)} is nu je leidinggevende.` : 'Je leidinggevende is gewijzigd.', '/ontwikkeling');
+  }
+  if (uitkomst.herbeoordelen) {
+    for (const hr of db.rolbezettingen.filter((r) => r.rol === 'hrLo')) {
+      notificeer(db, hr.persoonId, 'toewijzing', `Na een mutatie van ${naam} ${uitkomst.herbeoordelen === 1 ? 'valt 1 toewijzing' : `vallen ${uitkomst.herbeoordelen} toewijzingen`} niet meer onder een regel. Beoordeel of ze kunnen sluiten.`, '/beheer/instellingen');
+    }
+  }
+  return uitkomst;
+}
+
+/** HR beslist over een toewijzing die na een mutatie niet meer onder een regel valt: sluiten of laten staan. */
+export function beoordeelToewijzing(db: Db, toewijzingId: Id, sluiten: boolean, door: Id) {
+  const t = db.toewijzingen.find((x) => x.id === toewijzingId);
+  if (!t) return;
+  t.herbeoordelen = false;
+  if (sluiten) t.status = 'gesloten';
+  log(db, door, sluiten ? 'Toewijzing gesloten na mutatie' : 'Toewijzing blijft staan na mutatie', 'Toewijzing', t.id, 'open', sluiten ? 'gesloten' : 'open');
+  if (sluiten) notificeer(db, t.persoonId, 'toewijzing', `${db.catalogus.find((c) => c.id === t.itemId)?.titel ?? 'Een item'} hoort niet meer bij je functie en is van je takenlijst gehaald.`, '/start');
+}
+
 /** HR sluit een cyclus met de hand af, bijvoorbeeld bij uitdiensttreding. Open stappen vervallen. */
 export function sluitCyclusAf(db: Db, cyclusId: Id, reden: string, door: Id) {
   const cyclus = db.cycli.find((c) => c.id === cyclusId);
@@ -453,7 +583,7 @@ export function wijsToe(db: Db, x: ToewijsInvoer): number {
     if (db.toewijzingen.some((t) => t.itemId === x.itemId && t.persoonId === persoonId && t.status !== 'afgerond' && t.status !== 'gesloten')) continue;
     db.toewijzingen.push({
       ...stempel(nieuwId('tw'), x.door), itemId: x.itemId, persoonId, bron: x.bron, toegewezenDoorId: x.door,
-      verplicht: x.verplicht, deadline: x.deadline, status: 'open', herhaalOp: null, bericht: x.bericht,
+      verplicht: x.verplicht, deadline: x.deadline, status: 'open', herhaalOp: null, herbeoordelen: false, bericht: x.bericht,
     });
     const item = db.catalogus.find((c) => c.id === x.itemId);
     notificeer(
@@ -540,10 +670,76 @@ export function wisselGroepslid(db: Db, groepId: Id, persoonId: Id) {
 
 // ---------- Studies en facturen ----------
 
-export function registreerStudie(db: Db, studie: Omit<Studie, keyof Stempel>, door: Id): Id {
+/**
+ * De medewerker dient de studie in en tekent daarbij de overeenkomst (SM-01, SM-02).
+ * De overeenkomst komt bij de documenten; HR tekent bij de goedkeuring.
+ */
+export function registreerStudie(db: Db, studie: Omit<Studie, keyof Stempel | 'leerdoelId' | 'getekendDoorMedewerker' | 'getekendDoorWerkgever'>, door: Id): Id {
   const id = nieuwId('st');
-  db.studies.push({ ...studie, ...stempel(id, door) });
+  db.studies.push({ ...studie, ...stempel(id, door), leerdoelId: null, getekendDoorMedewerker: VANDAAG, getekendDoorWerkgever: null });
+  const bestand = `studieovereenkomst-${naamVan(db, studie.persoonId).toLowerCase().replace(/ /g, '-')}.pdf`;
+  db.studiedocumenten.push({ ...stempel(nieuwId('sd'), door), studieId: id, type: 'overeenkomst', bestand, datum: VANDAAG, gevalideerdDoor: null });
+  for (const hr of db.rolbezettingen.filter((r) => r.rol === 'hrLo')) {
+    notificeer(db, hr.persoonId, 'studie', `${naamVan(db, studie.persoonId)} heeft een studie aangevraagd: ${studie.opleiding}.`, '/beheer/studies');
+  }
   return id;
+}
+
+/** HR keurt de studie goed en tekent namens Visser & Visser. Met beide handtekeningen is de overeenkomst rond (SM-02). */
+export function keurStudieGoed(db: Db, studieId: Id, door: Id) {
+  const studie = db.studies.find((x) => x.id === studieId);
+  if (!studie) return;
+  const oud = studie.status;
+  studie.getekendDoorWerkgever = VANDAAG;
+  studie.status = studie.getekendDoorMedewerker ? 'overeenkomst getekend' : 'goedgekeurd';
+  for (const doc of db.studiedocumenten.filter((x) => x.studieId === studieId && x.type === 'overeenkomst')) doc.gevalideerdDoor = door;
+  log(db, door, 'Studie goedgekeurd en overeenkomst getekend', 'Studie', studieId, oud, studie.status);
+  notificeer(db, studie.persoonId, 'studie', `Je studie ${studie.opleiding} is goedgekeurd. De overeenkomst is door beide partijen getekend.`, '/studies');
+}
+
+/** Koppelt de studie aan een leerdoel, of haalt de koppeling weg (SM-04). */
+export function koppelStudieAanDoel(db: Db, studieId: Id, leerdoelId: Id | null) {
+  const studie = db.studies.find((x) => x.id === studieId);
+  if (studie) studie.leerdoelId = leerdoelId;
+}
+
+/**
+ * Registreert een factuur van de instelling of een declaratie van de medewerker (SM-11).
+ * Zonder actuele voortgang wordt hij aangehouden (SM-12).
+ */
+export function registreerFactuur(db: Db, studieId: Id, soort: Factuur['soort'], bedrag: number, periode: string, door: Id): Factuur['status'] | null {
+  const studie = db.studies.find((x) => x.id === studieId);
+  if (!studie || !(bedrag > 0)) return null;
+  const status: Factuur['status'] = studieActueel(db, studie) ? 'ontvangen' : 'aangehouden';
+  const id = nieuwId('fa');
+  db.facturen.push({ ...stempel(id, door), studieId, soort, datum: VANDAAG, bedrag, periode, status, override: false, overrideReden: null });
+  log(db, door, soort === 'factuur' ? 'Factuur geregistreerd' : 'Declaratie ingediend', 'Factuur', id, null, `${periode}, ${bedrag} euro, ${status}`);
+  if (door === studie.persoonId) {
+    for (const hr of db.rolbezettingen.filter((r) => r.rol === 'hrLo')) {
+      notificeer(db, hr.persoonId, 'studie', `${naamVan(db, studie.persoonId)} heeft een declaratie ingediend voor ${studie.opleiding}.`, '/beheer/studies');
+    }
+  } else if (status === 'aangehouden') {
+    notificeer(db, studie.persoonId, 'studie', `Een ${soort} voor ${periode} wordt aangehouden tot je je studievoortgang uploadt.`, '/studies');
+  }
+  return status;
+}
+
+/** Meldt een overschreden budget aan de verantwoordelijke manager en HR; per jaar één melding per budget (SM-14). */
+function meldBudgetoverschrijding(db: Db, studie: Studie) {
+  const jaar = Number(VANDAAG.slice(0, 4));
+  const persoon = db.personen.find((p) => p.id === studie.persoonId);
+  const hr = db.rolbezettingen.filter((r) => r.rol === 'hrLo').map((r) => r.persoonId);
+  const eigen = budgetPerStudie(db, jaar).find((b) => b.studie.id === studie.id);
+  if (eigen?.over && persoon) {
+    const tekst = `Studiekosten van ${persoon.naam} zijn in ${jaar} hoger dan afgesproken: ${eigen.besteed} van ${eigen.budget} euro.`;
+    for (const ontvanger of new Set([persoon.leidinggevendeId, ...hr])) if (ontvanger) notificeer(db, ontvanger, 'studie', tekst, '/beheer/studies', `n-bs-${studie.id}-${jaar}-${ontvanger}`);
+  }
+  const discipline = budgetPerDiscipline(db, jaar).find((b) => b.naam === persoon?.discipline);
+  if (discipline?.over) {
+    const verantwoordelijk = db.rolbezettingen.filter((r) => r.rol === 'disciplineverantwoordelijke' && r.scopeId === discipline.naam).map((r) => r.persoonId);
+    const tekst = `Het studiebudget ${jaar} van ${discipline.naam} is overschreden: ${discipline.besteed} van ${discipline.budget} euro.`;
+    for (const ontvanger of new Set([...verantwoordelijk, persoon?.leidinggevendeId, ...hr])) if (ontvanger) notificeer(db, ontvanger, 'studie', tekst, '/beheer/studies', `n-bd-${discipline.naam}-${jaar}-${ontvanger}`);
+  }
 }
 
 export function zetStudiestatus(db: Db, studieId: Id, status: Studie['status'], door: Id) {
@@ -585,7 +781,8 @@ export function geefFactuurVrij(db: Db, factuurId: Id, actorId: Id, overrideRede
   factuur.override = !actueel;
   factuur.overrideReden = actueel ? null : overrideReden;
   log(db, actorId, actueel ? 'Factuur vrijgegeven' : 'Factuur vrijgegeven met override', 'Factuur', factuur.id, oud, actueel ? 'vrijgegeven' : `vrijgegeven, override: ${overrideReden}`);
-  notificeer(db, studie.persoonId, 'studie', `Je factuur voor ${factuur.periode} is vrijgegeven voor betaling.`, '/studies');
+  notificeer(db, studie.persoonId, 'studie', `Je ${factuur.soort} voor ${factuur.periode} is vrijgegeven voor betaling.`, '/studies');
+  meldBudgetoverschrijding(db, studie);
   return true;
 }
 

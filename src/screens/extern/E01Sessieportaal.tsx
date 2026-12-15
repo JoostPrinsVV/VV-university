@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Checkbox, Select } from '@fluentui/react-components';
 import { Kaart, Leeg, Melding, Pagina, Status, Tabel } from '../../components/ui';
-import { fmtDatum, fmtMoment } from '../../lib/datum';
+import { fmtDatum, fmtMoment, VANDAAG } from '../../lib/datum';
 import { zetAanwezigheid } from '../../state/acties';
 import { bezetting, inschrijfToon, itemVan } from '../../state/selectors';
 import { useApp } from '../../state/store';
@@ -10,7 +10,11 @@ import { useApp } from '../../state/store';
 export function E01Sessieportaal() {
   const { db, ik, muteer } = useApp();
   const toegang = db.identiteiten.find((i) => i.persoonId === ik.id);
-  const sessies = db.sessies.filter((x) => x.docentIds.includes(ik.id) && (!toegang?.geldigTot || x.start.slice(0, 10) <= toegang.geldigTot)).sort((a, b) => a.start.localeCompare(b.start));
+  // Na de einddatum is het account gedeactiveerd: er is dan niets meer te zien (RR-05).
+  const verlopen = !!toegang?.geldigTot && toegang.geldigTot < VANDAAG;
+  const sessies = verlopen
+    ? []
+    : db.sessies.filter((x) => x.docentIds.includes(ik.id) && (!toegang?.geldigTot || x.start.slice(0, 10) <= toegang.geldigTot)).sort((a, b) => a.start.localeCompare(b.start));
   const [sessieId, setSessieId] = useState(sessies[0]?.id ?? '');
   const sessie = sessies.find((x) => x.id === sessieId);
   const deelnemers = db.inschrijvingen.filter((i) => i.sessieId === sessieId && i.status !== 'afgemeld' && i.status !== 'wachtlijst');
@@ -24,9 +28,13 @@ export function E01Sessieportaal() {
       intro="Je sessie-informatie, de deelnemerslijst en de aanwezigheidsregistratie. Je ziet alleen de sessies waarvoor je bent uitgenodigd."
       eisen="LO-13, LO-11, RR-05"
     >
-      <Melding toon="info">Je hebt als externe docent toegang tot en met {fmtDatum(toegang?.geldigTot)}. Daarna wordt je account automatisch gedeactiveerd.</Melding>
+      {verlopen ? (
+        <Melding toon="te-laat">Je toegang liep tot en met {fmtDatum(toegang?.geldigTot)} en is vervallen. Neem contact op met je contactpersoon bij Visser & Visser als je nog toegang nodig hebt.</Melding>
+      ) : (
+        <Melding toon="info">Je hebt als externe docent toegang tot en met {fmtDatum(toegang?.geldigTot)}. Daarna wordt je account automatisch gedeactiveerd.</Melding>
+      )}
 
-      {!sessie ? <Leeg>Er staan geen sessies voor je klaar.</Leeg> : (
+      {verlopen ? null : !sessie ? <Leeg>Er staan geen sessies voor je klaar.</Leeg> : (
         <>
           <Kaart titel="Je sessie">
             {sessies.length > 1 && (

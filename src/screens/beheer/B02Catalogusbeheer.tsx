@@ -6,7 +6,7 @@ import { Kaart, Label, Leeg, Pagina, Status, Tabel, Vinkgroep } from '../../comp
 import type { Catalogusitem, Itemtype } from '../../data';
 import { fmtDatum, NU, VANDAAG } from '../../lib/datum';
 import { bewaarItem, nieuwId } from '../../state/acties';
-import { competentieNaam, itemVan, naamVan, type Toon } from '../../state/selectors';
+import { competentieNaam, itemVan, naamVan, type Toon, inDienst } from '../../state/selectors';
 import { beheerScope, bewerkbaarInScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
@@ -159,9 +159,44 @@ export function B02Catalogusbeheer() {
                   <Field label="Omschrijving">
                     <Textarea rows={3} value={bewerk.metadata.omschrijving} onChange={(_, d) => zetMeta({ omschrijving: d.value })} />
                   </Field>
+                  <Field label="Doel" hint="Wat kan iemand na afloop?">
+                    <Input value={bewerk.metadata.doel} onChange={(_, d) => zetMeta({ doel: d.value })} />
+                  </Field>
                   <Field label="Doelgroep">
                     <Input value={bewerk.metadata.doelgroep} onChange={(_, d) => zetMeta({ doelgroep: d.value })} />
                   </Field>
+                  <div className="rij rij--boven">
+                    <Field label="Taal">
+                      <Select value={bewerk.metadata.taal} onChange={(_, d) => zetMeta({ taal: d.value as 'nl' | 'en' })}>
+                        <option value="nl">Nederlands</option>
+                        <option value="en">Engels</option>
+                      </Select>
+                    </Field>
+                    <Field label="Locatie" hint="Of: Online">
+                      <Input value={bewerk.metadata.locatie} onChange={(_, d) => zetMeta({ locatie: d.value })} />
+                    </Field>
+                    <Field label="Docent">
+                      <Input value={bewerk.metadata.docent} onChange={(_, d) => zetMeta({ docent: d.value })} />
+                    </Field>
+                  </div>
+                  <div className="rij rij--boven">
+                    <Field label="Eigenaar" hint="Krijgt het signaal bij een verlopen reviewdatum">
+                      <Select value={bewerk.eigenaarId} onChange={(_, d) => zet({ eigenaarId: d.value })}>
+                        {inDienst(db).map((p) => (
+                          <option key={p.id} value={p.id}>{p.naam}</option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Kostenplaats">
+                      <Input value={bewerk.metadata.kostenplaats} onChange={(_, d) => zetMeta({ kostenplaats: d.value })} />
+                    </Field>
+                    <Field label="Deelnemers, minimaal">
+                      <Input type="number" style={{ width: 96 }} value={String(bewerk.metadata.minDeelnemers)} onChange={(_, d) => zetMeta({ minDeelnemers: Number(d.value) })} />
+                    </Field>
+                    <Field label="Deelnemers, maximaal">
+                      <Input type="number" style={{ width: 96 }} value={String(bewerk.metadata.maxDeelnemers)} onChange={(_, d) => zetMeta({ maxDeelnemers: Number(d.value) })} />
+                    </Field>
+                  </div>
                   <Vinkgroep label="Competenties" hint="Met deze tags wordt het item voorgesteld bij leerdoelen.">
                     <div className="raster raster--3" style={{ gap: 0 }}>
                       {db.competenties.map((k) => (

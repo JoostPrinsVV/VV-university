@@ -2,8 +2,9 @@ import type {
   Catalogusitem, Cyclus, Db, Doelgroepcriteria, Criterium, Id, Inschrijving, Leerdoel, Persoon, Sessie, Studie, Toewijzing,
 } from '../data';
 import { standaardVoorkeuren, type Voorkeuren } from '../data';
-import { dagenTot, fmtDatum, maandenGeleden, plusMaanden, VANDAAG } from '../lib/datum';
+import { dagenTot, fmtDatum, maandenGeleden, plusDagen, plusMaanden, VANDAAG } from '../lib/datum';
 import { actieveCyclus, cyclussignalen } from './cyclus';
+import { studiejaarStart } from './studies';
 
 export { actieveCyclus };
 
@@ -39,7 +40,9 @@ export const doelenVan = (db: Db, persoonId: Id): Leerdoel[] => {
 };
 
 export function doelVoortgang(db: Db, doel: Leerdoel): { gedaan: number; nodig: number; pct: number } {
-  const gedaan = db.leerrecords.filter((r) => r.leerdoelId === doel.id).length;
+  // Een afgeronde studie die aan het doel is gekoppeld, telt als één activiteit (SM-04).
+  const gedaan = db.leerrecords.filter((r) => r.leerdoelId === doel.id).length
+    + db.studies.filter((x) => x.leerdoelId === doel.id && x.status === 'afgerond').length;
   const nodig = Math.max(1, doel.benodigdAantal);
   return { gedaan, nodig, pct: Math.min(100, Math.round((gedaan / nodig) * 100)) };
 }
@@ -115,6 +118,16 @@ export function mijnSessies(db: Db, persoonId: Id): { sessie: Sessie; inschrijvi
     .sort((a, b) => a.sessie.start.localeCompare(b.sessie.start));
 }
 
+/**
+ * Kosten van afmelden (LO-14): tot de annuleringstermijn is het kosteloos, daarna wordt de prijs
+ * van het item doorbelast aan de kostenplaats van de medewerker.
+ */
+export function afmeldkosten(db: Db, sessie: Sessie): { kosten: number; kosteloosTot: string } {
+  const termijn = db.instellingen.annuleringDagen;
+  const laat = dagenTot(sessie.start) < termijn;
+  return { kosten: laat ? itemVan(db, sessie.itemId)?.metadata.prijs ?? 0 : 0, kosteloosTot: plusDagen(sessie.start.slice(0, 10), -termijn) };
+}
+
 export const sessieToon = (status: Sessie['status']): Toon =>
   status === 'inschrijving open' ? 'goed' : status === 'vol' ? 'let-op' : status === 'geannuleerd' ? 'te-laat' : status === 'concept' ? 'neutraal' : 'info';
 
@@ -170,6 +183,20 @@ export function studieSignalen(db: Db, studie: Studie): string[] {
   const vakken = db.studievakken.filter((v) => v.studieId === studie.id);
   if (vakken.some((v) => v.poging >= 4)) signalen.push('Herkansing 3 of meer (eigen rekening)');
   if (vakken.some((v) => v.status === 'niet behaald')) signalen.push('Vak niet behaald');
+  if (studie.status !== 'actief') return signalen;
+  // Start van een studiejaar: elk jaar een studievoortgangsgesprek (SM-09, SM-10).
+  const jaarStart = studiejaarStart();
+  const cycli = new Set(db.cycli.filter((c) => c.persoonId === studie.persoonId).map((c) => c.id));
+  const gesprek = db.gesprekken.some((g) => g.type === 'studievoortgang' && cycli.has(g.cyclusId) && !!g.datum && g.datum >= jaarStart);
+  if (studie.start < jaarStart && !gesprek) signalen.push('Nieuw studiejaar: voortgangsgesprek nog niet gepland');
+  // Achterstand: minder punten dan je op dit moment van de looptijd mag verwachten, met een marge van 15%.
+  const totaal = vakken.reduce((som, v) => som + v.studiepunten, 0);
+  const behaald = vakken.filter((v) => v.status === 'behaald').reduce((som, v) => som + v.studiepunten, 0);
+  const looptijd = dagenTot(studie.verwachtEind) - dagenTot(studie.start);
+  const verstreken = Math.min(1, Math.max(0, -dagenTot(studie.start) / Math.max(1, looptijd)));
+  if (totaal > 0 && behaald < totaal * (verstreken - 0.15)) {
+    signalen.push(`Achterstand op de planning: ${behaald} van ${Math.round(totaal * verstreken)} verwachte punten`);
+  }
   return signalen;
 }
 

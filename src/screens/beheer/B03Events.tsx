@@ -5,7 +5,7 @@ import {
 } from '@fluentui/react-components';
 import { Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
 import type { Sessie } from '../../data';
-import { dagenTot, fmtDatum, fmtMoment, NU } from '../../lib/datum';
+import { dagenTot, fmtDatum, fmtEuro, fmtMoment, NU } from '../../lib/datum';
 import { bewaarSessie, nieuwId, voegExternToe, zetAanwezigheid } from '../../state/acties';
 import { bezetting, inschrijfToon, itemVan, naamVan, sessieToon, voorkeurenVan, wachtlijst } from '../../state/selectors';
 import { beheerScope, bewerkbaarInScope, zichtbaarInScope } from '../../state/scope';
@@ -154,7 +154,7 @@ export function B03Events() {
                         />
                       )}
                     </td>
-                    <td>{i.afmeldreden ?? ''}</td>
+                    <td>{i.afmeldreden ?? ''}{i.afmeldkosten ? <div className="klein">{fmtEuro(i.afmeldkosten)} doorbelast</div> : null}</td>
                     {gekozen.logistiek.lunch && <td>{p ? voorkeurenVan(db, p.id).dieetwensen : ''}</td>}
                   </tr>
                 );
