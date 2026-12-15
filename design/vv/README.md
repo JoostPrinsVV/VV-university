@@ -2,6 +2,19 @@
 
 Bron: het V&V-design system (https://claude.ai/artifact/9XNHBtvUztRjwhvEoDXKbp). `tokens.css` en de fonts in `fonts/` zijn daar ongewijzigd uit overgenomen. Pas ze hier niet aan; wijzig het design system en neem ze opnieuw over.
 
+## Huisstijl 2026
+
+Sinds december 2026 ligt er een laag bovenop deze tokens: `src/theme/vv-2026.css`. De bron is de stijllaag van Opmaat, afgeleid van het presentatietemplate, de rapportagetemplates en de bedrijfspresentatie van 2026. Het design system in Claude is daar nog niet op bijgewerkt; `tokens.css` blijft daarom ongewijzigd en de laag zet er de nieuwe waarden overheen.
+
+- **Verloop:** donkerblauw naar pruim, met een turquoise gloed rechtsboven en een rode gloed linksonder. Op het menu (staand), het contrastblok bovenaan een startscherm, de omslag van een training, de zwevende balk, meldingen en de band van een bewijs.
+- **Lijnvormen:** dunne afgeronde lijnen in turquoise en rood, alleen in het contrastblok.
+- **De hoek linksonder:** grote vlakken (kaarten, contrastblok, dialoog, menu) hebben een grotere ronding linksonder. Kleine vlakken blijven gelijkmatig rond.
+- **Koppen:** de paginatitel, de titel van een dialoog, een grote omslag en de naam op een bewijs staan in het kopfont. Alle andere tekst blijft IBM Plex Sans.
+- **Vervallen:** de rode pilaar in het contrastblok en op het bewijs, en de regel "geen verlopen". Schaduwen gebruiken we nog steeds niet.
+- **Licentie:** het kopfont en het beeldmerk staan niet in deze openbare repo. Zie de README in de hoofdmap.
+
+De regels hieronder gelden nog, behalve waar de laag 2026 ze vervangt (verloop, kopfont, rode pilaar).
+
 ## Regels die de mock-up volgt
 
 - **Kleur:** alleen de merkkleuren uit `tokens.css`. Tekst in `--ink`; het menu en de contrastblokken in `--surface-inverse` met witte tekst; turquoise (`--accent`) voor het actieve menu-item, voortgang en knoppen op donkerblauw.

@@ -1,0 +1,165 @@
+/* ------------------------------------------------------------------
+   Visser & Visser huisstijl 2026: een laag bovenop global.css en shell.css.
+   Bron: de stijllaag van Opmaat (shared/css/vv-2026.css), afgeleid van het
+   presentatietemplate, de rapportagetemplates en de bedrijfspresentatie 2026.
+   Kenmerken: het verloop (donkerblauw naar pruim, met een turquoise gloed
+   rechtsboven en een rode gloed linksonder), dunne lijnvormen, de grote ronde
+   hoek linksonder, een schreefletter voor koppen en IBM Plex Sans voor de rest.
+   Wordt als laatste geladen (zie main.tsx).
+   ------------------------------------------------------------------ */
+:root {
+  --vv-pruim: #290a32;
+  --vv-diep: #03204f;
+  --vv-papier: #f1f8fa;
+  --vv-verloop:
+    radial-gradient(ellipse 55% 65% at 26% 108%, #ff0044 0%, rgba(239, 23, 77, 0.6) 28%, rgba(239, 23, 77, 0) 68%),
+    radial-gradient(ellipse 55% 70% at 88% -12%, #00898c 0%, rgba(0, 137, 140, 0.55) 35%, rgba(0, 137, 140, 0) 72%),
+    linear-gradient(160deg, #03204f 0%, #0b1b4f 45%, #1e0b3e 75%, #290a32 100%);
+  --vv-verloop-staand:
+    radial-gradient(ellipse 150% 26% at 30% 104%, rgba(239, 23, 77, 0.62) 0%, rgba(239, 23, 77, 0) 72%),
+    radial-gradient(ellipse 150% 28% at 85% -6%, rgba(0, 137, 140, 0.75) 0%, rgba(0, 137, 140, 0) 72%),
+    linear-gradient(180deg, #03204f 0%, #0b1b4f 55%, #290a32 100%);
+  /* Rustiger verloop voor kleine vlakken (balk, melding, omslag): alleen de basis met een zachte gloed. */
+  --vv-verloop-klein:
+    radial-gradient(ellipse 80% 140% at 100% 0%, rgba(0, 137, 140, 0.55) 0%, rgba(0, 137, 140, 0) 70%),
+    radial-gradient(ellipse 70% 140% at 0% 110%, rgba(239, 23, 77, 0.5) 0%, rgba(239, 23, 77, 0) 70%),
+    linear-gradient(160deg, #03204f 0%, #0b1b4f 50%, #290a32 100%);
+  --vv-lijn-turquoise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='-150' y='40' width='440' height='240' rx='120' fill='none' stroke='%2300B49C' stroke-width='1.4' transform='rotate(45 70 160)'/%3E%3C/svg%3E");
+  --vv-lijn-rood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='110' y='-150' width='440' height='260' rx='130' fill='none' stroke='%23AE3255' stroke-width='1.4' transform='rotate(-35 330 -20)'/%3E%3C/svg%3E");
+  /* Het kopfont is een licentiefont en staat niet in de repo; zonder het font valt de kop terug op Georgia. */
+  --font-kop: 'VV Serif', 'Blacker Pro Display', Georgia, 'Times New Roman', serif;
+  --surface-subtle: var(--vv-papier);
+  --line: #dce7ea;
+}
+
+/* De hoek linksonder: het kenmerk op grote vlakken. Kleine vlakken blijven gewoon rond. */
+.fui-FluentProvider {
+  --radius-kaart: 20px;
+  --hoek-groot: 20px 20px 20px 48px;
+  --hoek-blok: 16px 16px 16px 28px;
+  --hoek-hero: 24px 24px 24px 72px;
+  --glas: rgba(255, 255, 255, 0.12);
+  --glas-lijn: rgba(255, 255, 255, 0.22);
+}
+
+body { background: var(--vv-papier); }
+
+/* ------------------------------------------------------------------
+   Koppen in het kopfont
+   ------------------------------------------------------------------ */
+.paginakop h1,
+.fui-FluentProvider .fui-DialogTitle,
+.omslag--groot .omslag__titel,
+.certblad__naam,
+.woordmerk__tekst span {
+  font-family: var(--font-kop); font-weight: 800; letter-spacing: -0.005em;
+}
+.paginakop h1 { font-size: 34px; line-height: 1.15; text-wrap: balance; }
+.fui-FluentProvider .fui-DialogTitle { font-size: 26px; line-height: 1.2; }
+
+/* ------------------------------------------------------------------
+   Menu: het verloop, staand
+   ------------------------------------------------------------------ */
+.zijmenu { background: var(--vv-verloop-staand); border-radius: 24px 24px 24px 56px; }
+.woordmerk { display: flex; align-items: center; gap: var(--space-3); font-size: 15px; line-height: 20px; }
+.woordmerk .woordmerk__tekst { display: block; font-weight: 700; color: inherit; }
+.woordmerk .woordmerk__tekst span { display: block; color: var(--ink-inverse); font-size: 26px; line-height: 30px; }
+.woordmerk__beeld { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.zijmenu__kop { color: rgba(255, 255, 255, 0.72); }
+.zijmenu a.actief, .zijmenu a.actief:hover {
+  background: var(--glas); color: var(--ink-inverse); padding-left: calc(var(--space-4) + 14px);
+}
+.zijmenu a.actief::before {
+  content: ""; position: absolute; left: var(--space-3); top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  border-radius: 50%; background: var(--vv-turquoise);
+}
+.zijmenu a.actief-sub, .zijmenu a.actief-sub:hover { outline-color: var(--glas-lijn); background: var(--glas); }
+.zijmenu__ik, .zijmenu a.zijmenu__ik, .zijmenu a.zijmenu__ik:hover { background: var(--glas); border-radius: 16px 16px 16px 36px; }
+.zijmenu a.zijmenu__ik:hover { background: var(--glas-lijn); }
+
+/* ------------------------------------------------------------------
+   Het contrastblok bovenaan een startscherm: verloop, lijnvormen en de ronde hoek.
+   De rode pilaar vervalt; het rood zit nu in het verloop.
+   ------------------------------------------------------------------ */
+.paginakop--hero {
+  isolation: isolate; overflow: hidden;
+  padding: var(--space-12) var(--space-12) var(--space-8);
+  background: var(--vv-verloop); border-radius: var(--hoek-hero);
+}
+.paginakop--hero::before {
+  left: auto; right: 6%; top: -190px; bottom: auto; z-index: -1;
+  width: 460px; height: 460px; border-radius: 0;
+  background: var(--vv-lijn-turquoise) center / contain no-repeat;
+  transform: scaleX(-1); transform-origin: center; animation: in-op 900ms var(--ease) 200ms backwards;
+}
+.paginakop--hero::after {
+  content: ""; position: absolute; z-index: -1; left: -150px; bottom: -250px;
+  width: 440px; height: 440px; pointer-events: none;
+  background: var(--vv-lijn-rood) center / contain no-repeat; opacity: 0.9;
+}
+.paginakop--hero h1 { font-size: 44px; line-height: 1.08; max-width: 20ch; }
+.paginakop--hero p { color: rgba(255, 255, 255, 0.86); font-size: 18px; line-height: 28px; }
+.paginakop--hero .eis { border-color: var(--glas-lijn); }
+.herocijfers { margin-top: var(--space-4); }
+.herocijfer { background: var(--glas); border: 1px solid var(--glas-lijn); border-radius: var(--hoek-blok); }
+a.herocijfer:hover { background: var(--glas-lijn); }
+
+/* ------------------------------------------------------------------
+   Kaarten: vlak, met een dunne lijn en de hoek linksonder
+   ------------------------------------------------------------------ */
+.kaart { border-color: var(--line); border-radius: var(--hoek-groot); }
+.kaart .kaart, .fui-DialogSurface .kaart { border-radius: 14px; }
+.kaart.kaart--inverse { background: var(--vv-verloop-klein); border-color: transparent; }
+.kaart.kpi-kaart { border-radius: var(--hoek-blok); }
+.kaart--klik:hover, .itemkaart:hover, .persoonkaart:hover { border-color: var(--vv-turquoise); }
+.itemkaart, .persoonkaart { border-color: var(--line); border-radius: var(--hoek-groot); }
+.tabel-scroll { border-radius: 14px; }
+.melding { border-radius: 14px; }
+
+/* ------------------------------------------------------------------
+   Omslagen, balken en meldingen op het verloop
+   ------------------------------------------------------------------ */
+.omslag { background: var(--vv-verloop-klein); border-radius: 14px 14px 14px 28px; }
+.omslag--event { background: linear-gradient(160deg, #156f7e 0%, #0b3a5c 60%, #03204f 100%); }
+.omslag--e-learning { background: var(--vv-turquoise); }
+.omslag--leerlijn, .omslag--bundel { background: var(--tint-goed); }
+.omslag--kennisbank, .omslag--video, .omslag--document { background: var(--tint-info); }
+.omslag--groot { border-radius: var(--hoek-hero); }
+.omslag--groot .omslag__titel { font-size: 38px; line-height: 1.12; }
+.itemkaart .omslag { border-radius: 14px 14px 14px 36px; }
+
+.zweefbalk { background: var(--vv-verloop-klein); border-radius: var(--radius-pill); }
+.fui-FluentProvider .zweefbalk .fui-Button { border-color: var(--glas-lijn); }
+.fui-FluentProvider .fui-Toast { background: var(--vv-verloop-klein); border-radius: 16px 16px 16px 28px; }
+.fui-FluentProvider .fui-DialogSurface { border-radius: 24px 24px 24px 56px; }
+.fui-FluentProvider .fui-DialogSurface__backdrop { background: color-mix(in srgb, var(--vv-diep) 62%, transparent); }
+.datumtegel--nu, .pad > li.nu .pad__punt { background: var(--vv-verloop-klein); }
+.kalender__sessie { background: var(--vv-diep); }
+
+/* Bewijsblad: de band op het verloop */
+.certblad { border-radius: var(--hoek-hero); }
+.certblad__band { background: var(--vv-verloop-staand); }
+.certblad__merk span { color: var(--ink-inverse); font-family: var(--font-kop); font-weight: 800; }
+.certblad__pil { display: none; }
+
+/* ------------------------------------------------------------------
+   Smal scherm en afdrukken
+   ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .fui-FluentProvider { --hoek-groot: 16px 16px 16px 32px; --hoek-hero: 20px 20px 20px 48px; }
+  .zijmenu { border-radius: 20px 20px 20px 44px; }
+  .paginakop h1 { font-size: 28px; }
+  .paginakop--hero { padding: var(--space-8) var(--space-6) var(--space-6); }
+  .paginakop--hero h1 { font-size: 32px; }
+  .paginakop--hero p { font-size: 16px; line-height: 24px; }
+  .paginakop--hero::before { right: -52%; top: -290px; }
+  .paginakop--hero::after { display: none; }
+  .kaart { border-radius: var(--hoek-groot); }
+  .omslag--groot .omslag__titel { font-size: 28px; }
+  .onderbalk { background: var(--vv-verloop-klein); }
+  .onderbalk a.actief { background: var(--glas-lijn); color: var(--ink-inverse); }
+}
+
+@media print {
+  .paginakop--hero::before, .paginakop--hero::after { display: none; }
+}

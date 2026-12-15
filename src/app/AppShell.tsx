@@ -5,6 +5,7 @@ import { Avatar, Leeg, Pagina } from '../components/ui';
 import { DEMO_ROLLEN, useApp, type DemoRol } from '../state/store';
 import { fmtDatum, VANDAAG } from '../lib/datum';
 import { functieNaam, voorkeurenVan } from '../state/selectors';
+import { LOKAAL_BEELDMERK } from '../theme/huisstijlLokaal';
 import { Meldingen } from './Meldingen';
 import { magOpenen, menuVoor } from './navigatie';
 import { Zoekpalet } from './Zoekpalet';
@@ -22,6 +23,8 @@ export function AppShell() {
   const [dicht, setDicht] = useState<Record<string, boolean>>({});
   const [eisen, setEisen] = useState(true);
   const [zoeken, setZoeken] = useState(false);
+  // Het beeldmerk staat alleen lokaal; ontbreekt het bestand, dan blijft het woordmerk tekst.
+  const [beeldmerk, setBeeldmerk] = useState(LOKAAL_BEELDMERK);
   const menu = menuVoor(rol);
   const start = DEMO_ROLLEN.find((r) => r.id === rol)!.start;
   const opProfiel = pathname === '/profiel' || pathname.startsWith('/profiel/');
@@ -72,7 +75,8 @@ export function AppShell() {
       <aside className="zijmenu">
         <div className="zijmenu__binnen">
           <Link to={start} className="woordmerk">
-            Visser &amp; Visser <span>University</span>
+            {beeldmerk && <img className="woordmerk__beeld" src={beeldmerk} alt="" onError={() => setBeeldmerk(null)} />}
+            <span className="woordmerk__tekst">Visser &amp; Visser <span>University</span></span>
           </Link>
           <nav aria-label="Hoofdmenu">
             {menu.map((groep) => {

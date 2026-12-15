@@ -19,3 +19,6 @@ desktop.ini
 .claude/settings.local.json
 .env
 .env.*
+
+# Huisstijlmateriaal met licentie (kopfont, beeldmerk): alleen lokaal, niet in de openbare repo
+huisstijl-lokaal/

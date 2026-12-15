@@ -110,16 +110,19 @@ src/
 
 ## Huisstijl
 
-De mock-up gebruikt het V&V-design system: kleuren, spacing en lettertype komen uit `design/vv/tokens.css`. Zie `design/vv/README.md` voor de regels.
+De mock-up gebruikt het V&V-design system (`design/vv/tokens.css`) met daar bovenop de huisstijl 2026 (`src/theme/vv-2026.css`). Zie `design/vv/README.md` voor de regels.
 
-- **Opbouw:** een zwevend donkerblauw menu dat je in- en uitklapt, een zwevende kopbalk met zoeken (Ctrl+K), meldingen en het demomenu, en een lichte werkruimte met witte ronde kaarten. Op een smal scherm staat onderaan een zwevende balk met de belangrijkste bestemmingen.
+- **Huisstijl 2026:** het verloop (donkerblauw naar pruim, met een turquoise gloed rechtsboven en een rode gloed linksonder) op het menu, de contrastblokken, de omslagen van trainingen en het bewijsblad; dunne lijnvormen in het contrastblok; de grote ronde hoek linksonder op grote vlakken; een schreefletter voor koppen. De stijl komt uit de laag die voor Opmaat is gemaakt op basis van de templates van 2026.
+- **Kopfont en beeldmerk staan niet in de repo:** het kopfont (VV Serif, Blacker Pro Display) is een licentiefont en het beeldmerk is huisstijlmateriaal. Ze staan lokaal in `huisstijl-lokaal/` (in `.gitignore`) en laden alleen in de ontwikkelserver. In de openbare build valt de kop terug op Georgia en is het woordmerk tekst. Zet `vv-serif.woff2` en `logo-vv.png` in die map om lokaal de volledige stijl te zien.
+
+- **Opbouw:** een zwevend menu op het verloop dat je in- en uitklapt, een zwevende kopbalk met zoeken (Ctrl+K), meldingen en het demomenu, en een lichte werkruimte met witte kaarten. Op een smal scherm komt er een onderbalk.
 - **Galerij:** de catalogus toont het aanbod als galerij met omslagen en horizontale carrousels (verplicht voor jou, past bij je doelen, leerlijnen), met een lijstweergave ernaast. Een omslag is een kleurvlak in merkkleur met een groot woord; er zijn geen foto's.
 - **Per onderdeel:** voortgang als ring, een leerlijn als pad, de agenda met datumtegels, het leerdossier als tijdlijn of tabel, het team als kaarten of tabel, en een zwevende actiebalk onderaan de formulieren.
 - **Vorm:** knoppen, tabs, statuslabels en voortgangsbalken zijn pill-vormig, als echo van de pilaren. Kaarten en velden zijn rond afgewerkt. Dat wijkt af van het design system, dat rechte hoeken voor blokken voorschrijft.
-- **Kleur:** alleen merkkleuren. Rood komt spaarzaam terug als rode pilaar op donkerblauw (de contrastblokken bovenaan de startschermen en het blad van een bewijs) en verder alleen als signaal. Geen schaduwen en geen verlopen.
+- **Kleur:** de merkkleuren, aangevuld met pruim en diepblauw uit het verloop. Rood zit in het verloop en de lijnvormen en is verder alleen een signaal. Knoppen blijven donkerblauw; in Opmaat is de hoofdknop rood, hier niet, omdat rood in deze applicatie "te laat" betekent.
 - **Beweging:** pagina's en kaarten komen rustig in beeld, menu en kaarten vouwen vloeiend open en dicht, voortgangsbalken en ringen groeien, kerncijfers tellen op en omslagen bewegen mee bij aanwijzen. Bij de systeeminstelling "minder beweging" staan animaties uit.
 - **Eisen-ID's:** via het menu Demo in de kopbalk verberg je de scherm- en eisen-ID's, bijvoorbeeld voor een presentatie. Daar staat ook het resetten van de demo.
-- **Logo:** het menu toont platte tekst. Het logo uit het design system komt zonder kleuren uit de export en kon daardoor niet exact worden geplaatst.
+- **Logo:** het menu toont het woordmerk als tekst, lokaal aangevuld met het beeldmerk.
 - **Oranje:** het design system kent geen oranje. "Binnenkort verlopen" gebruikt de waarschuwingskleur van Fluent UI. Elke status heeft ook een tekstlabel.
 - **Iconen:** het merk heeft geen iconenset; de mock-up gebruikt tekstlabels en eenvoudige lijnvormen.
 
