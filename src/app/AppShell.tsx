@@ -75,12 +75,12 @@ export function AppShell() {
 
   return (
     <div className={`shell${menuOpen ? '' : ' shell--menu-dicht'}${eisen ? '' : ' shell--zonder-eisen'}${rustig ? ' shell--rustig' : ''}`}>
-      <aside className="zijmenu">
+      <aside className={`zijmenu${logo?.opLicht ? ' zijmenu--logo-licht' : ''}`}>
         <div className="zijmenu__binnen">
           <Link to={start} className="woordmerk">
             {logo ? (
               <img
-                className={`woordmerk__logo${logo.opLicht ? ' woordmerk__logo--licht' : ''}`}
+                className="woordmerk__logo"
                 src={logo.src}
                 alt="Visser & Visser University"
                 onError={() => setLogoIndex((i) => i + 1)}

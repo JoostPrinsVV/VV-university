@@ -65,9 +65,18 @@ body { background: var(--vv-papier); }
 .woordmerk .woordmerk__tekst { display: block; font-weight: 700; color: inherit; }
 .woordmerk .woordmerk__tekst span { display: block; color: var(--ink-inverse); font-size: 26px; line-height: 30px; }
 .woordmerk__beeld { flex: none; width: 44px; height: 44px; object-fit: contain; }
-/* Het officiële logo: nooit vervormd of herkleurd. De kleurversie staat op een wit vlak. */
+/* Het officiële logo: nooit vervormd of herkleurd, altijd met een transparante achtergrond.
+   De witte versie staat op het verloop. De versie in kleur heeft donkerblauwe letters en is op het verloop
+   niet te lezen; die staat daarom boven het menu op de lichte werkruimte, en het verloop begint eronder. */
 .woordmerk__logo { display: block; width: 100%; max-width: 208px; height: auto; }
-.woordmerk__logo--licht { max-width: none; padding: var(--space-3) var(--space-4); background: #fff; border-radius: 16px 16px 16px 28px; }
+.zijmenu--logo-licht { --logo-breedte: 184px; --logo-hoogte: calc(var(--logo-breedte) * 106 / 250); background: var(--vv-papier); }
+.zijmenu--logo-licht .zijmenu__binnen { position: relative; isolation: isolate; padding-top: var(--space-4); }
+.zijmenu--logo-licht .zijmenu__binnen::before {
+  content: ""; position: absolute; z-index: -1; inset: calc(var(--space-4) + var(--logo-hoogte) + var(--space-4)) 0 0 0;
+  background: var(--vv-verloop-staand); border-radius: 24px 24px 24px 56px;
+}
+.zijmenu--logo-licht .woordmerk__logo { width: var(--logo-breedte); height: var(--logo-hoogte); max-width: none; }
+.zijmenu--logo-licht nav { margin-top: var(--space-4); }
 .zijmenu__kop { color: rgba(255, 255, 255, 0.72); }
 .zijmenu a.actief, .zijmenu a.actief:hover {
   background: var(--glas); color: var(--ink-inverse); padding-left: calc(var(--space-4) + 14px);
