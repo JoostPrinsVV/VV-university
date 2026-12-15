@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, Select, Textarea,
 } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Tabel } from '../../components/ui';
+import { Kaart, Label, Leeg, Pagina, Status, Tabel, Vinkgroep } from '../../components/ui';
 import type { Catalogusitem, Itemtype } from '../../data';
 import { fmtDatum, NU, VANDAAG } from '../../lib/datum';
 import { bewaarItem, nieuwId } from '../../state/acties';
@@ -162,7 +162,7 @@ export function B02Catalogusbeheer() {
                   <Field label="Doelgroep">
                     <Input value={bewerk.metadata.doelgroep} onChange={(_, d) => zetMeta({ doelgroep: d.value })} />
                   </Field>
-                  <Field label="Competenties" hint="Met deze tags wordt het item voorgesteld bij leerdoelen.">
+                  <Vinkgroep label="Competenties" hint="Met deze tags wordt het item voorgesteld bij leerdoelen.">
                     <div className="raster raster--3" style={{ gap: 0 }}>
                       {db.competenties.map((k) => (
                         <Checkbox
@@ -173,7 +173,7 @@ export function B02Catalogusbeheer() {
                         />
                       ))}
                     </div>
-                  </Field>
+                  </Vinkgroep>
                   <div className="rij">
                     <Checkbox label="PE-relevant" checked={bewerk.peRelevant} onChange={(_, d) => zet({ peRelevant: d.checked === true })} />
                     <Checkbox label="Verplicht" checked={bewerk.verplicht} onChange={(_, d) => zet({ verplicht: d.checked === true })} />

@@ -589,13 +589,33 @@ export function geefFactuurVrij(db: Db, factuurId: Id, actorId: Id, overrideRede
   return true;
 }
 
-export function valideerDocument(db: Db, documentId: Id, door: Id) {
+/**
+ * HR valideert de uitgelezen voortgangsrapportage (SM-07). De regels komen in het curriculum:
+ * een bestaand vak wordt bijgewerkt, een nieuw vak komt erbij. Geeft terug hoeveel vakken zijn bijgewerkt en toegevoegd.
+ */
+export function valideerDocument(
+  db: Db, documentId: Id, regels: { vak: string; status: string; poging: number; resultaat: string | null }[], door: Id,
+): { bijgewerkt: number; toegevoegd: number } {
+  const uitkomst = { bijgewerkt: 0, toegevoegd: 0 };
   const doc = db.studiedocumenten.find((d) => d.id === documentId);
-  if (!doc) return;
+  if (!doc) return uitkomst;
   doc.gevalideerdDoor = door;
   const studie = db.studies.find((x) => x.id === doc.studieId);
   if (studie) studie.laatsteUpdate = doc.datum;
-  log(db, door, 'Voortgangsimport gevalideerd', 'Studiedocument', documentId, null, 'gevalideerd');
+  for (const regel of regels) {
+    const status = regel.status as Studievak['status'];
+    const vak = db.studievakken.find((v) => v.studieId === doc.studieId && v.naam.toLowerCase() === regel.vak.toLowerCase());
+    if (vak) {
+      Object.assign(vak, { status, poging: regel.poging, resultaat: regel.resultaat, gewijzigdOp: NU, gewijzigdDoor: door });
+      uitkomst.bijgewerkt++;
+    } else {
+      db.studievakken.push({ ...stempel(nieuwId('sv'), door), studieId: doc.studieId, naam: regel.vak, studiepunten: 5, periode: '2026-2027', status, poging: regel.poging, resultaat: regel.resultaat });
+      uitkomst.toegevoegd++;
+    }
+  }
+  log(db, door, 'Voortgangsimport gevalideerd', 'Studiedocument', documentId, null, `${uitkomst.bijgewerkt} bijgewerkt, ${uitkomst.toegevoegd} toegevoegd`);
+  if (studie) notificeer(db, studie.persoonId, 'studie', 'De voortgangsrapportage van je instelling is verwerkt. Bekijk je curriculum.', '/studies');
+  return uitkomst;
 }
 
 // ---------- Leerdossier ----------

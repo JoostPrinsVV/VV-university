@@ -242,6 +242,21 @@ export function Datumtegel({ iso, vandaag }: { iso: string; vandaag?: boolean })
   );
 }
 
+/**
+ * Een groep vinkjes onder één kop. Gebruik hiervoor geen Field: die geeft al zijn vinkjes hetzelfde id,
+ * waardoor een klik op een naam het eerste vinkje raakt en een schermlezer elk vinkje dezelfde naam geeft.
+ */
+export function Vinkgroep({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="vinkgroep">
+      <span id={id} className="vinkgroep__label">{label}</span>
+      {children}
+      {hint && <span className="klein gedempt">{hint}</span>}
+    </div>
+  );
+}
+
 export function Leeg({ children }: { children: ReactNode }) {
   return <p className="gedempt">{children}</p>;
 }

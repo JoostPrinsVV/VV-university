@@ -524,3 +524,7 @@ button.looppad__stap:hover strong, button.looppad__stap[aria-pressed="true"] str
 .stappen__stap--info::before { background: var(--vv-petrolblauw); }
 .stappen__stap--te-laat::before { background: var(--vv-rood); }
 .stappen__meer { padding-top: var(--space-2); }
+
+/* Groep vinkjes onder één kop */
+.vinkgroep { display: grid; gap: var(--space-1); }
+.vinkgroep__label { font-size: 14px; line-height: 20px; }

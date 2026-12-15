@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Select } from '@fluentui/react-components';
-import { Avatar } from '../components/ui';
+import { Avatar, Leeg, Pagina } from '../components/ui';
 import { DEMO_ROLLEN, useApp, type DemoRol } from '../state/store';
 import { fmtDatum, VANDAAG } from '../lib/datum';
 import { functieNaam, voorkeurenVan } from '../state/selectors';
 import { Meldingen } from './Meldingen';
-import { menuVoor } from './navigatie';
+import { magOpenen, menuVoor } from './navigatie';
 import { Zoekpalet } from './Zoekpalet';
 
 const smalScherm = () => window.matchMedia('(max-width: 900px)').matches;
@@ -167,7 +167,16 @@ export function AppShell() {
         </header>
         <main className="inhoud">
           <div key={pathname} className="pagina-in">
-            <Outlet />
+            {magOpenen(rol, pathname) ? (
+              <Outlet />
+            ) : (
+              <Pagina id="Geen toegang" titel="Dit scherm hoort niet bij je rol" eisen="RR-01, RR-03">
+                <Leeg>
+                  Rechten volgen uit je rollen. Dit scherm is er voor een andere rol dan {DEMO_ROLLEN.find((r) => r.id === rol)!.label.toLowerCase()}.{' '}
+                  <Link to={DEMO_ROLLEN.find((r) => r.id === rol)!.start}>Ga naar je startscherm</Link>.
+                </Leeg>
+              </Pagina>
+            )}
           </div>
         </main>
       </div>

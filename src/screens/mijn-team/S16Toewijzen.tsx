@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Checkbox, Field, Input, Radio, RadioGroup, Select, Textarea } from '@fluentui/react-components';
-import { Kaart, Leeg, Pagina, Zweefbalk } from '../../components/ui';
+import { Kaart, Leeg, Pagina, Vinkgroep, Zweefbalk } from '../../components/ui';
 import type { Persoon, Toewijzing } from '../../data';
 import { fmtDatum, plusDagen, VANDAAG } from '../../lib/datum';
 import { wijsToe } from '../../state/acties';
@@ -87,7 +87,7 @@ export function S16Toewijzen() {
           )}
 
           {keuze === 'personen' ? (
-            <Field label={alsTeamrol ? (rol === 'mentor' ? 'Je mentees' : 'Je teamleden') : 'Personen'}>
+            <Vinkgroep label={alsTeamrol ? (rol === 'mentor' ? 'Je mentees' : 'Je teamleden') : 'Personen'}>
               <div className="raster raster--2" style={{ gap: 0 }}>
                 {scope.map((p) => (
                   <Checkbox
@@ -98,7 +98,7 @@ export function S16Toewijzen() {
                   />
                 ))}
               </div>
-            </Field>
+            </Vinkgroep>
           ) : (
             <Field label={keuze === 'groep' ? 'Groep' : keuze === 'discipline' ? 'Discipline' : 'Vestiging'}>
               <Select value={waarde} onChange={(_, d) => setWaarde(d.value)}>

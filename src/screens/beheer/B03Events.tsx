@@ -8,7 +8,7 @@ import type { Sessie } from '../../data';
 import { dagenTot, fmtDatum, fmtMoment, NU } from '../../lib/datum';
 import { bewaarSessie, nieuwId, voegExternToe, zetAanwezigheid } from '../../state/acties';
 import { bezetting, inschrijfToon, itemVan, naamVan, sessieToon, voorkeurenVan, wachtlijst } from '../../state/selectors';
-import { beheerScope, zichtbaarInScope } from '../../state/scope';
+import { beheerScope, bewerkbaarInScope, zichtbaarInScope } from '../../state/scope';
 import { useApp } from '../../state/store';
 
 export function B03Events() {
@@ -24,7 +24,7 @@ export function B03Events() {
   const [externRol, setExternRol] = useState('deelnemer');
   const [externTot, setExternTot] = useState('2027-01-31');
 
-  const planbaar = db.catalogus.filter((c) => (c.type === 'training' || c.type === 'event') && zichtbaarInScope(scope, c.discipline));
+  const planbaar = db.catalogus.filter((c) => (c.type === 'training' || c.type === 'event') && bewerkbaarInScope(scope, c.discipline));
   const leeg = (itemId: string): Sessie => ({
     id: nieuwId('s'), aangemaaktOp: NU, gewijzigdOp: NU, gewijzigdDoor: ik.id, itemId, titel: itemVan(db, itemId)?.titel ?? '',
     start: '2027-01-26T09:00:00', eind: '2027-01-26T13:00:00', locatie: 'Dordrecht, Wantij 2.01', teamsLink: null, docentIds: [], capaciteit: 12,
@@ -32,9 +32,15 @@ export function B03Events() {
   });
   const [plan, setPlan] = useState<Sessie | null>(() => (planItem ? leeg(planItem) : null));
 
-  const sessies = [...db.sessies].sort((a, b) => a.start.localeCompare(b.start));
+  // Het secretariaat regelt de logistiek voor alle sessies; een vestiging of discipline ziet het eigen en het organisatiebrede aanbod.
+  const disciplineVan = (x: Sessie) => itemVan(db, x.itemId)?.discipline ?? '';
+  const zichtbaar = (x: Sessie) => secretariaat || zichtbaarInScope(scope, disciplineVan(x));
+  /** Beheren kan alleen binnen de eigen scope (LO-15, TW-01). */
+  const magBeheren = (x: Sessie) => !secretariaat && bewerkbaarInScope(scope, disciplineVan(x));
+  const sessies = db.sessies.filter(zichtbaar).sort((a, b) => a.start.localeCompare(b.start));
   const dezeWeek = sessies.filter((x) => dagenTot(x.start) >= 0 && dagenTot(x.start) <= 6 && x.status !== 'geannuleerd');
-  const gekozen = db.sessies.find((x) => x.id === gekozenId);
+  const gekozen = sessies.find((x) => x.id === gekozenId);
+  const beheerbaar = !!gekozen && magBeheren(gekozen);
   const deelnemers = db.inschrijvingen.filter((i) => i.sessieId === gekozenId);
   const evaluaties = db.evaluaties.filter((e) => e.sessieId === gekozenId);
   const gem = (veld: 'inhoud' | 'docent' | 'toepasbaarheid') =>
@@ -59,7 +65,7 @@ export function B03Events() {
       titel={secretariaat ? 'Wat moet er deze week klaarstaan?' : 'Welke sessies organiseer je?'}
       intro="Planning, deelnemers, wachtlijst, logistiek, aanwezigheid en evaluatie per sessie. Een event bestaat uit sessies; alles werkt per sessie."
       eisen="LO-08, LO-09, LO-10, LO-11, LO-12, LO-13, LO-14, LO-15"
-      acties={!secretariaat && <Button appearance="primary" onClick={() => setPlan(leeg(planbaar[0]?.id ?? ''))}>Plan een sessie</Button>}
+      acties={!secretariaat && planbaar.length > 0 && <Button appearance="primary" onClick={() => setPlan(leeg(planbaar[0].id))}>Plan een sessie</Button>}
     >
       <Kaart titel="Deze week: logistiek voor het secretariaat" variant="subtiel">
         {dezeWeek.length === 0 && <Leeg>Deze week zijn er geen sessies.</Leeg>}
@@ -107,7 +113,10 @@ export function B03Events() {
             <dt>Logistiek</dt><dd>{gekozen.logistiek.ruimte} · {gekozen.logistiek.lunch ? 'met lunch' : 'zonder lunch'} · {gekozen.logistiek.middelen}</dd>
           </dl>
 
-          {!secretariaat && (
+          {!beheerbaar && !secretariaat && (
+            <span className="klein gedempt">Deze sessie hoort bij het organisatiebrede aanbod. Je ziet de deelnemers en de evaluatie; beheren kan alleen binnen {scope.label}.</span>
+          )}
+          {beheerbaar && (
             <div className="rij">
               {(gekozen.status === 'gepland' || gekozen.status === 'concept') && (
                 <Button appearance="primary" onClick={() => zetStatus(gekozen, 'inschrijving open', 'De inschrijving is open. Uitnodigingen gaan via Outlook (simulatie).')}>Open de inschrijving</Button>
@@ -139,6 +148,7 @@ export function B03Events() {
                       {i.status !== 'afgemeld' && i.status !== 'wachtlijst' && (
                         <Checkbox
                           aria-label={`${p?.naam} aanwezig`}
+                          disabled={!beheerbaar}
                           checked={i.aanwezig === true}
                           onChange={(_, d) => muteer((x) => zetAanwezigheid(x, i.id, d.checked === true, ik.id))}
                         />

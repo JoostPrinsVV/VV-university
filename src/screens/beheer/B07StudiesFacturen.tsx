@@ -212,7 +212,18 @@ export function B07StudiesFacturen() {
                 ))}
               </Tabel>
               <div className="rij">
-                <Button appearance="primary" onClick={() => { muteer((d) => valideerDocument(d, pdfImport.documentId, ik.id)); meld('De voortgang is gevalideerd en overgenomen in de studie.'); }}>Valideer en neem over</Button>
+                <Button
+                  appearance="primary"
+                  onClick={() => {
+                    const bestaand = pdfImport.regels.filter((r) => db.studievakken.some((v) => v.studieId === pdfImport.studieId && v.naam.toLowerCase() === r.vak.toLowerCase())).length;
+                    muteer((d) => {
+                      valideerDocument(d, pdfImport.documentId, pdfImport.regels, ik.id);
+                    });
+                    meld(`De voortgang is overgenomen in het curriculum: ${bestaand} ${bestaand === 1 ? 'vak' : 'vakken'} bijgewerkt, ${pdfImport.regels.length - bestaand} toegevoegd. De medewerker krijgt een melding.`);
+                  }}
+                >
+                  Valideer en neem over
+                </Button>
                 <Button appearance="outline" onClick={() => meld('In het platform opent hier de pdf naast de uitgelezen regels.', 'info')}>Bekijk de pdf</Button>
               </div>
             </>

@@ -74,5 +74,20 @@ export const MENU: Menugroep[] = [
   },
 ];
 
+/** Schermen zonder eigen menu-item die toch bij een rol horen. */
+const ZONDER_MENU: { pad: string; rollen: DemoRol[] }[] = [{ pad: '/check-in', rollen: INTERN }];
+
+/**
+ * Of een rol een pad mag openen. Het menu-item met het langste passende pad beslist, zodat
+ * een onderliggend scherm de rechten van zijn menu-item volgt. Het menu verbergen is niet genoeg:
+ * wie het adres kent, komt er anders alsnog.
+ */
+export function magOpenen(rol: DemoRol, pad: string): boolean {
+  const regel = [...MENU.flatMap((g) => g.items), ...ZONDER_MENU]
+    .filter((i) => pad === i.pad || pad.startsWith(`${i.pad}/`))
+    .sort((a, b) => b.pad.length - a.pad.length)[0];
+  return !regel || regel.rollen.includes(rol);
+}
+
 export const menuVoor = (rol: DemoRol): Menugroep[] =>
   MENU.map((groep) => ({ ...groep, items: groep.items.filter((i) => i.rollen.includes(rol)) })).filter((g) => g.items.length);

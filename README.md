@@ -37,6 +37,8 @@ De rolwisselaar in de kopbalk wisselt van rol én van persona. Het menu past zic
 | Externe docent | Ellen Smit | E01 Sessieportaal |
 | Nieuwe medewerker | Tom de Groot | E02 Pre-onboarding |
 
+Een scherm is per rol afgeschermd, ook als je het adres rechtstreeks intypt. De regel staat in `magOpenen` (`src/app/navigatie.ts`) en volgt de rollen van het menu-item. Binnen Events en sessies beheert een vestiging of discipline alleen de sessies van het eigen aanbod; het organisatiebrede aanbod is daar alleen-lezen.
+
 ## De drie demoflows
 
 1. **Sanne (Medewerker):** Mijn ontwikkeling → open het doel "Bevindingen helder presenteren aan de klant" → vul de SMART-omschrijving in, koppel "Communicatie en presenteren" en stuur ter akkoord → Ontdekken → open de training en schrijf je in voor de sessie van vandaag → Check in → scan de QR-code (simulatie) → vul de evaluatie in → de voortgang op het doel staat op 1 van 1 → Bekijk je deelnamebewijs.
@@ -228,6 +230,7 @@ De cyclus bestaat uit vaste stappen met een termijn. Elke verplichte stap is een
 - **Losse eisen:** berekening van terugbetaling bij uitdienst (SM-03, de voorwaarden staan nog niet vast), het echte ondertekenen van de studieovereenkomst (SM-02) en de kostenimpact van een afmelding (LO-14).
 - **Rapportages:** de cijfers in B01 en B08, ook het effectrapport, zijn dummycijfers en worden niet uit de data berekend. Alleen de tabel met verplichte stappen in de cyclus (B08, Compliance) is geteld uit de demodata.
 - **Cyclus:** uitzonderingen per groep op de cyclusregels (PC-01), een eigen vragenlijst per zelfreflectie of feedbackronde, een doel bijstellen na akkoord met een nieuw akkoord, waarneming als een leidinggevende afwezig is, en het volgen van een nieuwe leidinggevende uit AFAS.
+- **Deels gebouwd (getoetst op 15 december 2026, alle 60 eisen in de browser):** herinnering op de PE-deadline (PC-09) en na 24 uur voor de evaluatie (LO-12); taal, locatie, docent, kostenplaats, deelnemers en eigenaar bewerken in catalogusbeheer (LO-01); een studie koppelen aan een leerdoel (SM-04); signalen bij de start van een studiejaar en bij achterstand (SM-09); een nieuwe factuur of declaratie registreren (SM-11); budget per discipline met een melding bij overschrijding (SM-14); automatisch deactiveren van een extern account na de einddatum (RR-05).
 - **Niet-functioneel:** Engels (NF-04) is een placeholder; toegankelijkheid (NF-05) is niet getoetst; er zijn geen geautomatiseerde tests.
 
 ## Aanvullingen op het datamodel

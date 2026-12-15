@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Checkbox, Field, Input, Radio, RadioGroup, Select, Switch } from '@fluentui/react-components';
-import { Kaart, Label, Leeg, Pagina, Status, Tabel, Zweefbalk } from '../../components/ui';
+import { Kaart, Label, Leeg, Pagina, Status, Tabel, Vinkgroep, Zweefbalk } from '../../components/ui';
 import type { Criterium, CriteriumVeld, Db, Regeltrigger, Toewijzingsregel } from '../../data';
 import { NU } from '../../lib/datum';
 import { bewaarRegel, nieuwId, zetRegelActief } from '../../state/acties';
@@ -179,7 +179,7 @@ export function B04Toewijzingsregels() {
                   </RadioGroup>
                 )}
               </div>
-              <Field label="Behalve deze groepen">
+              <Vinkgroep label="Behalve deze groepen">
                 <div className="rij">
                   {db.groepen.map((g) => (
                     <Checkbox
@@ -190,7 +190,7 @@ export function B04Toewijzingsregels() {
                     />
                   ))}
                 </div>
-              </Field>
+              </Vinkgroep>
             </div>
 
             <div className="kaart kaart--subtiel">
@@ -228,7 +228,7 @@ export function B04Toewijzingsregels() {
           <Kaart titel="Voorbeeld: wie valt onder deze regel?" variant="inverse">
             <div className="kpi">{voorbeeld.length} {voorbeeld.length === 1 ? 'persoon' : 'personen'}</div>
             <span className="klein">
-              Waarvan {nuInDienst.length} nu in dienst. Berekend op de huidige gegevens uit AFAS; bij een functie-, team- of vestigingswijziging wordt de regel opnieuw geëvalueerd.
+              Waarvan {nuInDienst.length} nu in dienst. Berekend op de huidige gegevens uit AFAS. In het platform wordt de regel opnieuw toegepast bij een functie-, team- of vestigingswijziging; in de mock-up gebeurt dat alleen bij activeren en met "Voer nu uit".
             </span>
             {voorbeeld.length === 0 && <span>Niemand voldoet aan deze kenmerken.</span>}
             <ul className="lijst klein">

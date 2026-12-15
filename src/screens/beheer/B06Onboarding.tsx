@@ -1,5 +1,5 @@
 import { Button, Checkbox, Field, Input } from '@fluentui/react-components';
-import { Kaart, Label, Pagina, Status, Tabel, Voortgang } from '../../components/ui';
+import { Kaart, Label, Pagina, Status, Tabel, Vinkgroep, Voortgang } from '../../components/ui';
 import { fmtDatum, fmtTermijn, NU, VANDAAG } from '../../lib/datum';
 import { nieuwId, zetCyclusKlaar } from '../../state/acties';
 import { verwerkGebeurtenis } from '../../state/automatisering';
@@ -71,7 +71,7 @@ export function B06Onboarding() {
                   onChange={(_, x) => muteer((d) => { const r = d.toewijzingsregels.find((y) => y.id === regel.id); if (r) r.termijnDagen = Number(x.value) || null; })}
                 />
               </Field>
-              <Field label="Uitgesloten groepen (eigen onboarding)">
+              <Vinkgroep label="Uitgesloten groepen (eigen onboarding)">
                 <div className="stapel stapel--krap">
                   {db.groepen.filter((g) => g.type === 'handmatig').map((g) => (
                     <Checkbox
@@ -85,7 +85,7 @@ export function B06Onboarding() {
                     />
                   ))}
                 </div>
-              </Field>
+              </Vinkgroep>
             </Kaart>
           );
         })}
