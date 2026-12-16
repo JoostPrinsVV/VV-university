@@ -22,3 +22,7 @@ desktop.ini
 
 # Huisstijlmateriaal met licentie (kopfont, beeldmerk): alleen lokaal, niet in de openbare repo
 huisstijl-lokaal/
+
+# Commercial: vastgelegde schermen en de video bevatten het logo en het kopfont
+video/schermen/
+video/uit/

@@ -43,6 +43,8 @@ Een scherm is per rol afgeschermd, ook als je het adres rechtstreeks intypt. De 
 
 Voor de demovideo staat er een draaiboek met de klikroute en de gesproken tekst per scène: [DRAAIBOEK.md](DRAAIBOEK.md). Zet voor een opname de eisen-ID's uit via Demo → "Verberg de eisen-ID's"; dat verbergt ze in de kop en in de lopende tekst en blijft bewaard in de browser.
 
+Er is ook een commercial van ongeveer 50 seconden, opgebouwd uit echte schermen met animaties. De bron en de uitleg staan in [video/](video/README.md); de video zelf staat lokaal in `video/uit/` en niet in de repo, omdat het logo en het kopfont erin zitten.
+
 Drie kortere flows voor een live demo:
 
 1. **Sanne (Medewerker):** Mijn ontwikkeling → open het doel "Bevindingen helder presenteren aan de klant" → vul de SMART-omschrijving in, koppel "Communicatie en presenteren" en stuur ter akkoord → Ontdekken → open de training en schrijf je in voor de sessie van vandaag → Check in → scan de QR-code (simulatie) → vul de evaluatie in → de voortgang op het doel staat op 1 van 1 → Bekijk je deelnamebewijs.

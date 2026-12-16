@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="utf-8"><title>Encoder</title></head>
+<body>
+<script src="node_modules/mp4-muxer/build/mp4-muxer.js"></script>
+<script src="geluid.js"></script>
+<script>
+// Codeert losse beelden naar H.264 en verpakt ze als mp4, met of zonder geluid.
+// Wordt aangestuurd door render.mjs.
+let encoder, fps, breedte, hoogte, uitvoer, fout = null;
+const beelden = []; // gecodeerde beelden, zodat we twee keer kunnen verpakken (met en zonder geluid)
+
+window.begin = async (b, h, f) => {
+  fps = f; breedte = b; hoogte = h;
+  encoder = new VideoEncoder({
+    output: (chunk, meta) => {
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      beelden.push({ data, type: chunk.type, timestamp: chunk.timestamp, duration: chunk.duration, meta });
+    },
+    error: (e) => { fout = e; },
+  });
+  encoder.configure({ codec: f > 30 ? 'avc1.64002A' : 'avc1.640028', width: b, height: h, bitrate: 16_000_000, framerate: f, latencyMode: 'quality', avc: { format: 'avc' } });
+};
+
+window.beeld = async (b64, i) => {
+  if (fout) throw fout;
+  // Via een data-URL decodeert de browser de base64 zelf; dat is veel sneller dan teken voor teken.
+  const blob = await (await fetch('data:image/png;base64,' + b64)).blob();
+  const bitmap = await createImageBitmap(blob);
+  const frame = new VideoFrame(bitmap, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+  encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+  frame.close(); bitmap.close();
+  while (encoder.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 4));
+};
+
+window.sluitBeeld = async () => { await encoder.flush(); if (fout) throw fout; return beelden.length; };
+
+/** Verpakt de beelden als mp4. Met `duur` komt er een gegenereerde soundtrack bij. */
+window.verpak = async (duur) => {
+  const metGeluid = duur > 0;
+  const muxer = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.ArrayBufferTarget(),
+    video: { codec: 'avc', width: breedte, height: hoogte, frameRate: fps },
+    ...(metGeluid ? { audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 48000 } } : {}),
+    fastStart: 'in-memory',
+  });
+  for (const b of beelden) muxer.addVideoChunkRaw(b.data, b.type, b.timestamp, b.duration, b.meta);
+  if (metGeluid) {
+    const buffer = await window.maakGeluid(duur);
+    let geluidFout = null;
+    const audio = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (e) => { geluidFout = e; } });
+    audio.configure({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192_000 });
+    const L = buffer.getChannelData(0), R = buffer.getChannelData(1), STUK = 4800;
+    for (let van = 0; van < L.length; van += STUK) {
+      const n = Math.min(STUK, L.length - van);
+      const data = new Float32Array(n * 2);
+      data.set(L.subarray(van, van + n), 0); data.set(R.subarray(van, van + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((van / 48000) * 1e6), data });
+      audio.encode(ad); ad.close();
+    }
+    await audio.flush();
+    if (geluidFout) throw geluidFout;
+  }
+  muxer.finalize();
+  uitvoer = new Uint8Array(muxer.target.buffer);
+  return uitvoer.length;
+};
+
+window.deel = (van, lengte) => {
+  const stuk = uitvoer.subarray(van, Math.min(uitvoer.length, van + lengte));
+  let s = '';
+  for (let i = 0; i < stuk.length; i += 0x8000) s += String.fromCharCode.apply(null, stuk.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "vv-university-video",
+  "private": true,
+  "type": "module",
+  "description": "Rendert de commercial van V&V University naar mp4. Staat los van de app.",
+  "scripts": {
+    "schermen": "node maak-schermen.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "mp4-muxer": "^5.2.2",
+    "playwright-core": "^1.66.0"
+  }
+}
