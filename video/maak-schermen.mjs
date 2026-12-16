@@ -97,6 +97,10 @@ await leg(p, 'ontdekken', '#/ontdekken', [
 ]);
 await leg(p, 'bewijs', '#/leerdossier/certificaat/lr-6', [['blad', '.certblad', 1]]);
 await leg(p, 'leerdossier', '#/leerdossier', []);
+await leg(p, 'studies', '#/studies', [
+  ['melding', 'main .melding--te-laat', 1],
+  ['curriculum', 'main .tabel-scroll', 1],
+]);
 await leg(p, 'feedback', '#/ontwikkeling/feedback', []);
 
 // Mark, leidinggevende
@@ -113,6 +117,11 @@ await leg(p, 'beheer', '#/beheer', [
   ['kaart', 'main .raster--2 > section.kaart', 2],
 ]);
 await leg(p, 'rapportages', '#/beheer/rapportages', []);
+await leg(p, 'facturen', '#/beheer/studies', [
+  ['kpi', 'main .kpi-kaart', 4],
+  ['kaart', 'main .stapel--ruim > section.kaart', 1],
+]);
+await leg(p, 'regels', '#/beheer/toewijzingsregels', [['kaart', 'main .stapel--ruim > section.kaart', 1]]);
 await ctx.close();
 
 // ---------- Telefoon: 390 x 844 ----------

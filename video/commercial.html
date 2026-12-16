@@ -66,6 +66,20 @@ body { font-family: var(--tekst); color: #fff; }
 .ring { position: absolute; left: 960px; top: 540px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; border: 3px solid var(--turquoise); opacity: 0; }
 .flits { background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.95), rgba(0,180,156,.5) 30%, rgba(0,0,0,0) 62%); opacity: 0; }
 
+/* De drie modules */
+.boven { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+.modules { position: absolute; left: 120px; right: 120px; top: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; perspective: 1800px; }
+.module { padding: 34px 40px 42px; min-height: 400px; border-radius: 24px 24px 24px 72px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.24); will-change: transform; }
+.module__nr { font-family: var(--kop); font-weight: 640; font-size: 76px; line-height: 1; color: var(--turquoise); }
+.module__naam { font-family: var(--kop); font-weight: 640; font-size: 54px; line-height: 1.05; margin: 14px 0 18px; }
+.module__tekst { font-size: 27px; line-height: 1.38; color: rgba(255,255,255,.8); }
+.modules__voet { position: absolute; left: 0; right: 0; top: 890px; text-align: center; }
+.modules__voet .pil { text-transform: none; letter-spacing: 0; font-size: 26px; padding: 14px 30px; }
+.taakrij { position: absolute; display: block; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.45); background: #fff; padding: 10px 22px; will-change: transform; }
+.taakrij img { display: block; }
+.seintje { position: absolute; display: inline-flex; align-items: center; gap: 14px; padding: 16px 28px; border-radius: 999px; background: var(--turquoise); color: #062a3a; font-size: 30px; font-weight: 700; box-shadow: 0 20px 60px rgba(0,180,156,.45); white-space: nowrap; }
+.seintje::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #062a3a; }
+
 /* Stappen van de cyclus */
 .stappen { position: relative; display: flex; justify-content: space-between; width: 700px; margin: 26px 0 0 50px; }
 .stappen__lijn { position: absolute; left: 14px; right: 14px; top: 13px; height: 3px; background: rgba(255,255,255,.2); border-radius: 3px; }
@@ -137,8 +151,19 @@ body { font-family: var(--tekst); color: #fff; }
     <div class="midden"><h2 class="kop kop--xl" id="s2b">Straks op<br><em>één plek.</em></h2></div>
   </section>
 
+  <!-- 2b. De drie modules -->
+  <section class="scene" id="m0" data-van="8.05" data-tot="12.3">
+    <div class="boven"><h2 class="kop kop--m" id="m0kop">Drie modules. <em>Eén platform.</em></h2></div>
+    <div class="modules">
+      <div class="module"><div class="module__nr">1</div><div class="module__naam">Performance&shy;cyclus</div><div class="module__tekst">Doelen, feedback en gesprekken. De beoordeling zelf blijft in AFAS.</div></div>
+      <div class="module"><div class="module__nr">2</div><div class="module__naam">Leren en ontwikkelen</div><div class="module__tekst">Het hele aanbod, inschrijven, registratie en bewijs.</div></div>
+      <div class="module"><div class="module__nr">3</div><div class="module__naam">Studie- en opleidings&shy;monitor</div><div class="module__tekst">Voortgang per vak en controle op facturen.</div></div>
+    </div>
+    <div class="modules__voet"><span class="pil" id="m0voet">Toewijzen en rechten gelden voor alle drie</span></div>
+  </section>
+
   <!-- 3. Het product -->
-  <section class="scene" id="s3" data-van="8.05" data-tot="14.1">
+  <section class="scene" id="s3" data-plus="4" data-van="8.05" data-tot="14.1">
     <div class="links" id="s3tekst">
       <div><span class="pil" id="s3pil">V&amp;V University</span></div>
       <h2 class="kop kop--m" id="s3kop">Alles wat<br>je leert.</h2>
@@ -150,9 +175,9 @@ body { font-family: var(--tekst); color: #fff; }
   </section>
 
   <!-- 4. De cyclus -->
-  <section class="scene" id="s4" data-van="13.8" data-tot="19.6">
+  <section class="scene" id="s4" data-plus="4" data-van="13.8" data-tot="19.6">
     <div class="links">
-      <div><span class="pil" id="s4pil">Mijn ontwikkeling</span></div>
+      <div><span class="pil" id="s4pil">1 · Performancecyclus</span></div>
       <h2 class="kop kop--m" id="s4kop">Je cyclus,<br><em>stap voor stap.</em></h2>
       <div class="stappen" id="stappen"><div class="stappen__lijn"><div class="stappen__vul" id="stapvul"></div></div></div>
       <p class="sub" id="s4sub" style="margin-top:60px">Elke stap op tijd in je takenlijst. Jij houdt de regie.</p>
@@ -161,10 +186,10 @@ body { font-family: var(--tekst); color: #fff; }
   </section>
 
   <!-- 5. Functie en loopbaan -->
-  <section class="scene" id="s5" data-van="19.3" data-tot="24.8">
+  <section class="scene" id="s5" data-plus="4" data-van="19.3" data-tot="24.8">
     <div class="ruimte"><div class="cam" id="s5cam"><div class="tilt" id="s5tilt"><div class="gloedrand"></div><div class="venster" data-scherm="loopbaan"></div></div></div></div>
     <div class="rechts" style="justify-content:flex-start;padding-top:150px">
-      <div><span class="pil" id="s5pil">Functie en loopbaan</span></div>
+      <div><span class="pil" id="s5pil">1 · Performancecyclus</span></div>
       <h2 class="kop kop--m" id="s5kop">Zie je<br><em>volgende stap.</em></h2>
       <p class="sub" id="s5sub">Leg een functie naast de jouwe en kies je richting.</p>
     </div>
@@ -172,35 +197,56 @@ body { font-family: var(--tekst); color: #fff; }
   </section>
 
   <!-- 6. Aanbod -->
-  <section class="scene" id="s6" data-van="24.5" data-tot="30">
+  <section class="scene" id="s6" data-plus="4" data-van="24.5" data-tot="30">
     <div class="ruimte" style="perspective:1800px"><div class="vlak" id="s6vlak"></div></div>
     <div class="laag schaduw" id="s6schaduw"></div>
-    <div class="midden"><h2 class="kop kop--l" id="s6kop">Aanbod dat<br><em>bij je past.</em></h2></div>
+    <div class="midden"><div><div style="margin-bottom:34px"><span class="pil" id="s6pil">2 · Leren en ontwikkelen</span></div><h2 class="kop kop--l" id="s6kop">Aanbod dat<br><em>bij je past.</em></h2></div></div>
     <div class="ruimte" id="s6uit"></div>
   </section>
 
   <!-- 7. Bewijs -->
-  <section class="scene" id="s7" data-van="29.7" data-tot="34.1">
+  <section class="scene" id="s7" data-plus="4" data-van="29.7" data-tot="34.1">
     <div class="links">
-      <div><span class="pil" id="s7pil">Mijn leerdossier</span></div>
+      <div><span class="pil" id="s7pil">2 · Leren en ontwikkelen</span></div>
       <h2 class="kop kop--m" id="s7kop">Bewijs van<br><em>wat je kunt.</em></h2>
       <p class="sub" id="s7sub">Diploma's, certificaten en PE-uren op één plek.</p>
     </div>
     <div class="ruimte" id="s7ruimte"></div>
   </section>
 
+  <!-- 7b. Studie- en opleidingsmonitor -->
+  <section class="scene" id="m3" data-van="37.8" data-tot="43.45">
+    <div class="links">
+      <div><span class="pil" id="m3pil">3 · Studie- en opleidingsmonitor</span></div>
+      <h2 class="kop kop--m" id="m3kop">Je studie,<br><em>vak voor vak.</em></h2>
+      <p class="sub" id="m3sub">Is de voortgang niet actueel? Dan wacht de factuur.</p>
+    </div>
+    <div class="ruimte"><div class="tilt" id="m3vlak" style="inset:auto;left:900px;top:150px;width:1000px;height:780px"></div></div>
+  </section>
+
+  <!-- 7c. Toewijzing en automatisering -->
+  <section class="scene" id="m4" data-van="43.1" data-tot="48.0">
+    <div class="links">
+      <div><span class="pil" id="m4pil">Toewijzing en automatisering</span></div>
+      <h2 class="kop kop--m" id="m4kop">Toewijzen<br><em>gaat vanzelf.</em></h2>
+      <p class="sub" id="m4sub">Nieuwe collega of nieuwe functie? Het juiste aanbod staat klaar.</p>
+    </div>
+    <div class="ruimte"><div class="cam" id="m4cam"><div class="tilt" id="m4tilt"><div class="gloedrand"></div><div class="venster" data-scherm="regels"></div></div></div></div>
+    <div class="ruimte" id="m4los"></div>
+  </section>
+
   <!-- 8. Team en HR -->
-  <section class="scene" id="s8" data-van="33.8" data-tot="40.4">
+  <section class="scene" id="s8" data-plus="14" data-van="33.8" data-tot="40.4">
     <div id="s8team" class="laag">
       <div class="links">
-        <div><span class="pil" id="s8pil">Voor de leidinggevende</span></div>
+        <div><span class="pil" id="s8pil">Rollen en rechten · leidinggevende</span></div>
         <h2 class="kop kop--m" id="s8kop">Je team<br><em>in één blik.</em></h2>
       </div>
       <div class="ruimte"><div class="tilt" id="s8vlak" style="inset:auto;left:900px;top:110px;width:1140px;height:840px"></div></div>
     </div>
     <div id="s8hr" class="laag">
       <div class="links" style="width:820px">
-        <div><span class="pil" id="s8pil2">Voor HR</span></div>
+        <div><span class="pil" id="s8pil2">Rollen en rechten · HR</span></div>
         <h2 class="kop kop--m" id="s8kop2">Inrichten<br><em>en bewaken.</em></h2>
         <p class="sub" id="s8sub2">Zonder mee te lezen: de inhoud blijft van de medewerker.</p>
       </div>
@@ -212,7 +258,7 @@ body { font-family: var(--tekst); color: #fff; }
   </section>
 
   <!-- 9. Telefoon -->
-  <section class="scene" id="s9" data-van="40.1" data-tot="43.9">
+  <section class="scene" id="s9" data-plus="14" data-van="40.1" data-tot="43.9">
     <div class="links">
       <h2 class="kop kop--m" id="s9kop">Ook op<br><em>je telefoon.</em></h2>
     </div>
@@ -223,7 +269,7 @@ body { font-family: var(--tekst); color: #fff; }
   </section>
 
   <!-- 10. Slot -->
-  <section class="scene" id="s10" data-van="43.6" data-tot="51">
+  <section class="scene" id="s10" data-plus="14" data-van="43.6" data-tot="51">
     <div id="montage"></div>
     <div class="laag slot" id="slot">
       <svg class="lijnen" viewBox="0 0 1920 1080">
@@ -241,14 +287,17 @@ body { font-family: var(--tekst); color: #fff; }
 
 <div id="balk">
   <button id="speel">Pauze</button>
-  <input id="schuif" type="range" min="0" max="51" step="0.01" value="0">
+  <input id="schuif" type="range" min="0" max="65" step="0.01" value="0">
   <span id="tijd">0.0</span>
 </div>
 
 <script src="schermen/manifest.js"></script>
 <script>
 'use strict';
-const DUUR = 51;
+const DUUR = 65;
+// Scènes die na een ingevoegde scène komen, schuiven op met de waarde van data-plus op hun sectie.
+let T0 = 0;
+const plus = (id) => { T0 = +(document.querySelector(id).dataset.plus || 0); };
 const RENDER = new URLSearchParams(location.search).has('render');
 if (RENDER) document.body.classList.add('render');
 const $ = (s, r = document) => r.querySelector(s);
@@ -266,7 +315,7 @@ const tikkers = [];
 
 /** Eén animatie op de tijdlijn. Tijden in seconden. */
 function anim(el, kf, at, dur, ease = E.uit, fill = 'both') {
-  const a = el.animate(kf, { delay: at * 1000, duration: dur * 1000, easing: ease, fill });
+  const a = el.animate(kf, { delay: (at + T0) * 1000, duration: dur * 1000, easing: ease, fill });
   a.pause();
   return a;
 }
@@ -368,6 +417,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 3. Het product =================
 {
+  plus('#s3');
   op($('#s3pil'), 8.3, { y: 24 });
   kop($('#s3kop'), 8.45);
   op($('#s3sub'), 8.95, { y: 30 });
@@ -401,6 +451,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 4. De cyclus =================
 {
+  plus('#s4');
   op($('#s4pil'), 14.0, { y: 24 });
   kop($('#s4kop'), 14.1);
   const namen = ['Startgesprek', 'Doelen', 'Feedback', 'Voortgang', 'Evaluatie'];
@@ -429,6 +480,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 5. Functie en loopbaan =================
 {
+  plus('#s5');
   anim($('#s5cam'), [{ transform: 'translate(-420px, 10px) scale(.7)' }, { transform: 'translate(-380px, 0px) scale(.74)' }], 19.3, 5.4, E.lin);
   anim($('#s5tilt'), [
     { opacity: 0, transform: 'translateX(-900px) rotateY(48deg) rotateX(10deg)', offset: 0, easing: E.uit },
@@ -459,6 +511,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 6. Aanbod =================
 {
+  plus('#s6');
   const vlak = $('#s6vlak');
   const items = S.ontdekken.los.item.map((i) => i.bestand);
   anim(vlak, [{ transform: 'rotateX(34deg) rotateZ(-12deg) scale(1.02)' }, { transform: 'rotateX(26deg) rotateZ(-8deg) scale(1.12)' }], 24.5, 5.5, E.lin);
@@ -471,6 +524,8 @@ sceneWeg($('#s1'), 3.3, 0.42);
     anim(baan, [{ opacity: 0 }, { opacity: 1 }], 24.55 + rij * 0.08, 0.6, E.uit);
   });
   anim($('#s6schaduw'), [{ opacity: 0 }, { opacity: 1 }], 24.6, 0.7, E.uit);
+  op($('#s6pil'), 24.75, { y: 24 });
+  weg($('#s6pil'), 26.95, { y: -20, dur: 0.3 });
   kop($('#s6kop'), 24.85, { stap: 0.1 });
   kopWeg($('#s6kop'), 27.0);
   // Eén kaart komt naar voren: ingeschreven.
@@ -487,6 +542,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 7. Bewijs =================
 {
+  plus('#s7');
   op($('#s7pil'), 29.95, { y: 24 });
   kop($('#s7kop'), 30.05);
   op($('#s7sub'), 30.55, { y: 30 });
@@ -509,6 +565,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 8. Team en HR =================
 {
+  plus('#s8');
   op($('#s8pil'), 34.0, { y: 24 });
   kop($('#s8kop'), 34.1);
   const vlak = $('#s8vlak');
@@ -529,8 +586,8 @@ sceneWeg($('#s1'), 3.3, 0.42);
   op($('#s8sub2'), 37.7, { y: 30 });
   op($('#s8c1'), 37.35, { x: 120, y: 0 });
   op($('#s8c2'), 37.55, { x: 120, y: 0 });
-  const tel = (el, doel, at, dur) => tikkers.push((t) => {
-    const p = Math.min(1, Math.max(0, (t - at) / dur));
+  const tel = (el, doel, at, dur, begin = at + T0) => tikkers.push((t) => {
+    const p = Math.min(1, Math.max(0, (t - begin) / dur));
     el.textContent = Math.round(doel * (1 - Math.pow(1 - p, 4)));
   });
   // Een echte kaart uit het dashboard van HR, schuin aan de rand.
@@ -544,6 +601,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 9. Telefoon =================
 {
+  plus('#s9');
   kop($('#s9kop'), 40.4);
   anim($('#tel-a'), [
     { opacity: 0, transform: 'translateY(900px) rotateY(48deg) rotateZ(14deg)', offset: 0, easing: E.uit },
@@ -560,6 +618,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 
 // ================= 10. Slot =================
 {
+  plus('#s10');
   // Flitsen langs de schermen, dan opent het lichte vlak met het logo.
   const montage = $('#montage');
   ['start', 'ontwikkeling', 'loopbaan', 'ontdekken', 'team', 'beheer', 'leerdossier'].forEach((naam, i) => {
@@ -576,6 +635,74 @@ sceneWeg($('#s1'), 3.3, 0.42);
   anim($('#slot .slot__midden'), [{ transform: 'scale(1)' }, { transform: 'scale(1.035)' }], 45.0, 6, E.lin);
 }
 
+// ================= 2b. De drie modules =================
+{
+  T0 = 0;
+  kop($('#m0kop'), 8.3, { stap: 0.1 });
+  document.querySelectorAll('#m0 .module').forEach((el, i) => {
+    anim(el, [{ opacity: 0, transform: 'translateY(160px) rotateX(-38deg) scale(.86)' }, { opacity: 1, transform: 'translateY(0) rotateX(0deg) scale(1)' }], 8.75 + i * 0.16, 0.95, E.uit);
+    anim(el.querySelector('.module__nr'), [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 9.0 + i * 0.16, 0.6, E.veer);
+    // Elke module licht om de beurt even op.
+    anim(el, [{ background: 'rgba(255,255,255,.09)', borderColor: 'rgba(255,255,255,.24)' }, { background: 'rgba(0,180,156,.22)', borderColor: 'rgba(0,180,156,.9)', offset: 0.35 }, { background: 'rgba(255,255,255,.09)', borderColor: 'rgba(255,255,255,.24)' }], 9.75 + i * 0.42, 0.75, E.lin, 'none');
+  });
+  op($('#m0voet'), 10.95, { y: 26 });
+  sceneWeg($('#m0'), 11.85, 0.42);
+}
+
+// ================= 7b. Studie- en opleidingsmonitor =================
+{
+  T0 = 0;
+  op($('#m3pil'), 38.05, { y: 24 });
+  kop($('#m3kop'), 38.15);
+  op($('#m3sub'), 38.65, { y: 30 });
+  const vlak = $('#m3vlak');
+  anim(vlak, [{ transform: 'rotateY(-22deg) rotateX(8deg) rotateZ(1.5deg) translateX(40px)' }, { transform: 'rotateY(-13deg) rotateX(4deg) rotateZ(.5deg) translateX(-30px)' }], 37.8, 5.6, E.lin);
+  const cur = kaart(vlak, S.studies.los.curriculum[0].bestand, { x: 0, y: 0, w: 1000, klein: true });
+  anim(cur, [{ opacity: 0, transform: 'translate(640px, 40px) translateZ(-260px)' }, { opacity: 1, transform: 'translate(0,0) translateZ(0)' }], 38.2, 1.0, E.uit);
+  const fac = kaart(vlak, S.facturen.los.kaart[0].bestand, { x: 70, y: 470, w: 1000 });
+  anim(fac, [{ opacity: 0, transform: 'translateY(260px) translateZ(120px) rotateX(30deg)' }, { opacity: 1, transform: 'translateY(0) translateZ(120px) rotateX(0deg)' }], 40.1, 0.95, E.uit);
+  // De markering valt op de aangehouden factuur.
+  const s = 1000 / 1092;
+  const ring = document.createElement('div');
+  ring.style.cssText = `position:absolute;left:${70 + 14 * s}px;top:${470 + 108 * s}px;width:${318 * s}px;height:${42 * s}px;border:3px solid #ef174d;border-radius:999px;box-shadow:0 0 0 6px rgba(239,23,77,.18),0 0 36px rgba(239,23,77,.55);opacity:0;`;
+  vlak.append(ring);
+  anim(ring, [
+    { opacity: 0, transform: 'translateZ(121px) scale(1.25)', offset: 0, easing: E.uit },
+    { opacity: 1, transform: 'translateZ(121px) scale(1)', offset: 0.3 },
+    { opacity: 1, transform: 'translateZ(121px) scale(1.06)', offset: 0.65 },
+    { opacity: 1, transform: 'translateZ(121px) scale(1)', offset: 1 },
+  ], 41.1, 1.3, E.lin);
+  sceneWeg($('#m3'), 43.0, 0.42);
+}
+
+// ================= 7c. Toewijzing en automatisering =================
+{
+  T0 = 0;
+  op($('#m4pil'), 43.4, { y: 24 });
+  kop($('#m4kop'), 43.5);
+  op($('#m4sub'), 44.0, { y: 30 });
+  anim($('#m4cam'), [{ transform: 'translate(470px, 0px) scale(.7)' }, { transform: 'translate(430px, -10px) scale(.74)' }], 43.1, 4.9, E.lin);
+  anim($('#m4tilt'), [
+    { opacity: 0, transform: 'translateX(900px) rotateY(-52deg) rotateX(10deg)', offset: 0, easing: E.uit },
+    { opacity: 1, transform: 'translateX(0px) rotateY(-20deg) rotateX(6deg)', offset: 0.26, easing: E.lin },
+    { opacity: 1, transform: 'translateX(0px) rotateY(-13deg) rotateX(4deg)', offset: 1 },
+  ], 43.15, 4.9, E.lin);
+  anim($('#m4 .venster').main, [{ transform: 'translateY(-60px)' }, { transform: 'translateY(-330px)' }], 43.6, 4.2, E.inuit);
+  // Een seintje uit AFAS, en de taken die er vanzelf uit volgen.
+  const los = $('#m4los');
+  const sein = document.createElement('div'); sein.className = 'seintje'; sein.textContent = 'AFAS: nieuwe functie';
+  sein.style.cssText = 'left:760px;top:560px;';
+  los.append(sein);
+  anim(sein, [{ opacity: 0, transform: 'translateY(-50px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], 44.7, 0.6, E.veer);
+  S.start.los.taak.slice(0, 3).forEach((k, i) => {
+    const rij = document.createElement('div'); rij.className = 'taakrij';
+    rij.style.cssText = `left:${760 + i * 46}px;top:${650 + i * 104}px;`;
+    const im = new Image(); im.src = src(k.bestand); im.style.width = '640px'; rij.append(im); los.append(rij);
+    anim(rij, [{ opacity: 0, transform: 'translate(-80px, -90px) scale(.7) rotate(-4deg)' }, { opacity: 1, transform: 'translate(0,0) scale(1) rotate(0deg)' }], 45.2 + i * 0.28, 0.7, E.veer);
+  });
+  sceneWeg($('#m4'), 47.55, 0.42);
+}
+
 // Het logo van de University: eerst een scherpe versie als die er is, anders het bestand uit het menu.
 {
   const kandidaten = ['logo-university.svg', 'logo-university-groot.png', 'logo-university.png'];
@@ -586,7 +713,7 @@ sceneWeg($('#s1'), 3.3, 0.42);
 }
 
 // ================= Tijdlijn =================
-const scenes = [...document.querySelectorAll('.scene')].map((el) => ({ el, van: +el.dataset.van, tot: +el.dataset.tot }));
+const scenes = [...document.querySelectorAll('.scene')].map((el) => ({ el, van: +el.dataset.van + +(el.dataset.plus || 0), tot: +el.dataset.tot + +(el.dataset.plus || 0) }));
 window.DUUR = DUUR;
 window.seek = (t) => {
   const ms = t * 1000;

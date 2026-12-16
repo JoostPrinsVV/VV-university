@@ -45,15 +45,17 @@ window.maakGeluid = async function maakGeluid(duur) {
   ];
   const akkoordOp = (t) => AKKOORDEN[Math.floor(t / 4) % AKKOORDEN.length];
 
-  const VOL = 8.0;      // het product verschijnt: drums en bas erbij
-  const SLOT = 44.73;   // het lichte slotbeeld
-  const MONTAGE = 43.6;
+  const VOL = 12.0;     // het product verschijnt: drums en bas erbij
+  const SLOT = 58.73;   // het lichte slotbeeld
+  const MONTAGE = 57.6;
+  const RITME = 17.8;   // vanaf de cyclus: hi-hat en clap erbij
 
   // ---- Vlak: warme zaagtanden achter een filter dat langzaam opent ----
   const vlakFilter = ctx.createBiquadFilter(); vlakFilter.type = 'lowpass'; vlakFilter.Q.value = 0.7;
   vlakFilter.frequency.setValueAtTime(380, 0);
   vlakFilter.frequency.linearRampToValueAtTime(900, 6);
-  vlakFilter.frequency.linearRampToValueAtTime(2600, 30);
+  vlakFilter.frequency.linearRampToValueAtTime(1500, VOL);
+  vlakFilter.frequency.linearRampToValueAtTime(2600, 40);
   vlakFilter.frequency.linearRampToValueAtTime(3200, MONTAGE);
   vlakFilter.frequency.setValueAtTime(1800, SLOT);
   const pomp = ctx.createGain(); // de kick drukt het vlak even weg
@@ -138,7 +140,10 @@ window.maakGeluid = async function maakGeluid(duur) {
   zwiep(3.45, 0.6, 0.1);
   zwiep(6.0, 1.3, 0.2);
   klap(6.0, 1);                                   // "één plek"
-  // 6 tot 8: tokkel erbij, nog geen drums.
+  // 6 tot 12: de drie modules. Tokkel erbij, en een rustige slag die opbouwt naar het product.
+  zwiep(8.05, 0.5, 0.1);
+  for (let t = 8; t < VOL; t += 1) kick(t, 0.35 + (t - 8) * 0.1);
+  for (let t = 10; t < VOL; t += 0.5) hat(t + 0.25, 0.04);
   for (let t = 6; t < VOL; t += 0.25) { const a = akkoordOp(t); tokkel(t, a.noten[PATROON[Math.round(t / 0.25) % 8]] + 12, 0.07); }
   zwiep(VOL, 0.8, 0.18);
   klap(VOL, 0.8);                                 // het product
@@ -150,16 +155,16 @@ window.maakGeluid = async function maakGeluid(duur) {
     if (stap % 2 === 0) kick(t);
     if (stap % 2 === 1) bas(t, a.bas, 0.2); else if (stap % 8 === 6) bas(t + 0.125, a.bas + 12, 0.1);
     tokkel(t, a.noten[PATROON[stap % 8]] + 12, 0.075);
-    if (stap % 4 === 2 && t >= 13.8) tokkel(t, a.noten[3] + 24, 0.04);
-    if (t >= 13.8) { hat(t, stap % 2 ? 0.075 : 0.035); if (stap % 4 === 3) hat(t + 0.125, 0.03); }
-    if (t >= 13.8 && stap % 8 === 2) clap(t);
-    if (t >= 13.8 && stap % 8 === 6) clap(t);
+    if (stap % 4 === 2 && t >= RITME) tokkel(t, a.noten[3] + 24, 0.04);
+    if (t >= RITME) { hat(t, stap % 2 ? 0.075 : 0.035); if (stap % 4 === 3) hat(t + 0.125, 0.03); }
+    if (t >= RITME && stap % 8 === 2) clap(t);
+    if (t >= RITME && stap % 8 === 6) clap(t);
   }
-  for (const wissel of [13.8, 19.3, 24.5, 29.7, 33.8, 37.05, 40.1]) zwiep(wissel, 0.55, 0.13);
-  klap(24.5, 0.45); klap(37.05, 0.45);
+  for (const wissel of [17.8, 23.3, 28.5, 33.7, 37.8, 43.1, 47.8, 51.05, 54.1]) zwiep(wissel, 0.55, 0.13);
+  klap(28.5, 0.45); klap(37.8, 0.35); klap(51.05, 0.45);
 
   // De montage: een roffel die versnelt, dan de klap naar het slotbeeld.
-  for (let t = MONTAGE, i = 0; t < SLOT - 0.02; i++) { clap(t, 0.07 + i * 0.012); hat(t, 0.06); t += t < 44.2 ? 0.125 : 0.0625; }
+  for (let t = MONTAGE, i = 0; t < SLOT - 0.02; i++) { clap(t, 0.07 + i * 0.012); hat(t, 0.06); t += t < MONTAGE + 0.6 ? 0.125 : 0.0625; }
   zwiep(SLOT, 1.1, 0.24);
   klap(SLOT, 1.1);
 
